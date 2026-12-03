@@ -5,8 +5,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        java: [ 8, 25 ]
-        maven: [ '3.9.3', '3.9.16' ]
+        java: [ 21, 25 ]
+        maven: [ '3.9.16' ]
 
     steps:
       - uses: actions/checkout@v4
