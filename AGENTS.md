@@ -1,49 +1,40 @@
 # AGENTS.md
 
-Pure-Java JPEG XL decoder (WIP). Parent `com.traneptora:jxlatte:0.1.0-SNAPSHOT` (pom). Modules: `jxlatte-lib` (decoder), `jxlatte-cli` (CLI + PNG/PFM). Zero runtime dependencies. MIT.
+Pure-Java JPEG XL decoder (WIP). Parent `com.traneptora:jxlatte:0.1.0-SNAPSHOT` (pom). Modules: `jxlatte-lib` (decoder), `jxlatte-cli` (CLI + PNG/PFM). Zero runtime deps. MIT.
 
 ## Toolchain
 
-- **Java 21** required (`pom.xml` `java-release.version`, Meson `--release=21`, `jitpack.yml` openjdk21).
-- Builds: **Maven** multimodule and **Meson** (explicit source list in `src/meson.build`). Prefer Maven for this fork unless touching Meson packaging.
-- Maven ≥ 3.3 (enforcer). Compiler uses `-Xlint`.
+- **Java 21** required: `pom.xml` `java-release.version`, `jitpack.yml` openjdk21.
+- Build with **Maven** multimodule. Maven ≥ 3.3 (enforcer). Compiler `-Xlint`.
+- CI (`.github/workflows/ci.yml`): `mvn -B verify` on Temurin matrix `java: [8, 25]` × Maven `3.9.3`/`3.9.16`. That matrix **conflicts** with the Java 21 release requirement (JDK 8 cannot compile `--release 21`); treat **21** as the local/dev truth.
 
 ```sh
-mvn clean package   # lib + shaded CLI JAR
-mvn clean install   # also install both modules to local repo
-mvn test            # JUnit 5 (lib decode + CLI golden PNG); Meson does not run tests
+mvn clean package   # lib + shaded CLI uber-JAR
+mvn clean install   # also install both modules locally
+mvn test            # JUnit 5 both modules
+mvn -pl jxlatte-lib test
+mvn -pl jxlatte-cli test
 ```
 
-Meson:
-
-```sh
-mkdir build && cd build && meson setup ../ && ninja
-```
+Jitpack: `mvn clean install -DskipTests`.
 
 ## Layout / entrypoints
 
-- `jxlatte-lib/src/main/java/com/traneptora/jxlatte/` — decoder (`JXLDecoder` → `JXLImage`), packages `bundle`, `color`, `entropy`, `frame`, bitstream `io`, `util`
+- `jxlatte-lib/.../com/traneptora/jxlatte/` — `JXLDecoder` → `JXLImage`; packages `bundle`, `color`, `entropy`, `frame`, bitstream `io`, `util`
 - `jxlatte-cli/` — `JXLatte` (main), `io.PNGWriter`, `io.PFMWriter`
-- ICC profiles (classpath root, CLI module): `jxlatte-cli/src/main/resources/{bt2020-d65-pq,bt709-d65-srgb}.icc.zz` — loaded via `PNGWriter.class.getResourceAsStream("/….icc.zz")`
-- CLI packages an uber-jar via `maven-shade-plugin` (includes `jxlatte-lib`)
+- ICC (CLI classpath root): `jxlatte-cli/src/main/resources/{bt2020-d65-pq,bt709-d65-srgb}.icc.zz` via `PNGWriter.class.getResourceAsStream("/….icc.zz")`
+- CLI uber-jar via `maven-shade-plugin` (embeds `jxlatte-lib`)
 
 ## Tests
 
-- **jxlatte-lib**: `JXLDecoderSamplesTest` — decode all `src/test/resources/samples/*.jxl` (copy of root `samples/`).
-- **jxlatte-cli**: `PNGWriterGoldenTest` — decode subset (incl. tiled `george-tiled` and HDR `sollevante-hdr`) → `PNGWriter` → byte-compare `src/test/resources/golden/*.png`.
-- Regen goldens after intentional PNGWriter changes:
+- **jxlatte-lib** `JXLDecoderSamplesTest` — decode all classpath `/samples/*.jxl` (dims/channels). Resources: `jxlatte-lib/src/test/resources/samples/` (mirror of root `samples/`).
+- **jxlatte-cli** `PNGWriterGoldenTest` — decode subset → PNG (HDR → 16-bit, like `--png-hdr=auto`) → byte-compare `jxlatte-cli/src/test/resources/golden/*.png`. Samples under `jxlatte-cli/src/test/resources/samples/` (subset; excludes `ants*.jxl`).
+- Sample trees and parameterized lists are **manual**, not copied by the build. Adding a sample: update root `samples/`, the relevant `src/test/resources/samples/`, and the `Stream` in the test class(es); for golden coverage also regen PNGs.
+- Regen goldens after intentional `PNGWriter` / encode-knob changes:
 
 ```sh
 mvn -pl jxlatte-cli test -Djxlatte.regenGoldens=true
 ```
-
-Meson does **not** compile or run these tests.
-
-## Meson gotcha
-
-`src/meson.build` lists **every** `.java` and resource by path under `jxlatte-lib` / `jxlatte-cli`. New/renamed sources must be added there or Meson omits them. Maven picks up each module’s `src/main/java` automatically.
-
-`util/ChebyschevApproximation.java` is in `jxlatte-lib` but **not** in the Meson list (Maven-only).
 
 ## Verify
 
@@ -51,11 +42,10 @@ Meson does **not** compile or run these tests.
 mvn test
 # optional CLI smoke:
 java -jar jxlatte-cli/target/jxlatte-cli-0.1.0-SNAPSHOT.jar samples/art.jxl /tmp/out.png
-# or after Meson: java -jar build/src/jxlatte-cli.jar samples/art.jxl /tmp/out.png
 ```
 
-`samples/*.jxl` covers modular/VarDCT/HDR/etc. Root `/*.png` and `/*.jxl` are gitignored (local outputs).
+`samples/*.jxl` covers modular/VarDCT/HDR/tiled/etc. Root `/*.png` and `/*.jxl` are gitignored (local outputs).
 
 ## Versioning
 
-Bump together when releasing: root `pom.xml` / module versions / root `meson.build` version, and `JXLatte.JXLATTE_VERSION`.
+Bump together when releasing: root `pom.xml` / module versions, and `JXLatte.JXLATTE_VERSION`.

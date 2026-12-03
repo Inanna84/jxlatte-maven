@@ -7,17 +7,12 @@ Maven multimodule layout:
 - **`jxlatte-cli`** — CLI (`JXLatte`) plus PNG/PFM writers and ICC resources
 
 ## Compiling
-### [Meson]
 
-JXLatte is built with the [Meson build system](https://mesonbuild.com/).
+Build with Maven:
 
-To build, create a build directory, for example, with `mkdir build && cd build`.
-
-Then run `meson setup ../` to set up the build directory, and `ninja` to compile JXLatte.
-
-### [Maven]
-
-You can also build JXLatte using Maven. Just run `mvn clean install`.
+```sh
+mvn clean install
+```
 
 The library artifact will be installed to the local repository, and then you can reference it in your project like this
 
