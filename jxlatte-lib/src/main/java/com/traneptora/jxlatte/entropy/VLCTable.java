@@ -18,6 +18,17 @@ public class VLCTable {
         this.table = table;
     }
 
+    public VLCTable(int bits, int[][] pairs) {
+        this(bits, entriesFromPairs(pairs));
+    }
+
+    private static VLCTableEntry[] entriesFromPairs(int[][] pairs) {
+        VLCTableEntry[] entries = new VLCTableEntry[pairs.length];
+        for (int i = 0; i < pairs.length; i++)
+            entries[i] = new VLCTableEntry(pairs[i][0], pairs[i][1]);
+        return entries;
+    }
+
     public VLCTable(int bits, int[] lengths, int[] symbols) throws InvalidBitstreamException {
         this.bits = bits;
         VLCTableEntry[] table = new VLCTableEntry[1 << bits];
