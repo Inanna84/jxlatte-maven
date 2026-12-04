@@ -73,6 +73,8 @@ Supported features:
 
 Features not yet supported at this time:
 
-- Progressive Decoding
-- Region-of-interest Decoding
-- Animation
+- Progressive decoding (passes are fully decoded; no incremental flush / preview)
+- Region-of-interest decoding (TOC is present; groups are not decoded selectively)
+- Animation (animation header is parsed; frames with non-zero duration are not emitted)
+- Streaming / event-driven decode API (`decode()` is monolithic)
+- Container metadata boxes: Exif, XMP, JUMBF, and Brotli-compressed `brob`
