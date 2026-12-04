@@ -4,26 +4,33 @@ Pure-Java JPEG XL decoder (WIP). Parent `com.traneptora:jxlatte:0.1.0-SNAPSHOT` 
 
 ## Toolchain
 
-- **Java 21** required: `pom.xml` `java-release.version`, `jitpack.yml` openjdk21.
-- Build with **Maven** multimodule. Maven ≥ 3.3 (enforcer). Compiler `-Xlint`.
-- CI (`.github/workflows/ci.yml`): `mvn -B verify` on Temurin matrix `java: [8, 25]` × Maven `3.9.3`/`3.9.16`. That matrix **conflicts** with the Java 21 release requirement (JDK 8 cannot compile `--release 21`); treat **21** as the local/dev truth.
+- **Bytecode / runtime Java 8**: `pom.xml` `project.build.targetJdk` / `maven.compiler.release` = 8. Classes and CLI target Java 8.
+- **Build host JDK ≥ 21** to embed Multi-Release `module-info` (`--release 21` → `META-INF/versions/21/`). On JDK 8–20 that step is skipped (profile `jdk21-modular`).
+- Build with **Maven** multimodule. Maven ≥ 3.9 (enforcer). Compiler `-Xlint`.
+- CI (`.github/workflows/ci.yml`): `mvn -B verify` on Temurin `java: [8, 21, 25]` × Maven `3.9.16`.
+- JUnit **5.10.5** (last line supporting Java 8 runtime).
 
 ```sh
-mvn clean package   # lib + shaded CLI uber-JAR
-mvn clean install   # also install both modules locally
+mvn clean package   # Multi-Release lib (if JDK≥21) + shaded CLI uber-JAR
+mvn clean install   # also install modules locally
 mvn test            # JUnit 5 both modules
 mvn -pl jxlatte-lib test
 mvn -pl jxlatte-cli test
 ```
 
-Jitpack: `mvn clean install -DskipTests`.
+Jitpack: `mvn clean install -DskipTests` (openjdk21 so Multi-Release `module-info` is built).
+
+### Artifacts
+
+- `jxlatte-lib`: Java 8 bytecode + (when built on JDK ≥ 21) Multi-Release `META-INF/versions/21/module-info.class`, `Automatic-Module-Name: com.traneptora.jxlatte`.
+- `jxlatte-cli` shaded uber-JAR: same Multi-Release `module-info` from the lib (kept when shading), `Multi-Release: true`, `Main-Class: com.traneptora.jxlatte.JXLatte`.
 
 ## Layout / entrypoints
 
 - `jxlatte-lib/.../com/traneptora/jxlatte/` — `JXLDecoder` → `JXLImage`; packages `bundle`, `color`, `entropy`, `frame`, bitstream `io`, `util`
 - `jxlatte-cli/` — `JXLatte` (main), `io.PNGWriter`, `io.PFMWriter`
 - ICC (CLI classpath root): `jxlatte-cli/src/main/resources/{bt2020-d65-pq,bt709-d65-srgb}.icc.zz` via `PNGWriter.class.getResourceAsStream("/….icc.zz")`
-- CLI uber-jar via `maven-shade-plugin` (embeds `jxlatte-lib`)
+- CLI uber-jar via `maven-shade-plugin` (embeds Multi-Release `jxlatte-lib`)
 
 ## Tests
 

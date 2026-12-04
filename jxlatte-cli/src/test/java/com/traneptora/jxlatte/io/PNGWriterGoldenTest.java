@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.stream.Stream;
 import java.util.zip.Deflater;
 
@@ -59,7 +60,7 @@ class PNGWriterGoldenTest {
         try (InputStream goldenIn = PNGWriterGoldenTest.class.getResourceAsStream(goldenResource)) {
             assertNotNull(goldenIn, "missing golden " + goldenResource
                     + "; generate with mvn -pl jxlatte-cli test -D" + REGEN_PROPERTY + "=true");
-            byte[] expected = goldenIn.readAllBytes();
+            byte[] expected = readAllBytes(goldenIn);
             assertArrayEquals(expected, actual,
                     "PNG mismatch for " + sampleName
                             + "; if intentional, regenerate with -D" + REGEN_PROPERTY + "=true");
@@ -82,11 +83,21 @@ class PNGWriterGoldenTest {
         }
     }
 
+    private static byte[] readAllBytes(InputStream in) throws IOException {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) != -1) {
+            baos.write(buf, 0, n);
+        }
+        return baos.toByteArray();
+    }
+
     private static Path resolveGoldenDir() {
-        Path fromRoot = Path.of("jxlatte-cli", "src", "test", "resources", "golden");
-        if (Files.isRegularFile(Path.of("jxlatte-cli", "pom.xml"))) {
+        Path fromRoot = Paths.get("jxlatte-cli", "src", "test", "resources", "golden");
+        if (Files.isRegularFile(Paths.get("jxlatte-cli", "pom.xml"))) {
             return fromRoot;
         }
-        return Path.of("src", "test", "resources", "golden");
+        return Paths.get("src", "test", "resources", "golden");
     }
 }
