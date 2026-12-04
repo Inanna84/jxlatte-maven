@@ -14,7 +14,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.traneptora.jxlatte.util.ImageBuffer;
 
-class JXLDecoderSamplesTest {
+class JXLDecoderSamplesIT {
 
     /** sampleName, expectedWidth, expectedHeight, expectedColorChannels */
     static Stream<Arguments> samples() {
@@ -39,7 +39,7 @@ class JXLDecoderSamplesTest {
     void decodesSample(String sampleName, int expectedWidth, int expectedHeight, int expectedColorChannels)
             throws IOException {
         String resource = "/samples/" + sampleName;
-        try (InputStream in = JXLDecoderSamplesTest.class.getResourceAsStream(resource)) {
+        try (InputStream in = JXLDecoderSamplesIT.class.getResourceAsStream(resource)) {
             assertNotNull(in, "missing classpath resource " + resource);
             try (JXLDecoder decoder = new JXLDecoder(in)) {
                 JXLImage image = decoder.decode();

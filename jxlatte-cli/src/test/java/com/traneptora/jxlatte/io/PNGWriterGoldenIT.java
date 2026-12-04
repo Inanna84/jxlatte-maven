@@ -20,7 +20,7 @@ import com.traneptora.jxlatte.JXLDecoder;
 import com.traneptora.jxlatte.JXLImage;
 import com.traneptora.jxlatte.JXLOptions;
 
-class PNGWriterGoldenTest {
+class PNGWriterGoldenIT {
 
     /** Fixed writer knobs so golden PNGs stay byte-stable across runs. */
     static final int DEFLATE_LEVEL = Deflater.DEFAULT_COMPRESSION;
@@ -57,9 +57,9 @@ class PNGWriterGoldenTest {
         }
 
         String goldenResource = "/golden/" + baseName + ".png";
-        try (InputStream goldenIn = PNGWriterGoldenTest.class.getResourceAsStream(goldenResource)) {
+        try (InputStream goldenIn = PNGWriterGoldenIT.class.getResourceAsStream(goldenResource)) {
             assertNotNull(goldenIn, "missing golden " + goldenResource
-                    + "; generate with mvn -pl jxlatte-cli test -D" + REGEN_PROPERTY + "=true");
+                    + "; generate with mvn -pl jxlatte-cli verify -D" + REGEN_PROPERTY + "=true");
             byte[] expected = readAllBytes(goldenIn);
             assertArrayEquals(expected, actual,
                     "PNG mismatch for " + sampleName
@@ -69,7 +69,7 @@ class PNGWriterGoldenTest {
 
     private static byte[] encodePng(String sampleName) throws IOException {
         String resource = "/samples/" + sampleName;
-        try (InputStream in = PNGWriterGoldenTest.class.getResourceAsStream(resource)) {
+        try (InputStream in = PNGWriterGoldenIT.class.getResourceAsStream(resource)) {
             assertNotNull(in, "missing classpath resource " + resource);
             try (JXLDecoder decoder = new JXLDecoder(in)) {
                 JXLImage image = decoder.decode();

@@ -7,15 +7,18 @@ Pure-Java JPEG XL decoder (WIP). Parent `com.traneptora:jxlatte:0.1.0-SNAPSHOT` 
 - **Bytecode / runtime Java 8**: `pom.xml` `project.build.targetJdk` / `maven.compiler.release` = 8. Classes and CLI target Java 8.
 - **Build host JDK ≥ 21** to embed Multi-Release `module-info` (`--release 21` → `META-INF/versions/21/`). On JDK 8–20 that step is skipped (profile `jdk21-modular`).
 - Build with **Maven** multimodule. Maven ≥ 3.9 (enforcer). Compiler `-Xlint`.
-- CI (`.github/workflows/ci.yml`): `mvn -B verify` on Temurin `java: [8, 21, 25]` × Maven `3.9.16`.
+- CI (`.github/workflows/ci.yml`): Temurin `java: [8, 21, 25]` × Maven `3.9.16` — `mvn test` (Surefire) then `mvn verify -DskipTests` (Failsafe `*IT` + package).
 - JUnit **5.10.5** (last line supporting Java 8 runtime).
 
 ```sh
 mvn clean package   # Multi-Release lib (if JDK≥21) + shaded CLI uber-JAR
 mvn clean install   # also install modules locally
-mvn test            # JUnit 5 both modules
+mvn test            # unit tests (Surefire *Test) both modules
+mvn verify          # unit + integration tests (Failsafe *IT)
 mvn -pl jxlatte-lib test
+mvn -pl jxlatte-lib verify
 mvn -pl jxlatte-cli test
+mvn -pl jxlatte-cli verify
 ```
 
 Jitpack: `mvn clean install -DskipTests` (openjdk21 so Multi-Release `module-info` is built).
@@ -34,19 +37,26 @@ Jitpack: `mvn clean install -DskipTests` (openjdk21 so Multi-Release `module-inf
 
 ## Tests
 
-- **jxlatte-lib** `JXLDecoderSamplesTest` — decode all classpath `/samples/*.jxl` (dims/channels). Resources: `jxlatte-lib/src/test/resources/samples/` (mirror of root `samples/`).
-- **jxlatte-cli** `PNGWriterGoldenTest` — decode subset → PNG (HDR → 16-bit, like `--png-hdr=auto`) → byte-compare `jxlatte-cli/src/test/resources/golden/*.png`. Samples under `jxlatte-cli/src/test/resources/samples/` (subset; excludes `ants*.jxl`).
-- Sample trees and parameterized lists are **manual**, not copied by the build. Adding a sample: update root `samples/`, the relevant `src/test/resources/samples/`, and the `Stream` in the test class(es); for golden coverage also regen PNGs.
+Convention: Surefire runs `*Test` (unit); Failsafe runs `*IT` (integration) on `verify`.
+
+**Unit (`*Test`)** — no image I/O: helpers (`MathHelper`, `ImageBuffer`, `Bitreader`, …), color math, etc.
+
+**Integration (`*IT`)** — read/generate image files or goldens:
+
+- **jxlatte-lib** `JXLDecoderSamplesIT` — decode all classpath `/samples/*.jxl` (dims/channels). Resources: `jxlatte-lib/src/test/resources/samples/` (mirror of root `samples/`).
+- **jxlatte-lib** `JXLImageApiIT` — API smoke on decoded samples (`art.jxl`, HDR).
+- **jxlatte-cli** `PNGWriterGoldenIT` — decode subset → PNG (HDR → 16-bit, like `--png-hdr=auto`) → byte-compare `jxlatte-cli/src/test/resources/golden/*.png`. Samples under `jxlatte-cli/src/test/resources/samples/` (subset; excludes `ants*.jxl`).
+- Sample trees and parameterized lists are **manual**, not copied by the build. Adding a sample: update root `samples/`, the relevant `src/test/resources/samples/`, and the `Stream` in the IT class(es); for golden coverage also regen PNGs.
 - Regen goldens after intentional `PNGWriter` / encode-knob changes:
 
 ```sh
-mvn -pl jxlatte-cli test -Djxlatte.regenGoldens=true
+mvn -pl jxlatte-cli verify -Djxlatte.regenGoldens=true
 ```
 
 ## Verify
 
 ```sh
-mvn test
+mvn verify
 # optional CLI smoke:
 java -jar jxlatte-cli/target/jxlatte-cli-0.1.0-SNAPSHOT.jar samples/art.jxl /tmp/out.png
 ```

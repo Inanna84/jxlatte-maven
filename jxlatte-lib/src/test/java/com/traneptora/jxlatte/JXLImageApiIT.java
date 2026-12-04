@@ -16,13 +16,13 @@ import org.junit.jupiter.api.Test;
 import com.traneptora.jxlatte.color.ColorFlags;
 import com.traneptora.jxlatte.util.ImageBuffer;
 
-class JXLImageApiTest {
+class JXLImageApiIT {
 
     private static JXLImage art;
 
     @BeforeAll
     static void decodeArt() throws IOException {
-        try (InputStream in = JXLImageApiTest.class.getResourceAsStream("/samples/art.jxl")) {
+        try (InputStream in = JXLImageApiIT.class.getResourceAsStream("/samples/art.jxl")) {
             assertNotNull(in);
             try (JXLDecoder decoder = new JXLDecoder(in)) {
                 art = decoder.decode();
@@ -67,7 +67,7 @@ class JXLImageApiTest {
 
     @Test
     void hdrSampleTagged() throws IOException {
-        try (InputStream in = JXLImageApiTest.class.getResourceAsStream("/samples/sollevante-hdr.jxl")) {
+        try (InputStream in = JXLImageApiIT.class.getResourceAsStream("/samples/sollevante-hdr.jxl")) {
             assertNotNull(in);
             try (JXLDecoder decoder = new JXLDecoder(in)) {
                 JXLImage hdr = decoder.decode();

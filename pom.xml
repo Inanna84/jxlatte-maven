@@ -68,9 +68,6 @@
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>${surefire.version}</version>
                     <configuration>
-                        <systemPropertyVariables>
-                            <jxlatte.regenGoldens>${jxlatte.regenGoldens}</jxlatte.regenGoldens>
-                        </systemPropertyVariables>
                         <includes>
                             <include>**/*Spec</include>
                             <include>**/*Test</include>
@@ -96,8 +93,16 @@
                             <include>**/*IT</include>
                         </includes>
                         <enableAssertions>true</enableAssertions>
-                        <argLine>@{failsafeargLine}</argLine>
+                        <argLine>@{failsafeArgLine}</argLine>
                     </configuration>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>integration-test</goal>
+                                <goal>verify</goal>
+                            </goals>
+                        </execution>
+                    </executions>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -172,7 +177,7 @@
                                 <outputDirectory>${project.reporting.outputDirectory}/jacoco-unit-test-coverage-report</outputDirectory>
                             </configuration>
                         </execution>
-                        <!-- Re-genera el mismo informe tras los IT (si se ejecutaron con -P integration-tests*) -->
+                        <!-- Re-genera el mismo informe tras los IT (fase verify / Failsafe) -->
                         <execution>
                             <id>after-integration-test-execution</id>
                             <phase>verify</phase>
