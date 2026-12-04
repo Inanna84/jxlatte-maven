@@ -1,0 +1,17 @@
+# Ficheros que deben de ser siempre fin de linea linux
+*.sh text eol=lf
+ 
+# Config para usar el filtro y/o forzar encodings
+*.java diff=java encoding=UTF-8
+*.groovy encoding=UTF-8
+*.xml diff=xml
+*.xsl diff=xml
+*.xsd diff=xml
+*.dtd diff=xml
+ 
+# Ensure those won't be messed up with
+*.jxl binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
