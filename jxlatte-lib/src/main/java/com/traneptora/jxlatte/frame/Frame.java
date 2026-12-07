@@ -441,7 +441,6 @@ public class Frame {
             boolean isModularXYB = globalMetadata.isXYBEncoded() && isModularColor;
             // X, Y, B is encoded as Y, X, (B - Y)
             int cOut = (isModularXYB ? cMap[c] : c) + buffer.length - modularBuffer.length;
-            BitDepthHeader bitDepth = globalMetadata.getBitDepthHeader(c);
             float scaleFactor = isModularXYB ? lfGlobal.lfDequant[cOut] : 1.0f;
             if (isModularXYB && cIn == 2) {
                 float[][] outBuffer = buffer[cOut].getFloatBuffer();
@@ -456,29 +455,14 @@ public class Frame {
                         outBuffer[y][x] = scaleFactor * modularBuffer[cIn][y][x];
                 }
             } else if (buffer[cOut].isFloat()) {
+                // float samples are stored as their bits
+                // cOut, not c: in VarDCT frames, the modular buffer holds only the extra channels
+                BitDepthHeader bitDepth = globalMetadata.getBitDepthHeader(cOut);
                 float[][] outBuffer = buffer[cOut].getFloatBuffer();
-                int mask = 0, manLen = 0, manMask = 0, manShift = 0, expMask = 0 , expShift = 0, signShiftR = 0;
-                if (bitDepth.bitsPerSample != 32 || bitDepth.expBits != 8) {
-                    mask = (int)(~(~0L << bitDepth.bitsPerSample) & 0xffffffffL);
-                    manLen = MathHelper.clamp(bitDepth.bitsPerSample - bitDepth.expBits - 1, 0, 31);
-                    manMask = (int)(~(~0L << manLen) & 0xffffffffL);
-                    manShift = MathHelper.clamp(23 - manLen, 0, 31);
-                    expMask = (int)(~(~0L << bitDepth.expBits) & 0xffffffffL);
-                    expShift = MathHelper.clamp(31 - bitDepth.expBits, 0, 31);
-                    signShiftR = MathHelper.clamp(bitDepth.bitsPerSample - 1, 0, 31);
-                }
                 for (int y = 0; y < bounds.size.height; y++) {
-                    for (int x = 0; x < bounds.size.height; x++) {
-                        int bits = modularBuffer[cIn][y][x];
-                        if (bitDepth.bitsPerSample != 32 || bitDepth.expBits != 8) {
-                            bits &= mask;
-                            int sign = (bits >>> signShiftR) & 1;
-                            int mant = bits & manMask;
-                            int exp = (bits >>> manLen) & expMask;
-                            bits = (sign << 31) | (exp << expShift) | (mant << manShift);
-                        }
-                        outBuffer[y][x] = Float.intBitsToFloat(bits);
-                    }
+                    for (int x = 0; x < bounds.size.width; x++)
+                        outBuffer[y][x] = MathHelper.floatFromBits(modularBuffer[cIn][y][x],
+                            bitDepth.bitsPerSample, bitDepth.expBits);
                 }
             } else {
                 int[][] outBuffer = buffer[cOut].getIntBuffer();
