@@ -9,10 +9,17 @@ output.png
 # class files
 *.class
 
-#Eclipse
+# Eclipse
 .classpath
 .project
 .settings
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
 
 # test files
 /*.png

@@ -1,6 +1,5 @@
 package com.traneptora.jxlatte.color;
 
-import com.traneptora.jxlatte.util.MathHelper;
 import com.traneptora.jxlatte.util.functional.FloatUnaryOperator;
 
 public interface TransferFunction {
@@ -79,17 +78,28 @@ public interface TransferFunction {
         }
     };
 
+    /*
+     * SMPTE ST 2084. Out-of-range (negative) inputs are mirrored, f(-x) = -f(x),
+     * like libjxl, so that they survive round trips and gamut conversion.
+     */
     public static TransferFunction TF_PQ = new TransferFunction() {
         @Override
         public double fromLinear(double f) {
-            double d = MathHelper.signedPow(f, 0.1593017578125D);
-            return Math.pow((0.8359375D + 18.8515625D * d) / (1D + 18.6875D * d), 78.84375D);
+            if (f == 0D)
+                return 0D;
+            double d = Math.pow(Math.abs(f), 0.1593017578125D);
+            double e = Math.pow((0.8359375D + 18.8515625D * d) / (1D + 18.6875D * d), 78.84375D);
+            return Math.copySign(e, f);
         }
 
         @Override
         public double toLinear(double f) {
-            double d = MathHelper.signedPow(f, 0.012683313515655965121D);
-            return Math.pow((d - 0.8359375D) / (18.8515625D + 18.6875D * d), 6.2725880551301684533D);
+            if (f == 0D)
+                return 0D;
+            double d = Math.pow(Math.abs(f), 0.012683313515655965121D);
+            double y = Math.pow(Math.max(d - 0.8359375D, 0D) / (18.8515625D - 18.6875D * d),
+                6.2773946360153256705D);
+            return Math.copySign(y, f);
         }
     };
 
