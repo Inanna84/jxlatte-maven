@@ -14,12 +14,13 @@ import com.traneptora.jxlatte.io.Bitreader;
 import com.traneptora.jxlatte.io.InvalidBitstreamException;
 import com.traneptora.jxlatte.io.Loggers;
 
-public class LFGlobal {
+public class LFGlobal
+{
     public final Frame frame;
     public final Patch[] patches;
     public final SplinesBundle splines;
     public final float[] noiseParameters;
-    public final float[] lfDequant = new float[]{1f / 4096f, 1f / 512f, 1f / 256f};
+    public final float[] lfDequant = new float[] {1f / 4096f, 1f / 512f, 1f / 256f};
     public final int globalScale;
     public final int quantLF;
     public final float[] scaledDequant = new float[3];
@@ -27,7 +28,9 @@ public class LFGlobal {
     public final LFChannelCorrelation lfChanCorr;
     public final ModularStream globalModular;
 
-    public LFGlobal(Bitreader reader, Frame parent) throws IOException {
+    public LFGlobal(Bitreader reader, Frame parent)
+        throws IOException
+    {
         this.frame = parent;
         Loggers loggers = frame.getLoggers();
         int extra = frame.globalMetadata.getExtraChannelCount();
@@ -69,7 +72,7 @@ public class LFGlobal {
             globalScale = reader.readU32(1, 11, 2049, 11, 4097, 12, 8193, 16);
             quantLF = reader.readU32(16, 0, 1, 5, 1, 8, 1, 16);
             for (int i = 0; i < 3; i++)
-                scaledDequant[i] =  (1 << 16) * lfDequant[i] / (globalScale * quantLF);
+                scaledDequant[i] = (1 << 16) * lfDequant[i] / (globalScale * quantLF);
             hfBlockCtx = new HFBlockContext(reader, loggers);
             lfChanCorr = LFChannelCorrelation.read(reader);
         } else {
@@ -93,7 +96,7 @@ public class LFGlobal {
         int ecStart = 0;
         if (header.encoding == FrameFlags.MODULAR) {
             if (!header.doYCbCr && !frame.globalMetadata.isXYBEncoded()
-                    && frame.globalMetadata.getColorEncoding().colorEncoding == ColorFlags.CE_GRAY)
+                && frame.globalMetadata.getColorEncoding().colorEncoding == ColorFlags.CE_GRAY)
                 ecStart = 1;
             else
                 ecStart = 3;

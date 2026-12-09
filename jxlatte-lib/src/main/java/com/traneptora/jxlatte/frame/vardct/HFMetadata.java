@@ -12,14 +12,17 @@ import com.traneptora.jxlatte.util.Dimension;
 import com.traneptora.jxlatte.util.MathHelper;
 import com.traneptora.jxlatte.util.Point;
 
-public class HFMetadata {
+public class HFMetadata
+{
     public final int nbBlocks;
     public final TransformType[][] dctSelect;
     public final int[][] hfMultiplier;
     public final int[][][] hfStreamBuffer;
     public final Point[] blockList;
 
-    public HFMetadata(Bitreader reader, int parentID, Dimension parentSize, Frame frame) throws IOException {
+    public HFMetadata(Bitreader reader, int parentID, Dimension parentSize, Frame frame)
+        throws IOException
+    {
         int n = MathHelper.ceilLog2(parentSize.height * parentSize.width);
         nbBlocks = 1 + reader.readBits(n);
         int correlationHeight = (parentSize.height + 7) / 8;
@@ -28,8 +31,8 @@ public class HFMetadata {
         ModularChannel bFromY = new ModularChannel(correlationHeight, correlationWidth, 0, 0);
         ModularChannel blockInfo = new ModularChannel(2, nbBlocks, 0, 0);
         ModularChannel sharpness = new ModularChannel(parentSize.height, parentSize.width, 0, 0);
-        ModularStream hfStream = new ModularStream(reader, frame, 1 + 2*frame.getNumLFGroups() + parentID,
-            new ModularChannel[]{xFromY, bFromY, blockInfo, sharpness});
+        ModularStream hfStream = new ModularStream(reader, frame, 1 + 2 * frame.getNumLFGroups() + parentID,
+            new ModularChannel[] {xFromY, bFromY, blockInfo, sharpness});
         hfStream.decodeChannels(reader);
         hfStreamBuffer = hfStream.getDecodedBuffer();
         hfStream = null;
@@ -50,26 +53,27 @@ public class HFMetadata {
         }
     }
 
-    public String getBlockMapAsciiArt() {
+    public String getBlockMapAsciiArt()
+    {
         String[][] strings = new String[2 * dctSelect.length + 1][2 * dctSelect[0].length + 1];
         int k = 0;
         for (Point block : blockList) {
             int dw = dctSelect[block.y][block.x].dctSelectWidth;
             int dh = dctSelect[block.y][block.x].dctSelectHeight;
-            strings[2*block.y + 1][2*block.x + 1] = String.format("%03d", k++ % 1000);
+            strings[2 * block.y + 1][2 * block.x + 1] = String.format("%03d", k++ % 1000);
             for (int x = 0; x < dw; x++) {
-                strings[2*block.y][2*(block.x + x)] = "+";
-                strings[2*block.y][2*(block.x + x) + 1] = "---";
-                strings[2*(block.y+dh)][2*(block.x + x)] = "+";
-                strings[2*(block.y+dh)][2*(block.x + x)+1] = "---";
+                strings[2 * block.y][2 * (block.x + x)] = "+";
+                strings[2 * block.y][2 * (block.x + x) + 1] = "---";
+                strings[2 * (block.y + dh)][2 * (block.x + x)] = "+";
+                strings[2 * (block.y + dh)][2 * (block.x + x) + 1] = "---";
             }
             for (int y = 0; y < dh; y++) {
-                strings[2*(block.y + y)][2*block.x] = "+";
-                strings[2*(block.y + y) + 1][2*block.x] = "|";
-                strings[2*(block.y + y)][2*(block.x+dw)] = "+";
-                strings[2*(block.y + y) + 1][2*(block.x+dw)] = "|";
+                strings[2 * (block.y + y)][2 * block.x] = "+";
+                strings[2 * (block.y + y) + 1][2 * block.x] = "|";
+                strings[2 * (block.y + y)][2 * (block.x + dw)] = "+";
+                strings[2 * (block.y + y) + 1][2 * (block.x + dw)] = "|";
             }
-            strings[2*(block.y + dh)][2*(block.x + dw)] = "+";
+            strings[2 * (block.y + dh)][2 * (block.x + dw)] = "+";
         }
         StringBuilder builder = new StringBuilder();
         for (int y = 0; y < strings.length; y++) {
@@ -88,12 +92,12 @@ public class HFMetadata {
         return builder.toString();
     }
 
-    private Point placeBlock(Point lastBlock, TransformType block, int mul) throws InvalidBitstreamException {
-        outerY:
-        for (int y = lastBlock.y, x = lastBlock.x; y < dctSelect.length; y++, x = 0) {
+    private Point placeBlock(Point lastBlock, TransformType block, int mul)
+        throws InvalidBitstreamException
+    {
+        outerY: for (int y = lastBlock.y, x = lastBlock.x; y < dctSelect.length; y++, x = 0) {
             final TransformType[] dctY = dctSelect[y];
-            outerX:
-            for (; x < dctY.length; x++) {
+            outerX: for (; x < dctY.length; x++) {
                 // block too big to put here
                 if (block.dctSelectWidth + x > dctY.length)
                     continue outerY;

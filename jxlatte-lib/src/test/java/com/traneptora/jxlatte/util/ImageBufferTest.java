@@ -8,10 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-class ImageBufferTest {
+class ImageBufferTest
+{
 
     @Test
-    void castIntToFloatAndBack() {
+    void castIntToFloatAndBack()
+    {
         ImageBuffer buf = new ImageBuffer(ImageBuffer.TYPE_INT, 2, 2);
         int[][] ints = buf.getIntBuffer();
         ints[0][0] = 0;
@@ -35,19 +37,21 @@ class ImageBufferTest {
     }
 
     @Test
-    void clampIntAndFloat() {
-        ImageBuffer ib = new ImageBuffer(new int[][]{{ -5, 300 }, { 10, 20 }});
+    void clampIntAndFloat()
+    {
+        ImageBuffer ib = new ImageBuffer(new int[][] {{-5, 300}, {10, 20}});
         ib.clamp(255);
-        assertArrayEquals(new int[]{0, 255}, ib.getIntBuffer()[0]);
+        assertArrayEquals(new int[] {0, 255}, ib.getIntBuffer()[0]);
 
-        ImageBuffer fb = new ImageBuffer(new float[][]{{ -0.5f, 1.5f }, { 0.25f, 0.75f }});
+        ImageBuffer fb = new ImageBuffer(new float[][] {{-0.5f, 1.5f}, {0.25f, 0.75f}});
         fb.clamp();
         assertEquals(0f, fb.getFloatBuffer()[0][0], 1e-6f);
         assertEquals(1f, fb.getFloatBuffer()[0][1], 1e-6f);
     }
 
     @Test
-    void copyAndWrongTypeAccess() {
+    void copyAndWrongTypeAccess()
+    {
         ImageBuffer src = new ImageBuffer(ImageBuffer.TYPE_FLOAT, 1, 2);
         src.getFloatBuffer()[0][0] = 0.5f;
         ImageBuffer copy = new ImageBuffer(src, true);

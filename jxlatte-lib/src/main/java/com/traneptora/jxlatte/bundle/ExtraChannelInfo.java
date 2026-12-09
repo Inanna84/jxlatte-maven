@@ -7,7 +7,8 @@ import java.util.Objects;
 import com.traneptora.jxlatte.io.Bitreader;
 import com.traneptora.jxlatte.io.InvalidBitstreamException;
 
-public class ExtraChannelInfo {
+public class ExtraChannelInfo
+{
     public final int type;
     public final BitDepthHeader bitDepth;
     public final int dimShift;
@@ -16,7 +17,9 @@ public class ExtraChannelInfo {
     public final float red, green, blue, solidity;
     public final int cfaIndex;
 
-    public ExtraChannelInfo(Bitreader reader) throws IOException {
+    public ExtraChannelInfo(Bitreader reader)
+        throws IOException
+    {
         boolean d_alpha = reader.readBool();
         if (!d_alpha) {
             type = reader.readEnum();
@@ -60,31 +63,34 @@ public class ExtraChannelInfo {
     }
 
     @Override
-    public int hashCode() {
+    public int hashCode()
+    {
         return Objects.hash(type, bitDepth, dimShift, name, alphaAssociated, red, green, blue, solidity, cfaIndex);
     }
 
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(Object obj)
+    {
         if (this == obj)
             return true;
         if (obj == null)
             return false;
         if (getClass() != obj.getClass())
             return false;
-        ExtraChannelInfo other = (ExtraChannelInfo) obj;
+        ExtraChannelInfo other = (ExtraChannelInfo)obj;
         return type == other.type && Objects.equals(bitDepth, other.bitDepth) && dimShift == other.dimShift
-                && Objects.equals(name, other.name) && alphaAssociated == other.alphaAssociated
-                && Float.floatToIntBits(red) == Float.floatToIntBits(other.red)
-                && Float.floatToIntBits(green) == Float.floatToIntBits(other.green)
-                && Float.floatToIntBits(blue) == Float.floatToIntBits(other.blue)
-                && Float.floatToIntBits(solidity) == Float.floatToIntBits(other.solidity) && cfaIndex == other.cfaIndex;
+            && Objects.equals(name, other.name) && alphaAssociated == other.alphaAssociated
+            && Float.floatToIntBits(red) == Float.floatToIntBits(other.red)
+            && Float.floatToIntBits(green) == Float.floatToIntBits(other.green)
+            && Float.floatToIntBits(blue) == Float.floatToIntBits(other.blue)
+            && Float.floatToIntBits(solidity) == Float.floatToIntBits(other.solidity) && cfaIndex == other.cfaIndex;
     }
 
     @Override
-    public String toString() {
+    public String toString()
+    {
         return "ExtraChannelInfo [type=" + type + ", bitDepth=" + bitDepth + ", dimShift=" + dimShift + ", name=" + name
-                + ", alphaAssociated=" + alphaAssociated + ", red=" + red + ", green=" + green + ", blue=" + blue
-                + ", solidity=" + solidity + ", cfaIndex=" + cfaIndex + "]";
+            + ", alphaAssociated=" + alphaAssociated + ", red=" + red + ", green=" + green + ", blue=" + blue
+            + ", solidity=" + solidity + ", cfaIndex=" + cfaIndex + "]";
     }
 }

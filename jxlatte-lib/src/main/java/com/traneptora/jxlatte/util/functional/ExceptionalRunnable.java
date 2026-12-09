@@ -1,11 +1,15 @@
 package com.traneptora.jxlatte.util.functional;
 
 @FunctionalInterface
-public interface ExceptionalRunnable extends Runnable {
-    public void runExceptionally() throws Throwable;
+public interface ExceptionalRunnable
+    extends Runnable
+{
+    public void runExceptionally()
+        throws Throwable;
 
     @Override
-    public default void run() {
+    public default void run()
+    {
         try {
             runExceptionally();
         } catch (Throwable ex) {
@@ -13,11 +17,13 @@ public interface ExceptionalRunnable extends Runnable {
         }
     }
 
-    public static Runnable of(ExceptionalRunnable r) {
+    public static Runnable of(ExceptionalRunnable r)
+    {
         return r;
     }
 
-    public default <T> ExceptionalSupplier<T> supply() {
+    public default <T> ExceptionalSupplier<T> supply()
+    {
         return () -> {
             run();
             return null;

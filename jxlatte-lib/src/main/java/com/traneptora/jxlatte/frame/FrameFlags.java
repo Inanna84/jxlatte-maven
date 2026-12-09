@@ -1,6 +1,7 @@
 package com.traneptora.jxlatte.frame;
 
-public interface FrameFlags {
+public interface FrameFlags
+{
     public static final int REGULAR_FRAME = 0;
     public static final int LF_FRAME = 1;
     public static final int REFERENCE_ONLY = 2;
@@ -21,44 +22,58 @@ public interface FrameFlags {
     public static final int BLEND_MULADD = 3;
     public static final int BLEND_MULT = 4;
 
-    public static String getFrameTypeName(int frameType) {
+    public static String getFrameTypeName(int frameType)
+    {
         switch (frameType) {
             case REGULAR_FRAME:
                 return "Regular Frame";
+
             case LF_FRAME:
                 return "LF Frame";
+
             case REFERENCE_ONLY:
                 return "Reference Only";
+
             case SKIP_PROGRESSIVE:
                 return "Skip Progressive";
+
             default:
                 return "Unknown";
         }
     }
 
-    public static String getFrameEncodingName(int frameEncoding) {
+    public static String getFrameEncodingName(int frameEncoding)
+    {
         switch (frameEncoding) {
             case VARDCT:
                 return "VarDCT";
+
             case MODULAR:
                 return "Modular";
+
             default:
                 return "Unknown";
         }
     }
 
-    public static String getBlendModeName(int blendMode) {
+    public static String getBlendModeName(int blendMode)
+    {
         switch (blendMode) {
             case BLEND_REPLACE:
                 return "Replace";
+
             case BLEND_ADD:
                 return "Add";
+
             case BLEND_BLEND:
                 return "Blend";
+
             case BLEND_MULADD:
                 return "Muladd";
+
             case BLEND_MULT:
                 return "Mult";
+
             default:
                 return "Unknown";
         }

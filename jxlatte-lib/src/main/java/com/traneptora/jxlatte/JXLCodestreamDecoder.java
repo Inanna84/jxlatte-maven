@@ -29,10 +29,12 @@ import com.traneptora.jxlatte.util.MathHelper;
 import com.traneptora.jxlatte.util.Point;
 import com.traneptora.jxlatte.util.Rectangle;
 
-public class JXLCodestreamDecoder {
+public class JXLCodestreamDecoder
+{
 
     private static void copyToCanvas(ImageBuffer canvas, Point patchStart, Point frameOffset,
-            Dimension size, ImageBuffer frameBuffer) {
+        Dimension size, ImageBuffer frameBuffer)
+    {
         Object[] canvasB = canvas.getBackingBuffer();
         Object[] frameB = frameBuffer.getBackingBuffer();
         for (int y = 0; y < size.height; y++)
@@ -40,7 +42,8 @@ public class JXLCodestreamDecoder {
                 canvasB[y + patchStart.y], patchStart.x, size.width);
     }
 
-    private static float[][] transposeBufferFloat(float[][] src, int orientation) {
+    private static float[][] transposeBufferFloat(float[][] src, int orientation)
+    {
         int srcHeight = src.length;
         int srcWidth = srcHeight == 0 ? 0 : src[0].length;
         if (srcHeight == 0 || srcWidth == 0)
@@ -52,6 +55,7 @@ public class JXLCodestreamDecoder {
         switch (orientation) {
             case 1:
                 return src;
+
             case 2:
                 // flip horizontally
                 for (int y = 0; y < srcHeight; y++) {
@@ -60,6 +64,7 @@ public class JXLCodestreamDecoder {
                     }
                 }
                 return dest;
+
             case 3:
                 // rotate 180 degrees
                 for (int y = 0; y < srcHeight; y++) {
@@ -68,12 +73,14 @@ public class JXLCodestreamDecoder {
                     }
                 }
                 return dest;
+
             case 4:
                 // flip vertically
                 for (int y = 0; y < srcHeight; y++) {
                     System.arraycopy(src[y], 0, dest[srcH1 - y], 0, srcWidth);
                 }
                 return dest;
+
             case 5:
                 // transpose
                 for (int y = 0; y < srcHeight; y++) {
@@ -82,6 +89,7 @@ public class JXLCodestreamDecoder {
                     }
                 }
                 return dest;
+
             case 6:
                 // rotate clockwise
                 for (int y = 0; y < srcHeight; y++) {
@@ -90,6 +98,7 @@ public class JXLCodestreamDecoder {
                     }
                 }
                 return dest;
+
             case 7:
                 // skew transpose
                 for (int y = 0; y < srcHeight; y++) {
@@ -98,6 +107,7 @@ public class JXLCodestreamDecoder {
                     }
                 }
                 return dest;
+
             case 8:
                 // rotate counterclockwise
                 for (int y = 0; y < srcHeight; y++) {
@@ -106,12 +116,14 @@ public class JXLCodestreamDecoder {
                     }
                 }
                 return dest;
+
             default:
                 throw new IllegalStateException("Challenge complete how did we get here");
         }
     }
 
-    private static int[][] transposeBufferInt(int[][] src, int orientation) {
+    private static int[][] transposeBufferInt(int[][] src, int orientation)
+    {
         int srcHeight = src.length;
         int srcWidth = srcHeight == 0 ? 0 : src[0].length;
         if (srcHeight == 0 || srcWidth == 0)
@@ -123,6 +135,7 @@ public class JXLCodestreamDecoder {
         switch (orientation) {
             case 1:
                 return src;
+
             case 2:
                 // flip horizontally
                 for (int y = 0; y < srcHeight; y++) {
@@ -131,6 +144,7 @@ public class JXLCodestreamDecoder {
                     }
                 }
                 return dest;
+
             case 3:
                 // rotate 180 degrees
                 for (int y = 0; y < srcHeight; y++) {
@@ -139,12 +153,14 @@ public class JXLCodestreamDecoder {
                     }
                 }
                 return dest;
+
             case 4:
                 // flip vertically
                 for (int y = 0; y < srcHeight; y++) {
                     System.arraycopy(src[y], 0, dest[srcH1 - y], 0, srcWidth);
                 }
                 return dest;
+
             case 5:
                 // transpose
                 for (int y = 0; y < srcHeight; y++) {
@@ -153,6 +169,7 @@ public class JXLCodestreamDecoder {
                     }
                 }
                 return dest;
+
             case 6:
                 // rotate clockwise
                 for (int y = 0; y < srcHeight; y++) {
@@ -161,6 +178,7 @@ public class JXLCodestreamDecoder {
                     }
                 }
                 return dest;
+
             case 7:
                 // skew transpose
                 for (int y = 0; y < srcHeight; y++) {
@@ -169,6 +187,7 @@ public class JXLCodestreamDecoder {
                     }
                 }
                 return dest;
+
             case 8:
                 // rotate counterclockwise
                 for (int y = 0; y < srcHeight; y++) {
@@ -177,12 +196,14 @@ public class JXLCodestreamDecoder {
                     }
                 }
                 return dest;
+
             default:
                 throw new IllegalStateException("Challenge complete how did we get here");
         }
     }
 
-    private static ImageBuffer transposeBuffer(ImageBuffer src, int orientation) {
+    private static ImageBuffer transposeBuffer(ImageBuffer src, int orientation)
+    {
         if (src.isInt())
             return new ImageBuffer(transposeBufferInt(src.getIntBuffer(), orientation));
         else
@@ -202,14 +223,17 @@ public class JXLCodestreamDecoder {
     private ImageBuffer[][] lfBuffer = new ImageBuffer[5][];
     private ImageBuffer[] canvas;
 
-    public JXLCodestreamDecoder(PushbackInputStream in, JXLOptions options, Demuxer demuxer) {
+    public JXLCodestreamDecoder(PushbackInputStream in, JXLOptions options, Demuxer demuxer)
+    {
         this.in = in;
         this.bitreader = new Bitreader(in);
         this.options = options;
         this.demuxer = demuxer;
     }
 
-    private void computePatches(Frame frame) throws InvalidBitstreamException {
+    private void computePatches(Frame frame)
+        throws InvalidBitstreamException
+    {
         FrameHeader header = frame.getFrameHeader();
         ImageBuffer[] frameBuffer = frame.getBuffer();
         int colorChannels = imageHeader.getColorChannelCount();
@@ -226,14 +250,14 @@ public class JXLCodestreamDecoder {
                 continue;
             Point lowerCorner = patch.bounds.computeLowerCorner();
             if (lowerCorner.y > refBuffer[0].height || lowerCorner.x > refBuffer[0].width)
-                    throw new InvalidBitstreamException("Patch too large");
+                throw new InvalidBitstreamException("Patch too large");
             for (int j = 0; j < patch.positions.length; j++) {
                 int y0 = patch.positions[j].y;
                 int x0 = patch.positions[j].x;
                 if (y0 < 0 || x0 < 0)
                     throw new InvalidBitstreamException("Patch size out of bounds");
                 if (patch.bounds.size.height + y0 > header.bounds.size.height ||
-                        patch.bounds.size.width + x0 > header.bounds.size.width)
+                    patch.bounds.size.width + x0 > header.bounds.size.width)
                     throw new InvalidBitstreamException("Patch size out of bounds");
                 for (int d = 0; d < colorChannels + extraChannels; d++) {
                     int c = d < colorChannels ? 0 : d - colorChannels + 1;
@@ -241,8 +265,8 @@ public class JXLCodestreamDecoder {
                     if (info.mode == 0)
                         continue;
                     if (info.mode > 3 && header.upsampling > 1 && c > 0 &&
-                            header.ecUpsampling[c - 1] << imageHeader.getExtraChannelInfo(c - 1).dimShift
-                            != header.upsampling) {
+                        header.ecUpsampling[c - 1] << imageHeader
+                            .getExtraChannelInfo(c - 1).dimShift != header.upsampling) {
                         throw new InvalidBitstreamException("Alpha channel upsampling mismatch during patches");
                     }
                     blendBuffers(frameBuffer[d], frameBuffer, refBuffer, patch.positions[j],
@@ -253,7 +277,8 @@ public class JXLCodestreamDecoder {
         }
     }
 
-    public void performColorTransforms(OpsinInverseMatrix matrix, Frame frame) {
+    public void performColorTransforms(OpsinInverseMatrix matrix, Frame frame)
+    {
         if (matrix == null && !frame.getFrameHeader().doYCbCr)
             return;
         ImageBuffer[] buffer = frame.getBuffer();
@@ -283,7 +308,8 @@ public class JXLCodestreamDecoder {
     }
 
     private static void blendAdd(ImageBuffer canvas, ImageBuffer frame, ImageBuffer ref,
-            Point patchStart, Point frameOffset, Point refOffset, Dimension size) {
+        Point patchStart, Point frameOffset, Point refOffset, Dimension size)
+    {
         if (frame.isInt()) {
             int[][] cb = canvas.getIntBuffer();
             int[][] rb = ref.getIntBuffer();
@@ -318,7 +344,8 @@ public class JXLCodestreamDecoder {
     }
 
     private static void blendMult(ImageBuffer canvas, ImageBuffer frame, ImageBuffer ref,
-             Point patchStart, Point frameOffset, Point refOffset, Dimension size, boolean clamp) {
+        Point patchStart, Point frameOffset, Point refOffset, Dimension size, boolean clamp)
+    {
         float[][] cf = canvas.getFloatBuffer();
         float[][] rf = ref.getFloatBuffer();
         float[][] ff = frame.getFloatBuffer();
@@ -339,9 +366,10 @@ public class JXLCodestreamDecoder {
     }
 
     private static void blendBlend(ImageBuffer canvas, ImageBuffer frame, ImageBuffer ref,
-            ImageBuffer frameAlpha, ImageBuffer refAlpha,
-            Point patchStart, Point frameOffset, Point refOffset, Dimension size,
-            boolean isAlpha, boolean hasExtra, boolean clamp, boolean premult) {
+        ImageBuffer frameAlpha, ImageBuffer refAlpha,
+        Point patchStart, Point frameOffset, Point refOffset, Dimension size,
+        boolean isAlpha, boolean hasExtra, boolean clamp, boolean premult)
+    {
         /* if there's no extra channels, then alpha = 1.0 resolves this into blendAdd */
         if (!hasExtra) {
             blendAdd(canvas, frame, ref, patchStart, frameOffset, refOffset, size);
@@ -379,8 +407,9 @@ public class JXLCodestreamDecoder {
     }
 
     private static void blendMulAdd(ImageBuffer canvas, ImageBuffer frame, ImageBuffer ref,
-            ImageBuffer frameAlpha, Point patchStart, Point frameOffset, Point refOffset, Dimension size,
-            boolean isAlpha, boolean hasExtra, boolean clamp) {
+        ImageBuffer frameAlpha, Point patchStart, Point frameOffset, Point refOffset, Dimension size,
+        boolean isAlpha, boolean hasExtra, boolean clamp)
+    {
         if (!hasExtra) {
             blendAdd(canvas, frame, ref, patchStart, frameOffset, refOffset, size);
             return;
@@ -413,8 +442,10 @@ public class JXLCodestreamDecoder {
     }
 
     private void blendBuffers(ImageBuffer canvas, ImageBuffer[] frameBuffers, ImageBuffer[] refBuffers,
-            Point patchStart, Point frameOffset, Point refOffset, Dimension blendSize, int idx,
-            Frame src, BlendingInfo info, boolean patch) throws InvalidBitstreamException {
+        Point patchStart, Point frameOffset, Point refOffset, Dimension blendSize, int idx,
+        Frame src, BlendingInfo info, boolean patch)
+        throws InvalidBitstreamException
+    {
         int colors = imageHeader.getColorChannelCount();
         int frameColors = src.getColorChannelCount();
         ImageBuffer frameBuffer = frameBuffers[colors != frameColors ? (idx == 0 ? 1 : idx + 2) : idx];
@@ -473,13 +504,16 @@ public class JXLCodestreamDecoder {
                     mode = FrameFlags.BLEND_BLEND;
                     below = true;
                     break;
+
                 case 6:
                     mode = FrameFlags.BLEND_MULADD;
                     break;
+
                 case 7:
                     mode = FrameFlags.BLEND_MULADD;
                     below = true;
                     break;
+
                 default:
                     mode = info.mode - 1;
             }
@@ -495,25 +529,30 @@ public class JXLCodestreamDecoder {
                 blendAdd(canvas, oldBuffer, newBuffer,
                     patchStart, frameOffset, refOffset, blendSize);
                 break;
+
             case FrameFlags.BLEND_MULT:
                 blendMult(canvas, oldBuffer, newBuffer,
                     patchStart, frameOffset, refOffset, blendSize, info.clamp);
                 break;
+
             case FrameFlags.BLEND_BLEND:
                 blendBlend(canvas, oldBuffer, newBuffer, frameAlpha, refAlpha,
                     patchStart, frameOffset, refOffset, blendSize, isAlpha, hasExtra, info.clamp, premult);
                 break;
+
             case FrameFlags.BLEND_MULADD:
                 blendMulAdd(canvas, oldBuffer, newBuffer, frameAlpha,
                     patchStart, frameOffset, refOffset, blendSize, isAlpha, hasExtra, info.clamp);
                 break;
+
             default:
                 throw new InvalidBitstreamException("Illegal blend mode");
         }
     }
 
     public void blendFrame(ImageBuffer[] canvas, Frame frame)
-            throws InvalidBitstreamException {
+        throws InvalidBitstreamException
+    {
         Dimension imageSize = imageHeader.getSize();
         Rectangle canvasBounds = new Rectangle(imageSize);
         FrameHeader header = frame.getFrameHeader();
@@ -536,15 +575,21 @@ public class JXLCodestreamDecoder {
         }
     }
 
-    public boolean atEnd() throws IOException {
+    public boolean atEnd()
+        throws IOException
+    {
         return bitreader != null && bitreader.atEnd();
     }
 
-    public JXLImage decode() throws IOException {
+    public JXLImage decode()
+        throws IOException
+    {
         return decode(new PrintWriter(new OutputStreamWriter(System.err, StandardCharsets.UTF_8)));
     }
 
-    public JXLImage decode(PrintWriter err) throws IOException {
+    public JXLImage decode(PrintWriter err)
+        throws IOException
+    {
         if (atEnd())
             return null;
         Loggers loggers = new Loggers(options, err);

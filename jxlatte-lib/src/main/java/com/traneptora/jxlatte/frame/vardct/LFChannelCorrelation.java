@@ -5,7 +5,8 @@ import java.util.Objects;
 
 import com.traneptora.jxlatte.io.Bitreader;
 
-public class LFChannelCorrelation {
+public class LFChannelCorrelation
+{
     public final int colorFactor;
     public final float baseCorrelationX;
     public final float baseCorrelationB;
@@ -13,7 +14,8 @@ public class LFChannelCorrelation {
     public final int bFactorLF;
 
     public LFChannelCorrelation(int colorFactor, float baseCorrelationX,
-        float baseCorrelationB, int xFactorLF, int bFactorLF) {
+        float baseCorrelationB, int xFactorLF, int bFactorLF)
+    {
         this.colorFactor = colorFactor;
         this.baseCorrelationX = baseCorrelationX;
         this.baseCorrelationB = baseCorrelationB;
@@ -21,7 +23,8 @@ public class LFChannelCorrelation {
         this.bFactorLF = bFactorLF;
     }
 
-    public LFChannelCorrelation() {
+    public LFChannelCorrelation()
+    {
         this.colorFactor = 84;
         this.baseCorrelationX = 0.0f;
         this.baseCorrelationB = 1.0f;
@@ -29,7 +32,9 @@ public class LFChannelCorrelation {
         this.bFactorLF = 128;
     }
 
-    public static LFChannelCorrelation read(Bitreader reader) throws IOException {
+    public static LFChannelCorrelation read(Bitreader reader)
+        throws IOException
+    {
         if (reader.readBool())
             return new LFChannelCorrelation();
         int colorFactor = reader.readU32(84, 0, 256, 0, 2, 8, 258, 16);
@@ -41,30 +46,33 @@ public class LFChannelCorrelation {
     }
 
     @Override
-    public String toString() {
+    public String toString()
+    {
         return String.format(
-                "LFChannelCorrelation [colorFactor=%s, baseCorrelationX=%s, baseCorrelationB=%s, xFactorLF=%s, bFactorLF=%s]",
-                colorFactor, baseCorrelationX, baseCorrelationB, xFactorLF, bFactorLF);
+            "LFChannelCorrelation [colorFactor=%s, baseCorrelationX=%s, baseCorrelationB=%s, xFactorLF=%s, bFactorLF=%s]",
+            colorFactor, baseCorrelationX, baseCorrelationB, xFactorLF, bFactorLF);
     }
 
     @Override
-    public int hashCode() {
+    public int hashCode()
+    {
         return Objects.hash(colorFactor, baseCorrelationX, baseCorrelationB, xFactorLF, bFactorLF);
     }
 
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(Object obj)
+    {
         if (this == obj)
             return true;
         if (obj == null)
             return false;
         if (getClass() != obj.getClass())
             return false;
-        LFChannelCorrelation other = (LFChannelCorrelation) obj;
+        LFChannelCorrelation other = (LFChannelCorrelation)obj;
         return colorFactor == other.colorFactor
-                && Float.floatToIntBits(baseCorrelationX) == Float.floatToIntBits(other.baseCorrelationX)
-                && Float.floatToIntBits(baseCorrelationB) == Float.floatToIntBits(other.baseCorrelationB)
-                && xFactorLF == other.xFactorLF && bFactorLF == other.bFactorLF;
+            && Float.floatToIntBits(baseCorrelationX) == Float.floatToIntBits(other.baseCorrelationX)
+            && Float.floatToIntBits(baseCorrelationB) == Float.floatToIntBits(other.baseCorrelationB)
+            && xFactorLF == other.xFactorLF && bFactorLF == other.bFactorLF;
     }
 
 }

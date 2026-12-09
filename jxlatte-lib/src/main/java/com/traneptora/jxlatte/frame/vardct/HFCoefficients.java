@@ -13,12 +13,13 @@ import com.traneptora.jxlatte.util.Dimension;
 import com.traneptora.jxlatte.util.MathHelper;
 import com.traneptora.jxlatte.util.Point;
 
-public class HFCoefficients {
+public class HFCoefficients
+{
 
     private static final int[] coeffFreqCtx = {
         // the first number is unused
         // if it's ever used I want to throw an ArrayIndexOOBException
-        -1,  0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14,
+        -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
         15, 15, 16, 16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21, 22, 22,
         23, 23, 23, 23, 24, 24, 24, 24, 25, 25, 25, 25, 26, 26, 26, 26,
         27, 27, 27, 27, 28, 28, 28, 28, 29, 29, 29, 29, 30, 30, 30, 30,
@@ -46,7 +47,8 @@ public class HFCoefficients {
     public final Point groupPos;
 
     public HFCoefficients(int hfPreset, LFGroup lfg, int groupID,
-        EntropyStream stream, Frame frame, Point[] blocks, Point groupPos) {
+        EntropyStream stream, Frame frame, Point[] blocks, Point groupPos)
+    {
         this.hfPreset = hfPreset;
         this.lfg = lfg;
         this.groupID = groupID;
@@ -60,7 +62,8 @@ public class HFCoefficients {
     }
 
     public static HFCoefficients readHfCoefficients(Bitreader reader, Frame frame, int pass, int group)
-            throws IOException {
+        throws IOException
+    {
         int bits = MathHelper.ceilLog1p(frame.getHFGlobal().numHfPresets - 1);
         int hfPreset = reader.readBits(bits);
         FrameHeader header = frame.getFrameHeader();
@@ -134,12 +137,12 @@ public class HFCoefficients {
                     if (ucoeff != 0) {
                         if (--nonZero == 0)
                             break;
-                    }                    
+                    }
                 }
                 // SPEC: spec doesn't mention that nonZero > 0 is illegal
                 if (nonZero != 0)
                     throw new InvalidBitstreamException(String.format(
-                        "Illegal final nonzero count: %s, in group %d, at varblock (%d, %d, c=%d)" ,
+                        "Illegal final nonzero count: %s, in group %d, at varblock (%d, %d, c=%d)",
                         nonZero, group, sGroupY, sGroupX, c));
             }
         }
@@ -149,13 +152,15 @@ public class HFCoefficients {
         return hfcoeff;
     }
 
-    public void bakeDequantizedCoeffs() {
+    public void bakeDequantizedCoeffs()
+    {
         dequantizeHFCoefficients();
         chromaFromLuma();
         finalizeLLF();
     }
 
-    private void chromaFromLuma() {
+    private void chromaFromLuma()
+    {
         if (frame.getFrameHeader().isSubsampled)
             return;
         LFChannelCorrelation lfc = frame.getLFGlobal().lfChanCorr;
@@ -202,7 +207,8 @@ public class HFCoefficients {
         }
     }
 
-    private void finalizeLLF() {
+    private void finalizeLLF()
+    {
         float[][][] scratchBlock = new float[2][32][32];
         // put the LF coefficients into the HF coefficent array
         FrameHeader header = frame.getFrameHeader();
@@ -243,7 +249,8 @@ public class HFCoefficients {
         }
     }
 
-    private int getBlockContext(int c, int orderID, int hfMult, int lfIndex) {
+    private int getBlockContext(int c, int orderID, int hfMult, int lfIndex)
+    {
         int idx = (c < 2 ? 1 - c : c) * 13 + orderID;
         idx *= hfctx.qfThresholds.length + 1;
         for (int t : hfctx.qfThresholds) {
@@ -254,22 +261,25 @@ public class HFCoefficients {
         return hfctx.clusterMap[idx + lfIndex];
     }
 
-    private int getNonZeroContext(int predicted, int ctx) {
+    private int getNonZeroContext(int predicted, int ctx)
+    {
         if (predicted > 64)
             predicted = 64;
         if (predicted < 8)
             return ctx + hfctx.numClusters * predicted;
 
-        return ctx + hfctx.numClusters * (4 + predicted/2);
+        return ctx + hfctx.numClusters * (4 + predicted / 2);
     }
 
-    private int getCoefficientContext(int k, int nonZeroes, int numBlocks, int prev) {
+    private int getCoefficientContext(int k, int nonZeroes, int numBlocks, int prev)
+    {
         nonZeroes = (nonZeroes + numBlocks - 1) / numBlocks;
         k /= numBlocks;
         return (coeffNumNonzeroCtx[nonZeroes] + coeffFreqCtx[k]) * 2 + prev;
     }
 
-    private static int getPredictedNonZeroes(int[][][] nonZeroes, int c, int y, int x) {
+    private static int getPredictedNonZeroes(int[][][] nonZeroes, int c, int y, int x)
+    {
         if (x == 0 && y == 0)
             return 32;
         if (x == 0)
@@ -279,17 +289,18 @@ public class HFCoefficients {
         return (nonZeroes[c][y - 1][x] + nonZeroes[c][y][x - 1] + 1) >> 1;
     }
 
-    private void dequantizeHFCoefficients() {
+    private void dequantizeHFCoefficients()
+    {
         OpsinInverseMatrix matrix = frame.globalMetadata.getOpsinInverseMatrix();
         FrameHeader header = frame.getFrameHeader();
         float globalScale = 65536.0f / frame.getLFGlobal().globalScale;
-        float[] scaleFactor = new float[]{
+        float[] scaleFactor = new float[] {
             globalScale * (float)Math.pow(0.8D, header.xqmScale - 2D),
             globalScale,
             globalScale * (float)Math.pow(0.8D, header.bqmScale - 2D),
         };
         float[][][][] weights = frame.getHFGlobal().weights;
-        float[][] qbclut = new float[][]{
+        float[][] qbclut = new float[][] {
             {-matrix.quantBias[0], 0.0f, matrix.quantBias[0]},
             {-matrix.quantBias[1], 0.0f, matrix.quantBias[1]},
             {-matrix.quantBias[2], 0.0f, matrix.quantBias[2]},
@@ -322,8 +333,8 @@ public class HFCoefficients {
                         int pY = pixelGroupY + y;
                         int pX = pixelGroupX + x;
                         int coeff = quantizedCoeffs[c][pY][pX];
-                        float quant = (coeff > -2 && coeff < 2) ? qbc[coeff + 1] :
-                            coeff - matrix.quantBiasNumerator / coeff;
+                        float quant =
+                            (coeff > -2 && coeff < 2) ? qbc[coeff + 1] : coeff - matrix.quantBiasNumerator / coeff;
                         int wy = flip ? x : y;
                         int wx = x ^ y ^ wy;
                         dequantHFCoeff[c][pY][pX] = quant * sfc * w3[wy][wx];

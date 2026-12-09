@@ -6,27 +6,34 @@ import java.util.ArrayDeque;
 import java.util.Queue;
 import java.util.function.Supplier;
 
-public class PushbackInputStream extends InputStream {
+public class PushbackInputStream
+    extends InputStream
+{
     private byte[] buffer = null;
     private int bufferPos = 0;
     private Supplier<byte[]> supplier = null;
     private Queue<byte[]> fifo = new ArrayDeque<>();
     private InputStream in = null;
 
-    public PushbackInputStream(Supplier<byte[]> supplier) {
+    public PushbackInputStream(Supplier<byte[]> supplier)
+    {
         this.supplier = supplier;
     }
 
-    public PushbackInputStream(InputStream in) {
+    public PushbackInputStream(InputStream in)
+    {
         this.in = in;
     }
 
-    public void pushBack(byte[] array) {
+    public void pushBack(byte[] array)
+    {
         fifo.add(array);
     }
 
     /* returns true upon EOF */
-    private boolean refillBuffer() throws IOException {
+    private boolean refillBuffer()
+        throws IOException
+    {
         if (buffer == null || bufferPos >= buffer.length) {
             bufferPos = 0;
             buffer = fifo.poll();
@@ -37,11 +44,14 @@ public class PushbackInputStream extends InputStream {
     }
 
     @Override
-    public int available() throws IOException {
+    public int available()
+        throws IOException
+    {
         return buffer != null ? buffer.length - bufferPos : in != null ? in.available() : 0;
     }
 
-    public byte[] drain() {
+    public byte[] drain()
+    {
         if (buffer == null || bufferPos >= buffer.length)
             return null;
         byte[] result = new byte[buffer.length - bufferPos];
@@ -52,7 +62,9 @@ public class PushbackInputStream extends InputStream {
     }
 
     @Override
-    public int read() throws IOException {
+    public int read()
+        throws IOException
+    {
         if (refillBuffer())
             return -1;
 
@@ -63,12 +75,16 @@ public class PushbackInputStream extends InputStream {
     }
 
     @Override
-    public int read(byte[] b) throws IOException {
+    public int read(byte[] b)
+        throws IOException
+    {
         return read(b, 0, b.length);
     }
 
     @Override
-    public int read(byte[] b, int offset, int length) throws IOException {
+    public int read(byte[] b, int offset, int length)
+        throws IOException
+    {
         if (refillBuffer())
             return -1;
 
@@ -84,7 +100,9 @@ public class PushbackInputStream extends InputStream {
     }
 
     @Override
-    public long skip(long n) throws IOException {
+    public long skip(long n)
+        throws IOException
+    {
         if (n <= 0)
             return 0;
         if (refillBuffer())
@@ -104,11 +122,13 @@ public class PushbackInputStream extends InputStream {
         if (count > n)
             count = (int)n;
         bufferPos += count;
-        return count;        
+        return count;
     }
 
     @Override
-    public void close() throws IOException {
+    public void close()
+        throws IOException
+    {
         if (in != null)
             in.close();
     }

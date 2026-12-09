@@ -8,25 +8,27 @@ import java.util.Deque;
 import com.traneptora.jxlatte.io.Bitreader;
 import com.traneptora.jxlatte.io.InvalidBitstreamException;
 
-public class ANSSymbolDistribution extends SymbolDistribution {
+public class ANSSymbolDistribution
+    extends SymbolDistribution
+{
 
-    private static final VLCTable distPrefixTable = new VLCTable(7, new int[][]{
+    private static final VLCTable distPrefixTable = new VLCTable(7, new int[][] {
         {10, 3}, {12, 7}, {7, 3}, {3, 4}, {6, 3}, {8, 3}, {9, 3}, {5, 4},
-        {10, 3}, {4, 4},  {7, 3}, {1, 4}, {6, 3}, {8, 3}, {9, 3}, {2, 4},
-        {10, 3}, {0, 5},  {7, 3}, {3, 4}, {6, 3}, {8, 3}, {9, 3}, {5, 4},
-        {10, 3}, {4, 4},  {7, 3}, {1, 4}, {6, 3}, {8, 3}, {9, 3}, {2, 4},
+        {10, 3}, {4, 4}, {7, 3}, {1, 4}, {6, 3}, {8, 3}, {9, 3}, {2, 4},
+        {10, 3}, {0, 5}, {7, 3}, {3, 4}, {6, 3}, {8, 3}, {9, 3}, {5, 4},
+        {10, 3}, {4, 4}, {7, 3}, {1, 4}, {6, 3}, {8, 3}, {9, 3}, {2, 4},
         {10, 3}, {11, 6}, {7, 3}, {3, 4}, {6, 3}, {8, 3}, {9, 3}, {5, 4},
-        {10, 3}, {4, 4},  {7, 3}, {1, 4}, {6, 3}, {8, 3}, {9, 3}, {2, 4},
-        {10, 3}, {0, 5},  {7, 3}, {3, 4}, {6, 3}, {8, 3}, {9, 3}, {5, 4},
-        {10, 3}, {4, 4},  {7, 3}, {1, 4}, {6, 3}, {8, 3}, {9, 3}, {2, 4},
+        {10, 3}, {4, 4}, {7, 3}, {1, 4}, {6, 3}, {8, 3}, {9, 3}, {2, 4},
+        {10, 3}, {0, 5}, {7, 3}, {3, 4}, {6, 3}, {8, 3}, {9, 3}, {5, 4},
+        {10, 3}, {4, 4}, {7, 3}, {1, 4}, {6, 3}, {8, 3}, {9, 3}, {2, 4},
         {10, 3}, {13, 7}, {7, 3}, {3, 4}, {6, 3}, {8, 3}, {9, 3}, {5, 4},
-        {10, 3}, {4, 4},  {7, 3}, {1, 4}, {6, 3}, {8, 3}, {9, 3}, {2, 4},
-        {10, 3}, {0, 5},  {7, 3}, {3, 4}, {6, 3}, {8, 3}, {9, 3}, {5, 4},
-        {10, 3}, {4, 4},  {7, 3}, {1, 4}, {6, 3}, {8, 3}, {9, 3}, {2, 4},
+        {10, 3}, {4, 4}, {7, 3}, {1, 4}, {6, 3}, {8, 3}, {9, 3}, {2, 4},
+        {10, 3}, {0, 5}, {7, 3}, {3, 4}, {6, 3}, {8, 3}, {9, 3}, {5, 4},
+        {10, 3}, {4, 4}, {7, 3}, {1, 4}, {6, 3}, {8, 3}, {9, 3}, {2, 4},
         {10, 3}, {11, 6}, {7, 3}, {3, 4}, {6, 3}, {8, 3}, {9, 3}, {5, 4},
-        {10, 3}, {4, 4},  {7, 3}, {1, 4}, {6, 3}, {8, 3}, {9, 3}, {2, 4},
-        {10, 3}, {0, 5},  {7, 3}, {3, 4}, {6, 3}, {8, 3}, {9, 3}, {5, 4},
-        {10, 3}, {4, 4},  {7, 3}, {1, 4}, {6, 3}, {8, 3}, {9, 3}, {2, 4},
+        {10, 3}, {4, 4}, {7, 3}, {1, 4}, {6, 3}, {8, 3}, {9, 3}, {2, 4},
+        {10, 3}, {0, 5}, {7, 3}, {3, 4}, {6, 3}, {8, 3}, {9, 3}, {5, 4},
+        {10, 3}, {4, 4}, {7, 3}, {1, 4}, {6, 3}, {8, 3}, {9, 3}, {2, 4},
     });
 
     private int[] frequencies;
@@ -35,7 +37,9 @@ public class ANSSymbolDistribution extends SymbolDistribution {
     private int[] offsets;
     private int bucketMask;
 
-    public ANSSymbolDistribution(Bitreader reader, int logAlphabetSize) throws IOException {
+    public ANSSymbolDistribution(Bitreader reader, int logAlphabetSize)
+        throws IOException
+    {
         this.logAlphabetSize = logAlphabetSize;
         int uniqPos = -1;
         if (reader.readBool()) {
@@ -105,9 +109,9 @@ public class ANSSymbolDistribution extends SymbolDistribution {
 
             if (omitPos < 0 || omitPos + 1 < alphabetSize && logCounts[omitPos + 1] == 13)
                 throw new InvalidBitstreamException("Invalid OmitPos");
-            
+
             int totalCount = 0, numSame = 0, prev = 0;
-            for (int i = 0; i < alphabetSize; i++ ) {
+            for (int i = 0; i < alphabetSize; i++) {
                 if (same[i] != 0) {
                     numSame = same[i] - 1;
                     prev = i > 0 ? frequencies[i - 1] : 0;
@@ -126,7 +130,8 @@ public class ANSSymbolDistribution extends SymbolDistribution {
                             bitcount = 0;
                         if (bitcount > logCounts[i] - 1)
                             bitcount = logCounts[i] - 1;
-                        frequencies[i] = (1 << (logCounts[i] - 1)) + (reader.readBits(bitcount) << (logCounts[i] - 1 - bitcount));
+                        frequencies[i] =
+                            (1 << (logCounts[i] - 1)) + (reader.readBits(bitcount) << (logCounts[i] - 1 - bitcount));
                     }
                 }
                 totalCount += frequencies[i];
@@ -137,8 +142,10 @@ public class ANSSymbolDistribution extends SymbolDistribution {
     }
 
     @Override
-    public int readSymbol(Bitreader reader, EntropyState stateObj) throws IOException {
-        int state =  stateObj.hasState() ? stateObj.getState() : reader.readBits(32);
+    public int readSymbol(Bitreader reader, EntropyState stateObj)
+        throws IOException
+    {
+        int state = stateObj.hasState() ? stateObj.getState() : reader.readBits(32);
         int index = state & 0xFFF;
         int i = index >>> logBucketSize;
         int pos = index & bucketMask;
@@ -152,7 +159,8 @@ public class ANSSymbolDistribution extends SymbolDistribution {
         return symbol;
     }
 
-    private void generateAliasMapping(int uniqPos) {
+    private void generateAliasMapping(int uniqPos)
+    {
 
         logBucketSize = 12 - logAlphabetSize;
         bucketMask = (1 << logBucketSize) - 1;
@@ -211,10 +219,11 @@ public class ANSSymbolDistribution extends SymbolDistribution {
     }
 
     @Override
-    public String toString() {
+    public String toString()
+    {
         return String.format(
-                "ANSSymbolDistribution [config=%s, logBucketSize=%s, alphabetSize=%s, logAlphabetSize=%s, frequencies=%s, cutoffs=%s, symbols=%s, offsets=%s]",
-                config, logBucketSize, alphabetSize, logAlphabetSize, Arrays.toString(frequencies),
-                Arrays.toString(cutoffs), Arrays.toString(symbols), Arrays.toString(offsets));
+            "ANSSymbolDistribution [config=%s, logBucketSize=%s, alphabetSize=%s, logAlphabetSize=%s, frequencies=%s, cutoffs=%s, symbols=%s, offsets=%s]",
+            config, logBucketSize, alphabetSize, logAlphabetSize, Arrays.toString(frequencies),
+            Arrays.toString(cutoffs), Arrays.toString(symbols), Arrays.toString(offsets));
     }
 }

@@ -7,18 +7,22 @@ import com.traneptora.jxlatte.io.Bitreader;
 import com.traneptora.jxlatte.io.InvalidBitstreamException;
 import com.traneptora.jxlatte.util.MathHelper;
 
-public class HybridIntegerConfig {
+public class HybridIntegerConfig
+{
     public final int splitExponent;
     public final int msbInToken;
     public final int lsbInToken;
 
-    public HybridIntegerConfig(int splitExponent, int msbInToken, int lsbInToken) {
+    public HybridIntegerConfig(int splitExponent, int msbInToken, int lsbInToken)
+    {
         this.splitExponent = splitExponent;
         this.msbInToken = msbInToken;
         this.lsbInToken = lsbInToken;
     }
 
-    public HybridIntegerConfig(Bitreader reader, int logAlphabetSize) throws IOException {
+    public HybridIntegerConfig(Bitreader reader, int logAlphabetSize)
+        throws IOException
+    {
         splitExponent = reader.readBits(MathHelper.ceilLog1p(logAlphabetSize));
         if (splitExponent == logAlphabetSize) {
             msbInToken = lsbInToken = 0;
@@ -33,24 +37,27 @@ public class HybridIntegerConfig {
     }
 
     @Override
-    public String toString() {
+    public String toString()
+    {
         return this.splitExponent + "-" + this.msbInToken + "-" + this.lsbInToken;
     }
 
     @Override
-    public int hashCode() {
+    public int hashCode()
+    {
         return Objects.hash(splitExponent, msbInToken, lsbInToken);
     }
 
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(Object obj)
+    {
         if (this == obj)
             return true;
         if (obj == null)
             return false;
         if (getClass() != obj.getClass())
             return false;
-        HybridIntegerConfig other = (HybridIntegerConfig) obj;
+        HybridIntegerConfig other = (HybridIntegerConfig)obj;
         return splitExponent == other.splitExponent && msbInToken == other.msbInToken && lsbInToken == other.lsbInToken;
     }
 }

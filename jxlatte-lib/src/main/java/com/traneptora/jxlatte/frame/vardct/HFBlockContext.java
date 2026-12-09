@@ -8,18 +8,21 @@ import com.traneptora.jxlatte.io.InvalidBitstreamException;
 import com.traneptora.jxlatte.io.Loggers;
 import com.traneptora.jxlatte.util.MathHelper;
 
-public class HFBlockContext {
+public class HFBlockContext
+{
     public final int[] clusterMap;
     public final int numClusters;
     public final int[][] lfThresholds = new int[3][];
     public final int[] qfThresholds;
     public final int numLFContexts;
 
-    public HFBlockContext(Bitreader reader, Loggers loggers) throws IOException {
+    public HFBlockContext(Bitreader reader, Loggers loggers)
+        throws IOException
+    {
         boolean useDefault = reader.readBool();
         if (useDefault) {
-            clusterMap = new int[]{
-                0, 1, 2, 2,  3,  3,  4,  5,  6,  6,  6,  6,  6,
+            clusterMap = new int[] {
+                0, 1, 2, 2, 3, 3, 4, 5, 6, 6, 6, 6, 6,
                 7, 8, 9, 9, 10, 11, 12, 13, 14, 14, 14, 14, 14,
                 7, 8, 9, 9, 10, 11, 12, 13, 14, 14, 14, 14, 14,
             };

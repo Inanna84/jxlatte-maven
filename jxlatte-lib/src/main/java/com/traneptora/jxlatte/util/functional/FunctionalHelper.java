@@ -11,17 +11,22 @@ import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-public final class FunctionalHelper {
-    private FunctionalHelper() {
+public final class FunctionalHelper
+{
+    private FunctionalHelper()
+    {
 
     }
 
     @SuppressWarnings("unchecked")
-    private static <E extends Throwable> void sneakyThrow0(Throwable ex) throws E {
-        throw (E) ex;
+    private static <E extends Throwable> void sneakyThrow0(Throwable ex)
+        throws E
+    {
+        throw (E)ex;
     }
 
-    public static <E> E sneakyThrow(Throwable e) {
+    public static <E> E sneakyThrow(Throwable e)
+    {
         Throwable ex = e;
         while (ex instanceof CompletionException || ex instanceof InvocationTargetException) {
             Throwable cause = ex.getCause();
@@ -30,16 +35,18 @@ public final class FunctionalHelper {
             else
                 break;
         }
-        FunctionalHelper.<RuntimeException>sneakyThrow0(ex);
+        FunctionalHelper.<RuntimeException> sneakyThrow0(ex);
         return null;
     }
 
-    public static <T, U> Supplier<U> constant(Function<T, U> func, T input) {
+    public static <T, U> Supplier<U> constant(Function<T, U> func, T input)
+    {
         final U result = func.apply(input);
         return () -> result;
     }
 
-    public static <T> T join(CompletableFuture<T> future) {
+    public static <T> T join(CompletableFuture<T> future)
+    {
         try {
             return future.join();
         } catch (CompletionException ex) {
@@ -50,7 +57,8 @@ public final class FunctionalHelper {
     /**
      * Joins all of the futures and preserves their order
      */
-    public static <T> T[] join(IntFunction<T[]> generator, Iterator<? extends CompletableFuture<?>> futures) {
+    public static <T> T[] join(IntFunction<T[]> generator, Iterator<? extends CompletableFuture<?>> futures)
+    {
         List<Object> results = new ArrayList<>();
         while (futures.hasNext()) {
             CompletableFuture<?> future = futures.next();
@@ -65,7 +73,8 @@ public final class FunctionalHelper {
     /**
      * Joins all of the futures and preserves their order
      */
-    public static <T> T[] join(IntFunction<T[]> generator, CompletableFuture<?>... futures) {
+    public static <T> T[] join(IntFunction<T[]> generator, CompletableFuture<?>... futures)
+    {
         return join(generator, Stream.of(futures).iterator());
     }
 }

@@ -15,7 +15,9 @@ import com.traneptora.jxlatte.io.InvalidBitstreamException;
 import com.traneptora.jxlatte.io.Loggers;
 import com.traneptora.jxlatte.util.Dimension;
 
-public class ModularStream implements Iterable<ModularChannel> {
+public class ModularStream
+    implements Iterable<ModularChannel>
+{
 
     private static final int[][] kDeltaPalette = {
         {0, 0, 0}, {4, 4, 4}, {11, 0, 0}, {0, 0, -13}, {0, -12, 0}, {-10, -10, -10},
@@ -31,8 +33,8 @@ public class ModularStream implements Iterable<ModularChannel> {
         {-128, 0, 0}, {24, -45, 24}, {-45, 24, -45}, {64, 0, -64}, {64, -64, -64}, {96, 0, 96},
         {45, -45, 24}, {24, 45, -45}, {64, 64, -64}, {128, 128, 0}, {0, 0, -128}, {-24, 45, -45},
     };
-    
-    private static final int[][] permutationLut = new int[][]{
+
+    private static final int[][] permutationLut = new int[][] {
         {0, 1, 2}, {1, 2, 0}, {2, 0, 1},
         {0, 2, 1}, {1, 0, 2}, {2, 1, 0},
     };
@@ -54,17 +56,23 @@ public class ModularStream implements Iterable<ModularChannel> {
     private Map<Integer, SqueezeParam[]> squeezeMap = new HashMap<>();
 
     public ModularStream(Bitreader reader, Frame frame,
-            int streamIndex, int channelCount, int ecStart) throws IOException {
+        int streamIndex, int channelCount, int ecStart)
+        throws IOException
+    {
         this(reader, frame, streamIndex, channelCount, ecStart, null);
     }
 
     public ModularStream(Bitreader reader, Frame frame,
-            int streamIndex, ModularChannel[] channelArray) throws IOException {
+        int streamIndex, ModularChannel[] channelArray)
+        throws IOException
+    {
         this(reader, frame, streamIndex, channelArray.length, 0, channelArray);
     }
 
     private ModularStream(Bitreader reader, Frame frame, int streamIndex,
-            int channelCount, int ecStart, ModularChannel[] channelArray) throws IOException {
+        int channelCount, int ecStart, ModularChannel[] channelArray)
+        throws IOException
+    {
         this.frame = frame;
         loggers = frame.getLoggers();
         this.streamIndex = streamIndex;
@@ -184,11 +192,15 @@ public class ModularStream implements Iterable<ModularChannel> {
         loggers.log(Loggers.LOG_TRACE, "channels: %s", channels);
     }
 
-    public void decodeChannels(Bitreader reader) throws IOException {
+    public void decodeChannels(Bitreader reader)
+        throws IOException
+    {
         decodeChannels(reader, false);
     }
 
-    public void decodeChannels(Bitreader reader, boolean partial) throws IOException {
+    public void decodeChannels(Bitreader reader, boolean partial)
+        throws IOException
+    {
         int groupDim = frame.getFrameHeader().groupDim;
         int channelIndex = 0;
         for (int i = 0; i < channels.size(); i++) {
@@ -198,7 +210,8 @@ public class ModularStream implements Iterable<ModularChannel> {
             if (channel.size.width == 0 || channel.size.height == 0) {
                 channel.allocate();
             } else {
-                channel.decode(reader, stream, wpParams, tree, this, channelIndex, streamIndex, distMultiplier, loggers);
+                channel.decode(reader, stream, wpParams, tree, this, channelIndex, streamIndex, distMultiplier,
+                    loggers);
                 channelIndex++;
             }
         }
@@ -209,20 +222,25 @@ public class ModularStream implements Iterable<ModularChannel> {
             applyTransforms();
     }
 
-    public int getEncodedChannelCount() {
+    public int getEncodedChannelCount()
+    {
         return channels.size();
     }
 
-    public ModularChannel getChannel(int index) {
+    public ModularChannel getChannel(int index)
+    {
         return channels.get(index);
     }
 
     @Override
-    public Iterator<ModularChannel> iterator() {
+    public Iterator<ModularChannel> iterator()
+    {
         return channels.iterator();
     }
 
-    public void applyTransforms() throws InvalidBitstreamException {
+    public void applyTransforms()
+        throws InvalidBitstreamException
+    {
         if (transformed)
             return;
         transformed = true;
@@ -264,9 +282,10 @@ public class ModularStream implements Iterable<ModularChannel> {
                 int width = v[0].size.width;
                 if (!v[1].size.equals(v[0].size) || !v[2].size.equals(v[1].size))
                     throw new InvalidBitstreamException("RCT must be performed on three equal size channels");
-                switch(type) {
+                switch (type) {
                     case 0:
                         break;
+
                     case 1:
                         for (int y = 0; y < height; y++) {
                             for (int x = 0; x < width; x++) {
@@ -274,6 +293,7 @@ public class ModularStream implements Iterable<ModularChannel> {
                             }
                         }
                         break;
+
                     case 2:
                         for (int y = 0; y < height; y++) {
                             for (int x = 0; x < width; x++) {
@@ -281,6 +301,7 @@ public class ModularStream implements Iterable<ModularChannel> {
                             }
                         }
                         break;
+
                     case 3:
                         for (int y = 0; y < height; y++) {
                             for (int x = 0; x < width; x++) {
@@ -290,6 +311,7 @@ public class ModularStream implements Iterable<ModularChannel> {
                             }
                         }
                         break;
+
                     case 4:
                         for (int y = 0; y < height; y++) {
                             for (int x = 0; x < width; x++) {
@@ -297,6 +319,7 @@ public class ModularStream implements Iterable<ModularChannel> {
                             }
                         }
                         break;
+
                     case 5:
                         for (int y = 0; y < height; y++) {
                             for (int x = 0; x < width; x++) {
@@ -307,6 +330,7 @@ public class ModularStream implements Iterable<ModularChannel> {
                             }
                         }
                         break;
+
                     case 6:
                         for (int y = 0; y < height; y++) {
                             for (int x = 0; x < width; x++) {
@@ -320,6 +344,7 @@ public class ModularStream implements Iterable<ModularChannel> {
                             }
                         }
                         break;
+
                     default:
                         throw new IllegalStateException("Challenge complete how did we get here");
                 }
@@ -367,7 +392,7 @@ public class ModularStream implements Iterable<ModularChannel> {
                             }
                             chan.buffer[y][x] = value;
                             if (isDelta)
-                                chan.buffer[y][x] += (int) chan.prediction(y, x, transforms[i].dPred);
+                                chan.buffer[y][x] += (int)chan.prediction(y, x, transforms[i].dPred);
                         }
                     }
                 }
@@ -380,11 +405,13 @@ public class ModularStream implements Iterable<ModularChannel> {
         }
     }
 
-    public EntropyStream getEntropyStream() {
+    public EntropyStream getEntropyStream()
+    {
         return stream;
     }
 
-    public int[][][] getDecodedBuffer() {
+    public int[][][] getDecodedBuffer()
+    {
         int[][][] bands = new int[channels.size()][][];
         for (int i = 0; i < bands.length; i++)
             bands[i] = getChannel(i).buffer;

@@ -11,18 +11,22 @@ import java.io.IOException;
 
 import org.junit.jupiter.api.Test;
 
-class BitreaderTest {
+class BitreaderTest
+{
 
-    private static Bitreader bits(int... bytes) {
+    private static Bitreader bits(int... bytes)
+    {
         byte[] data = new byte[bytes.length];
         for (int i = 0; i < bytes.length; i++) {
-            data[i] = (byte) bytes[i];
+            data[i] = (byte)bytes[i];
         }
         return new Bitreader(new ByteArrayInputStream(data));
     }
 
     @Test
-    void readBitsBoolAndU32() throws IOException {
+    void readBitsBoolAndU32()
+        throws IOException
+    {
         // 0b1011_0101
         try (Bitreader r = bits(0b1011_0101)) {
             assertEquals(1, r.readBits(1));
@@ -39,7 +43,9 @@ class BitreaderTest {
     }
 
     @Test
-    void readU64Variants() throws IOException {
+    void readU64Variants()
+        throws IOException
+    {
         try (Bitreader r = bits(0b0000_0000)) {
             assertEquals(0L, r.readU64()); // index 0
         }
@@ -50,7 +56,9 @@ class BitreaderTest {
     }
 
     @Test
-    void readU8F16EnumAndPad() throws IOException {
+    void readU8F16EnumAndPad()
+        throws IOException
+    {
         // U8: bit0=0 → 0
         try (Bitreader r = bits(0x00)) {
             assertEquals(0, r.readU8());
@@ -78,7 +86,9 @@ class BitreaderTest {
     }
 
     @Test
-    void showBitsSkipAndEof() throws IOException {
+    void showBitsSkipAndEof()
+        throws IOException
+    {
         try (Bitreader r = bits(0b1111_0000)) {
             assertEquals(0b0000, r.showBits(4));
             assertEquals(0b0000, r.readBits(4));
@@ -98,7 +108,9 @@ class BitreaderTest {
     }
 
     @Test
-    void iccVarint() throws IOException {
+    void iccVarint()
+        throws IOException
+    {
         try (Bitreader r = bits(0x05)) {
             assertEquals(5, r.readICCVarint());
         }

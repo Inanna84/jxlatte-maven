@@ -5,20 +5,24 @@ import java.io.IOException;
 import com.traneptora.jxlatte.io.Bitreader;
 import com.traneptora.jxlatte.io.InvalidBitstreamException;
 
-public class ToneMapping {
+public class ToneMapping
+{
     public final float intensityTarget;
     public final float minNits;
     public final boolean relativeToMaxDisplay;
     public final float linearBelow;
 
-    public ToneMapping() {
+    public ToneMapping()
+    {
         intensityTarget = 255f;
         minNits = 0f;
         relativeToMaxDisplay = false;
         linearBelow = 0f;
     }
 
-    public ToneMapping(Bitreader reader) throws IOException {
+    public ToneMapping(Bitreader reader)
+        throws IOException
+    {
         if (reader.readBool()) {
             intensityTarget = 255f;
             minNits = 0f;

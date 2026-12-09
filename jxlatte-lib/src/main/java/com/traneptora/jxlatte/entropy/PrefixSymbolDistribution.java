@@ -7,9 +7,11 @@ import com.traneptora.jxlatte.io.Bitreader;
 import com.traneptora.jxlatte.io.InvalidBitstreamException;
 import com.traneptora.jxlatte.util.MathHelper;
 
-public class PrefixSymbolDistribution extends SymbolDistribution {
+public class PrefixSymbolDistribution
+    extends SymbolDistribution
+{
 
-    private static final VLCTable level0Table = new VLCTable(4, new int[][]{
+    private static final VLCTable level0Table = new VLCTable(4, new int[][] {
         {0, 2}, {4, 2}, {3, 2}, {2, 3}, {0, 2}, {4, 2}, {3, 2}, {1, 4},
         {0, 2}, {4, 2}, {3, 2}, {2, 3}, {0, 2}, {4, 2}, {3, 2}, {5, 4}
     });
@@ -19,7 +21,9 @@ public class PrefixSymbolDistribution extends SymbolDistribution {
     private VLCTable table;
     private int defaultSymbol;
 
-    private void populateSimplePrefix(Bitreader reader) throws IOException {
+    private void populateSimplePrefix(Bitreader reader)
+        throws IOException
+    {
         int[] symbols = new int[4];
         int[] lens = null;
         int nsym = 1 + reader.readBits(2);
@@ -34,28 +38,31 @@ public class PrefixSymbolDistribution extends SymbolDistribution {
                 table = null;
                 defaultSymbol = symbols[0];
                 return;
+
             case 2:
                 bits = 1;
-                lens = new int[]{1, 1, 0, 0};
+                lens = new int[] {1, 1, 0, 0};
                 if (symbols[0] > symbols[1]) {
                     int temp = symbols[1];
                     symbols[1] = symbols[0];
                     symbols[0] = temp;
                 }
                 break;
+
             case 3:
                 bits = 2;
-                lens = new int[]{1, 2, 2, 0};
+                lens = new int[] {1, 2, 2, 0};
                 if (symbols[1] > symbols[2]) {
                     int temp = symbols[2];
                     symbols[2] = symbols[1];
                     symbols[1] = temp;
                 }
                 break;
+
             case 4:
                 if (treeSelect) {
                     bits = 3;
-                    lens = new int[]{1, 2, 3, 3};
+                    lens = new int[] {1, 2, 3, 3};
                     if (symbols[2] > symbols[3]) {
                         int temp = symbols[3];
                         symbols[3] = symbols[2];
@@ -63,7 +70,7 @@ public class PrefixSymbolDistribution extends SymbolDistribution {
                     }
                 } else {
                     bits = 2;
-                    lens = new int[]{2, 2, 2, 2};
+                    lens = new int[] {2, 2, 2, 2};
                     Arrays.sort(symbols);
                 }
                 break;
@@ -71,7 +78,9 @@ public class PrefixSymbolDistribution extends SymbolDistribution {
         this.table = new VLCTable(bits, lens, symbols);
     }
 
-    private void populateComplexPrefix(Bitreader reader, int hskip) throws IOException {
+    private void populateComplexPrefix(Bitreader reader, int hskip)
+        throws IOException
+    {
         int[] level1Lengths = new int[18];
         int[] level1Codecounts = new int[19];
 
@@ -109,7 +118,7 @@ public class PrefixSymbolDistribution extends SymbolDistribution {
         VLCTable leve11Table;
 
         if (numCodes == 1) {
-            leve11Table = new VLCTable(0, new VLCTableEntry[]{new VLCTableEntry(level1Symbols[17], 0)});
+            leve11Table = new VLCTable(0, new VLCTableEntry[] {new VLCTableEntry(level1Symbols[17], 0)});
         } else {
             leve11Table = new VLCTable(5, level1LengthsScrambled, level1Symbols);
         }
@@ -176,7 +185,9 @@ public class PrefixSymbolDistribution extends SymbolDistribution {
         this.table = new VLCTable(15, level2LengthsScrambled, level2Symbols);
     }
 
-    public PrefixSymbolDistribution(Bitreader reader, int alphabetSize) throws IOException {
+    public PrefixSymbolDistribution(Bitreader reader, int alphabetSize)
+        throws IOException
+    {
         this.alphabetSize = alphabetSize;
         this.logAlphabetSize = MathHelper.ceilLog1p(alphabetSize - 1);
 
@@ -190,11 +201,13 @@ public class PrefixSymbolDistribution extends SymbolDistribution {
         if (hskip == 1)
             populateSimplePrefix(reader);
         else
-            populateComplexPrefix(reader, hskip);       
+            populateComplexPrefix(reader, hskip);
     }
 
     @Override
-    public int readSymbol(Bitreader reader, EntropyState state) throws IOException {
+    public int readSymbol(Bitreader reader, EntropyState state)
+        throws IOException
+    {
         if (table == null)
             return defaultSymbol;
         return table.getVLC(reader);

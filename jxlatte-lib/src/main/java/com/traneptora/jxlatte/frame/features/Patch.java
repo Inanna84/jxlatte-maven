@@ -11,15 +11,17 @@ import com.traneptora.jxlatte.util.MathHelper;
 import com.traneptora.jxlatte.util.Point;
 import com.traneptora.jxlatte.util.Rectangle;
 
-
-public class Patch {
+public class Patch
+{
     public final int ref;
     public final Rectangle bounds;
     public final Point[] positions;
     public final BlendingInfo[][] blendingInfos;
 
     public static Patch readPatch(EntropyStream stream, Bitreader reader, int extraChannelCount,
-            int alphaChannelCount) throws IOException {
+        int alphaChannelCount)
+        throws IOException
+    {
         int ref = stream.readSymbol(reader, 1);
         int x = stream.readSymbol(reader, 3);
         int y = stream.readSymbol(reader, 3);
@@ -63,7 +65,8 @@ public class Patch {
         return new Patch(ref, bounds, positions, blendingInfos);
     }
 
-    public Patch(int ref, Rectangle bounds, Point[] positions, BlendingInfo[][] blendingInfos) {
+    public Patch(int ref, Rectangle bounds, Point[] positions, BlendingInfo[][] blendingInfos)
+    {
         this.ref = ref;
         this.bounds = bounds;
         this.positions = positions;
@@ -71,8 +74,9 @@ public class Patch {
     }
 
     @Override
-    public String toString() {
+    public String toString()
+    {
         return String.format("Patch [ref=%s, bounds=%s, positions=%s, blendingInfos=%s]", ref, bounds,
-                Arrays.toString(positions), Arrays.toString(blendingInfos));
+            Arrays.toString(positions), Arrays.toString(blendingInfos));
     }
 }

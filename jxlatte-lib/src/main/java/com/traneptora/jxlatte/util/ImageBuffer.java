@@ -1,6 +1,7 @@
 package com.traneptora.jxlatte.util;
 
-public class ImageBuffer {
+public class ImageBuffer
+{
 
     public static final int TYPE_INT = 0;
     public static final int TYPE_FLOAT = 1;
@@ -11,11 +12,13 @@ public class ImageBuffer {
 
     private Object[] buffer;
 
-    public ImageBuffer(ImageBuffer buffer) {
+    public ImageBuffer(ImageBuffer buffer)
+    {
         this(buffer, true);
     }
 
-    public ImageBuffer(ImageBuffer buffer, boolean copyData) {
+    public ImageBuffer(ImageBuffer buffer, boolean copyData)
+    {
         this.type = buffer.type;
         this.height = buffer.height;
         this.width = buffer.width;
@@ -32,32 +35,36 @@ public class ImageBuffer {
     }
 
     /* used for System.arraycopy */
-    public Object[] getBackingBuffer() {
+    public Object[] getBackingBuffer()
+    {
         return buffer;
     }
 
-    public ImageBuffer(float[][] buffer) {
+    public ImageBuffer(float[][] buffer)
+    {
         this.type = TYPE_FLOAT;
         this.height = buffer.length;
         this.width = buffer[0].length;
         this.buffer = buffer;
     }
 
-    public ImageBuffer(int[][] buffer) {
+    public ImageBuffer(int[][] buffer)
+    {
         this.type = TYPE_INT;
         this.height = buffer.length;
         this.width = buffer[0].length;
         this.buffer = buffer;
     }
 
-    public ImageBuffer(int type, int height, int width) {
+    public ImageBuffer(int type, int height, int width)
+    {
         if (type != TYPE_INT && type != TYPE_FLOAT)
             throw new IllegalArgumentException();
         if (height < 0 || height > (1 << 30) || width < 0 || width > (1 << 30))
             throw new IllegalArgumentException();
 
         this.type = type;
-        this.height =  height;
+        this.height = height;
         this.width = width;
 
         if (type == TYPE_INT) {
@@ -67,54 +74,64 @@ public class ImageBuffer {
         }
     }
 
-    public float[][] getFloatBuffer() {
+    public float[][] getFloatBuffer()
+    {
         if (type != TYPE_FLOAT)
             throw new IllegalStateException("This is not a float buffer");
-        return (float[][]) buffer;
+        return (float[][])buffer;
     }
 
-    public int[][] getIntBuffer() {
+    public int[][] getIntBuffer()
+    {
         if (type != TYPE_INT)
             throw new IllegalStateException("This is not an int buffer");
-        return (int[][]) buffer;
+        return (int[][])buffer;
     }
 
-    public boolean isInt() {
+    public boolean isInt()
+    {
         return type == TYPE_INT;
     }
 
-    public boolean isFloat() {
+    public boolean isFloat()
+    {
         return type == TYPE_FLOAT;
     }
 
-    public int getType() {
+    public int getType()
+    {
         return type;
     }
 
-    public void castToFloatWithMax(int maxValue) {
+    public void castToFloatWithMax(int maxValue)
+    {
         if (isInt())
             castToFloat0(maxValue);
     }
 
-    public void castToFloat(int depth) {
+    public void castToFloat(int depth)
+    {
         castToFloatWithMax(~(~0 << depth));
     }
 
-    public void castToIntWithMax(int maxValue) {
+    public void castToIntWithMax(int maxValue)
+    {
         if (isFloat())
             castToInt0(maxValue);
     }
 
-    public void castToInt(int depth) {
+    public void castToInt(int depth)
+    {
         castToIntWithMax(~(~0 << depth));
     }
 
-    private void castToFloat0(int maxValue) {
+    private void castToFloat0(int maxValue)
+    {
         if (type == TYPE_FLOAT)
             throw new IllegalStateException("This is already a float buffer");
         if (maxValue < 1)
             throw new IllegalArgumentException("invalid Max Value");
-        int[][] oldBuffer = (int[][]) buffer;
+        int[][] oldBuffer = (int[][])buffer;
         float[][] newBuffer = new float[height][width];
         float scaleFactor = 1.0f / maxValue;
         for (int y = 0; y < height; y++) {
@@ -126,12 +143,13 @@ public class ImageBuffer {
         this.type = TYPE_FLOAT;
     }
 
-    private void castToInt0(int maxValue) {
+    private void castToInt0(int maxValue)
+    {
         if (type == TYPE_INT)
             throw new IllegalStateException("This is already an int buffer");
         if (maxValue < 1)
             throw new IllegalArgumentException("invalid Max Value");
-        float[][] oldBuffer = (float[][]) buffer;
+        float[][] oldBuffer = (float[][])buffer;
         int[][] newBuffer = new int[height][width];
         float scaleFactor = maxValue;
         for (int y = 0; y < height; y++) {
@@ -147,7 +165,8 @@ public class ImageBuffer {
     /**
      * Clamp an int buffer
      */
-    public void clamp(int maxValue) {
+    public void clamp(int maxValue)
+    {
         if (type == TYPE_FLOAT)
             throw new IllegalArgumentException("This is a float buffer");
         int[][] buf = (int[][])buffer;
@@ -162,7 +181,8 @@ public class ImageBuffer {
     /**
      * Clamp a float buffer
      */
-    public void clamp() {
+    public void clamp()
+    {
         if (type == TYPE_INT)
             throw new IllegalArgumentException("This is an int buffer");
         float[][] buf = (float[][])buffer;
@@ -175,17 +195,20 @@ public class ImageBuffer {
     }
 
     @Override
-    public String toString() {
+    public String toString()
+    {
         return String.format("ImageBuffer [type=%s, height=%s, width=%s]", type, height, width);
     }
 
     @Override
-    public int hashCode() {
+    public int hashCode()
+    {
         return System.identityHashCode(this);
     }
 
     @Override
-    public boolean equals(Object another) {
+    public boolean equals(Object another)
+    {
         return this == another;
     }
 }

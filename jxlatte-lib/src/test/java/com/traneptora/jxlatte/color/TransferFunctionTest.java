@@ -5,7 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.junit.jupiter.api.Test;
 
-class TransferFunctionTest {
+class TransferFunctionTest
+{
 
     private static final TransferFunction PQ = TransferFunction.TF_PQ;
 
@@ -30,36 +31,42 @@ class TransferFunctionTest {
         {1.0, 1.0},
     };
 
-    private static void assertRelative(double expected, double actual, String message) {
+    private static void assertRelative(double expected, double actual, String message)
+    {
         assertEquals(expected, actual, Math.abs(expected) * 1e-8, message);
     }
 
     @Test
-    void pqToLinearMatchesReference() {
+    void pqToLinearMatchesReference()
+    {
         for (double[] p : PQ_ENCODED_TO_LINEAR)
             assertRelative(p[1], PQ.toLinear(p[0]), "toLinear(" + p[0] + ")");
     }
 
     @Test
-    void pqFromLinearMatchesReference() {
+    void pqFromLinearMatchesReference()
+    {
         for (double[] p : PQ_LINEAR_TO_ENCODED)
             assertRelative(p[1], PQ.fromLinear(p[0]), "fromLinear(" + p[0] + ")");
     }
 
     @Test
-    void pqZeroMapsToZero() {
+    void pqZeroMapsToZero()
+    {
         assertEquals(0D, PQ.fromLinear(0D));
         assertEquals(0D, PQ.toLinear(0D));
     }
 
     @Test
-    void pqBelowBlackLevelIsZero() {
+    void pqBelowBlackLevelIsZero()
+    {
         // encoded values with e^(1/m2) <= c1 are clamped to 0 by the EOTF
         assertEquals(0D, PQ.toLinear(1e-7));
     }
 
     @Test
-    void pqRoundTrip() {
+    void pqRoundTrip()
+    {
         for (int i = 1; i <= 1000; i++) {
             double e = i / 1000D;
             double linear = PQ.toLinear(e);
@@ -72,7 +79,8 @@ class TransferFunctionTest {
     }
 
     @Test
-    void pqMirrorsNegativeInputs() {
+    void pqMirrorsNegativeInputs()
+    {
         double[] inputs = {1e-9, 3e-9, 5e-9, 1e-8, 2e-8, 1e-6, 1e-3, 0.01, 0.1, 0.5, 1.0};
         for (double x : inputs) {
             double from = PQ.fromLinear(-x);
@@ -87,7 +95,8 @@ class TransferFunctionTest {
     }
 
     @Test
-    void pqFloatVariantsMirrorNegativeInputs() {
+    void pqFloatVariantsMirrorNegativeInputs()
+    {
         float from = PQ.fromLinearF(-0.01f);
         assertEquals(-PQ.fromLinearF(0.01f), from);
         assertEquals(-PQ.toLinearF(0.5f), PQ.toLinearF(-0.5f));

@@ -2,14 +2,17 @@ package com.traneptora.jxlatte.util;
 
 import com.traneptora.jxlatte.util.functional.FloatUnaryOperator;
 
-public class ChebyschevApproximation implements FloatUnaryOperator {
+public class ChebyschevApproximation
+    implements FloatUnaryOperator
+{
     private final float[] c;
     private final float ab;
     private final float s;
 
-    public ChebyschevApproximation(float a, float b, int n, FloatUnaryOperator func) {
+    public ChebyschevApproximation(float a, float b, int n, FloatUnaryOperator func)
+    {
         ab = a + b;
-        s = 1.0f / (b - a); 
+        s = 1.0f / (b - a);
 
         float bma = 0.5f * (b - a);
         float bpa = 0.5f * ab;
@@ -27,7 +30,8 @@ public class ChebyschevApproximation implements FloatUnaryOperator {
     }
 
     @Override
-    public float applyAsFloat(float x) {
+    public float applyAsFloat(float x)
+    {
         float y = (2.0f * x - ab) * s;
         float y2 = 2.0f * y;
         float d = c[0];

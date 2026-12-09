@@ -18,7 +18,8 @@ import com.traneptora.jxlatte.io.Loggers;
 import com.traneptora.jxlatte.util.Dimension;
 import com.traneptora.jxlatte.util.MathHelper;
 
-public class ImageHeader {
+public class ImageHeader
+{
 
     public static final int CODESTREAM_HEADER = 0x0AFF;
 
@@ -27,7 +28,7 @@ public class ImageHeader {
         0.14111091f, 0.28896755f, 0.00278718f, -0.01610267f, 0.56661550f,
         0.03777607f, -0.01986694f, -0.03144731f, -0.01185068f, -0.00213539f,
     };
-    
+
     private static final float[] DEFAULT_UP4 = {
         -0.02419067f, -0.03491987f, -0.03693351f, -0.03094285f, -0.00529785f,
         -0.01663432f, -0.03556863f, -0.03888905f, -0.03516850f, -0.00989469f,
@@ -95,7 +96,8 @@ public class ImageHeader {
         "desc", "chrm", "dmnd", "dmdd", "lumi",
     };
 
-    private static int getICCContext(byte[] buffer, int index) {
+    private static int getICCContext(byte[] buffer, int index)
+    {
         if (index <= 128)
             return 0;
         int b1 = (int)buffer[index - 1] & 0xFF;
@@ -130,28 +132,38 @@ public class ImageHeader {
         return 1 + p1 + 8 * p2;
     }
 
-    private static int getWidthFromRatio(int ratio, int height) {
+    private static int getWidthFromRatio(int ratio, int height)
+    {
         switch (ratio) {
             case 1:
                 return height;
+
             case 2:
                 return (int)(height * 6L / 5L);
+
             case 3:
                 return (int)(height * 4L / 3L);
+
             case 4:
                 return (int)(height * 3L / 2L);
+
             case 5:
                 return (int)(height * 16L / 9L);
+
             case 6:
                 return (int)(height * 5L / 4L);
+
             case 7:
                 return height * 2;
+
             default:
                 throw new IllegalArgumentException();
         }
     }
 
-    private static Dimension readSizeHeader(Bitreader reader, int level) throws IOException {
+    private static Dimension readSizeHeader(Bitreader reader, int level)
+        throws IOException
+    {
         int height, width;
         boolean div8 = reader.readBool();
         if (div8)
@@ -179,7 +191,9 @@ public class ImageHeader {
         return new Dimension(height, width);
     }
 
-    public static Dimension readPreviewHeader(Bitreader reader) throws IOException {
+    public static Dimension readPreviewHeader(Bitreader reader)
+        throws IOException
+    {
         int height, width;
         boolean div8 = reader.readBool();
         if (div8)
@@ -203,7 +217,9 @@ public class ImageHeader {
         return new Dimension(height, width);
     }
 
-    public static ImageHeader read(Loggers loggers, Bitreader reader, int level) throws IOException {
+    public static ImageHeader read(Loggers loggers, Bitreader reader, int level)
+        throws IOException
+    {
         ImageHeader header = new ImageHeader();
         if (reader.readBits(16) != CODESTREAM_HEADER)
             throw new InvalidBitstreamException(String.format("Not a JXL Codestream: 0xFF0A magic mismatch"));
@@ -262,7 +278,7 @@ public class ImageHeader {
 
         header.opsinInverseMatrix = !defaultMatrix && header.xybEncoded
             ? new OpsinInverseMatrix(reader) : new OpsinInverseMatrix();
-        
+
         int cwMask = defaultMatrix ? 0 : reader.readBits(3);
 
         if ((cwMask & 1) != 0) {
@@ -334,127 +350,152 @@ public class ImageHeader {
     private byte[] encodedICC;
     private byte[] decodedICC = null;
 
-    private ImageHeader() {
+    private ImageHeader()
+    {
 
     }
 
-    public int getLevel() {
+    public int getLevel()
+    {
         return level;
     }
 
-    public Dimension getSize() {
+    public Dimension getSize()
+    {
         return encodedSize;
     }
 
-    public Dimension getIntrinsticSize() {
+    public Dimension getIntrinsticSize()
+    {
         return intrinsicSize;
     }
 
-    public Dimension getPreviewSize() {
+    public Dimension getPreviewSize()
+    {
         return previewSize;
     }
 
-    public AnimationHeader getAnimationHeader() {
+    public AnimationHeader getAnimationHeader()
+    {
         return animationHeader;
     }
 
-    public int getOrientation() {
+    public int getOrientation()
+    {
         return orientation;
     }
 
-    public BitDepthHeader getBitDepthHeader() {
+    public BitDepthHeader getBitDepthHeader()
+    {
         return bitDepth;
     }
 
-    public BitDepthHeader getBitDepthHeader(int channel) {
+    public BitDepthHeader getBitDepthHeader(int channel)
+    {
         int color = getColorChannelCount();
         if (channel < color)
             return getBitDepthHeader();
         return getExtraChannelInfo(channel - color).bitDepth;
     }
 
-    public boolean modularUses16BitBuffers() {
+    public boolean modularUses16BitBuffers()
+    {
         return modular16bitBuffers;
     }
 
-    public int getExtraChannelCount() {
+    public int getExtraChannelCount()
+    {
         return extraChannelInfo.length;
     }
 
-    public int getNumAlphaChannels() {
+    public int getNumAlphaChannels()
+    {
         return alphaIndices != null ? alphaIndices.length : 0;
     }
 
-    public boolean hasAlpha() {
+    public boolean hasAlpha()
+    {
         return getNumAlphaChannels() > 0;
     }
 
-    public int getAlphaIndex(int alphaChannel) {
+    public int getAlphaIndex(int alphaChannel)
+    {
         return alphaIndices[alphaChannel];
     }
 
-    public int getColorChannelCount() {
+    public int getColorChannelCount()
+    {
         return getColorEncoding().colorEncoding == ColorFlags.CE_GRAY ? 1 : 3;
     }
 
-    public int getTotalChannelCount() {
+    public int getTotalChannelCount()
+    {
         return getExtraChannelCount() + getColorChannelCount();
     }
 
-    public ExtraChannelInfo getExtraChannelInfo(int index) {
+    public ExtraChannelInfo getExtraChannelInfo(int index)
+    {
         return extraChannelInfo[index];
     }
 
-    public ExtraChannelInfo getAlphaChannel(int alphaIndex) {
+    public ExtraChannelInfo getAlphaChannel(int alphaIndex)
+    {
         return getExtraChannelInfo(getAlphaIndex(alphaIndex));
     }
 
-    public boolean isXYBEncoded() {
+    public boolean isXYBEncoded()
+    {
         return xybEncoded;
     }
 
-    public ColorEncodingBundle getColorEncoding() {
+    public ColorEncodingBundle getColorEncoding()
+    {
         return colorEncoding;
     }
 
-    public ToneMapping getToneMapping() {
+    public ToneMapping getToneMapping()
+    {
         return toneMapping;
     }
 
-    public Dimension getOrientedSize() {
+    public Dimension getOrientedSize()
+    {
         return orientedSize;
     }
 
-    public Extensions getExtensions() {
+    public Extensions getExtensions()
+    {
         return extensions;
     }
 
-    public OpsinInverseMatrix getOpsinInverseMatrix() {
+    public OpsinInverseMatrix getOpsinInverseMatrix()
+    {
         return opsinInverseMatrix;
     }
 
-    public float[] getUp2Weights() {
+    public float[] getUp2Weights()
+    {
         return up2weights;
     }
 
-    public float[] getUp4Weights() {
+    public float[] getUp4Weights()
+    {
         return up4weights;
     }
 
-    public float[] getUp8Weights() {
+    public float[] getUp8Weights()
+    {
         return up8weights;
     }
 
-    public float[][][][][] getUpWeights() {
+    public float[][][][][] getUpWeights()
+    {
         if (upWeights != null)
             return upWeights;
         upWeights = new float[3][][][][];
         for (int l = 0; l < 3; l++) {
             int k = 1 << (l + 1);
-            float[] upKWeights = k == 8 ? getUp8Weights() :
-                            k == 4 ? getUp4Weights() :
-                            k == 2 ? getUp2Weights() : 
-                            null;
+            float[] upKWeights = k == 8 ? getUp8Weights() : k == 4 ? getUp4Weights() : k == 2 ? getUp2Weights() : null;
             if (upKWeights == null)
                 throw new Error("Challenge Complete how did we get here");
             upWeights[l] = new float[k][k][5][5];
@@ -462,8 +503,8 @@ public class ImageHeader {
                 for (int kx = 0; kx < k; kx++) {
                     for (int iy = 0; iy < 5; iy++) {
                         for (int ix = 0; ix < 5; ix++) {
-                            int j = (ky < k/2) ? (iy + 5 * ky) : ((4 - iy) + 5 * (k - 1 - ky));
-                            int i = (kx < k/2) ? (ix + 5 * kx) : ((4 - ix) + 5 * (k - 1 - kx));
+                            int j = (ky < k / 2) ? (iy + 5 * ky) : ((4 - iy) + 5 * (k - 1 - ky));
+                            int i = (kx < k / 2) ? (ix + 5 * kx) : ((4 - ix) + 5 * (k - 1 - kx));
                             int x = i < j ? j : i;
                             int y = x ^ j ^ i;
                             int index = 5 * k * y / 2 - y * (y - 1) / 2 + x - y;
@@ -476,13 +517,16 @@ public class ImageHeader {
         return upWeights;
     }
 
-    public void setLevel(int level) throws InvalidBitstreamException {
+    public void setLevel(int level)
+        throws InvalidBitstreamException
+    {
         if (level != 5 && level != 10)
             throw new InvalidBitstreamException();
         this.level = level;
     }
 
-    private int getICCPrediction(byte[] buffer, int i) {
+    private int getICCPrediction(byte[] buffer, int i)
+    {
         if (i <= 3)
             return buffer.length >>> (8 * (3 - i));
         if (i == 8)
@@ -532,7 +576,8 @@ public class ImageHeader {
         return 0;
     }
 
-    private static byte[] shuffle(byte[] buffer, int width) {
+    private static byte[] shuffle(byte[] buffer, int width)
+    {
         final int height = MathHelper.ceilDiv(buffer.length, width);
         byte[] result = new byte[buffer.length];
         for (int i = 0; i < buffer.length; i++)
@@ -541,7 +586,9 @@ public class ImageHeader {
     }
 
     @SuppressWarnings("resource")
-    public synchronized byte[] getDecodedICC() throws IOException {
+    public synchronized byte[] getDecodedICC()
+        throws IOException
+    {
         if (decodedICC != null)
             return decodedICC;
         if (encodedICC == null)
@@ -597,15 +644,15 @@ public class ImageHeader {
                 }
 
                 int tagStart = (command & 0x40) > 0 ? commandReader.readICCVarint() : prevTagStart + prevTagSize;
-                int tagSize = (command & 0x80) > 0 ? commandReader.readICCVarint() :
-                    Arrays.asList("rXYZ", "gXYZ", "bXYZ", "kXYZ", "wtpt", "bkpt", "lumi")
-                    .contains(tag) ? 20 : prevTagSize;
+                int tagSize = (command & 0x80) > 0 ? commandReader.readICCVarint()
+                    : Arrays.asList("rXYZ", "gXYZ", "bXYZ", "kXYZ", "wtpt", "bkpt", "lumi")
+                        .contains(tag) ? 20 : prevTagSize;
 
                 prevTagSize = tagSize;
                 prevTagStart = tagStart;
 
-                String[] tags = tagCode == 2 ? new String[]{"rTRC", "gTRC", "bTRC"}
-                    : tagCode == 3 ? new String[]{"rXYZ", "gXYZ", "bXYZ"} : new String[]{tag};
+                String[] tags = tagCode == 2 ? new String[] {"rTRC", "gTRC", "bTRC"}
+                    : tagCode == 3 ? new String[] {"rXYZ", "gXYZ", "bXYZ"} : new String[] {tag};
                 for (String wTag : tags) {
                     tcr = wTag.getBytes(StandardCharsets.US_ASCII);
                     for (int i = 0; i < 4; i++)

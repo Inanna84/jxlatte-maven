@@ -4,7 +4,8 @@ import java.io.IOException;
 
 import com.traneptora.jxlatte.io.Bitreader;
 
-public class WPParams {
+public class WPParams
+{
     public final int param1;
     public final int param2;
     public final int param3a;
@@ -14,7 +15,9 @@ public class WPParams {
     public final int param3e;
     public final int[] weight = new int[4];
 
-    public WPParams(Bitreader reader) throws IOException {
+    public WPParams(Bitreader reader)
+        throws IOException
+    {
         if (reader.readBool()) {
             param1 = 16;
             param2 = 10;

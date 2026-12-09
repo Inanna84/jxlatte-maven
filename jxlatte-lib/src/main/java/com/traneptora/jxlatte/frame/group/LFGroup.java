@@ -13,7 +13,8 @@ import com.traneptora.jxlatte.io.Loggers;
 import com.traneptora.jxlatte.util.Dimension;
 import com.traneptora.jxlatte.util.ImageBuffer;
 
-public class LFGroup {
+public class LFGroup
+{
 
     public final LFCoefficients lfCoeff;
     public final HFMetadata hfMetadata;
@@ -23,7 +24,9 @@ public class LFGroup {
     public final ModularStream modularLFGroup;
 
     public LFGroup(Bitreader reader, Frame parent, int index, ModularChannel[] replaced,
-            ImageBuffer[] lfBuffer) throws IOException {
+        ImageBuffer[] lfBuffer)
+        throws IOException
+    {
         this.lfGroupID = index;
         this.frame = parent;
         Dimension pixelSize = frame.getLFGroupSize(lfGroupID);
@@ -45,6 +48,6 @@ public class LFGroup {
         if (parent.getFrameHeader().encoding == FrameFlags.VARDCT)
             this.hfMetadata = new HFMetadata(reader, lfGroupID, blockSize, parent);
         else
-            this.hfMetadata = null;       
+            this.hfMetadata = null;
     }
 }

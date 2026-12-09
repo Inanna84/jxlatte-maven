@@ -16,7 +16,8 @@ import com.traneptora.jxlatte.util.MathHelper;
 import com.traneptora.jxlatte.util.Point;
 import com.traneptora.jxlatte.util.Rectangle;
 
-public class FrameHeader {
+public class FrameHeader
+{
 
     public final int type;
     public final int encoding;
@@ -49,7 +50,8 @@ public class FrameHeader {
     public final RestorationFilter restorationFilter;
     public final Extensions extensions;
 
-    public FrameHeader(FrameHeader header) {
+    public FrameHeader(FrameHeader header)
+    {
         this.type = header.type;
         this.encoding = header.encoding;
         this.flags = header.flags;
@@ -69,7 +71,7 @@ public class FrameHeader {
         this.lfLevel = header.lfLevel;
         this.haveCrop = header.haveCrop;
         this.bounds = new Rectangle(header.bounds);
-        this.blendingInfo =  header.blendingInfo;
+        this.blendingInfo = header.blendingInfo;
         this.ecBlendingInfo = header.ecBlendingInfo;
         this.duration = header.duration;
         this.timecode = header.timecode;
@@ -82,7 +84,9 @@ public class FrameHeader {
         this.isSubsampled = header.isSubsampled;
     }
 
-    public FrameHeader(Bitreader reader, ImageHeader parent) throws IOException {
+    public FrameHeader(Bitreader reader, ImageHeader parent)
+        throws IOException
+    {
         boolean allDefault = reader.readBool();
         type = allDefault ? FrameFlags.REGULAR_FRAME : reader.readBits(2);
         encoding = allDefault ? FrameFlags.VARDCT : reader.readBits(1);
@@ -98,14 +102,17 @@ public class FrameHeader {
                         jpegUpsamplingY[i] = 1;
                         jpegUpsamplingX[i] = 1;
                         break;
+
                     case 2:
                         jpegUpsamplingY[i] = 0;
                         jpegUpsamplingX[i] = 1;
                         break;
+
                     case 3:
                         jpegUpsamplingY[i] = 1;
                         jpegUpsamplingX[i] = 0;
                         break;
+
                     default:
                         break;
                 }
@@ -173,10 +180,9 @@ public class FrameHeader {
             blendingInfo = new BlendingInfo();
             Arrays.fill(ecBlendingInfo, blendingInfo);
         }
-        duration = normalFrame && parent.getAnimationHeader() != null ?
-            reader.readU32(0, 0, 1, 0, 0, 8, 0, 32) : 0;
-        timecode = normalFrame && parent.getAnimationHeader() != null && parent.getAnimationHeader().have_timecodes ?
-            reader.readBits(32) : 0;
+        duration = normalFrame && parent.getAnimationHeader() != null ? reader.readU32(0, 0, 1, 0, 0, 8, 0, 32) : 0;
+        timecode = normalFrame && parent.getAnimationHeader() != null && parent.getAnimationHeader().have_timecodes
+            ? reader.readBits(32) : 0;
         isLast = normalFrame ? reader.readBool() : type == FrameFlags.REGULAR_FRAME;
         saveAsReference = !allDefault && type != FrameFlags.LF_FRAME && !isLast ? reader.readBits(2) : 0;
         saveBeforeCT = !allDefault && (type == FrameFlags.REFERENCE_ONLY || fullFrame
@@ -207,13 +213,14 @@ public class FrameHeader {
     }
 
     @Override
-    public String toString() {
+    public String toString()
+    {
         return String.format(
-                "FrameHeader [type=%s, encoding=%s, flags=%s, doYCbCr=%s, jpegUpsamplingY=%s, jpegUpsamplingX=%s, upsampling=%s, ecUpsampling=%s, groupSizeShift=%s, groupDim=%s, lfGroupDim=%s, logGroupDim=%s, logLFGroupDim=%s, xqmScale=%s, bqmScale=%s, passes=%s, lfLevel=%s, haveCrop=%s, bounds=%s, blendingInfo=%s, ecBlendingInfo=%s, duration=%s, timecode=%s, isLast=%s, saveAsReference=%s, saveBeforeCT=%s, name=%s, restorationFilter=%s, extensions=%s]",
-                type, encoding, flags, doYCbCr, Arrays.toString(jpegUpsamplingY), Arrays.toString(jpegUpsamplingX),
-                upsampling, Arrays.toString(ecUpsampling), groupSizeShift, groupDim, lfGroupDim, logGroupDim,
-                logLFGroupDim, xqmScale, bqmScale, passes, lfLevel, haveCrop, bounds, blendingInfo,
-                Arrays.toString(ecBlendingInfo), duration, timecode, isLast, saveAsReference, saveBeforeCT, name,
-                restorationFilter, extensions);
+            "FrameHeader [type=%s, encoding=%s, flags=%s, doYCbCr=%s, jpegUpsamplingY=%s, jpegUpsamplingX=%s, upsampling=%s, ecUpsampling=%s, groupSizeShift=%s, groupDim=%s, lfGroupDim=%s, logGroupDim=%s, logLFGroupDim=%s, xqmScale=%s, bqmScale=%s, passes=%s, lfLevel=%s, haveCrop=%s, bounds=%s, blendingInfo=%s, ecBlendingInfo=%s, duration=%s, timecode=%s, isLast=%s, saveAsReference=%s, saveBeforeCT=%s, name=%s, restorationFilter=%s, extensions=%s]",
+            type, encoding, flags, doYCbCr, Arrays.toString(jpegUpsamplingY), Arrays.toString(jpegUpsamplingX),
+            upsampling, Arrays.toString(ecUpsampling), groupSizeShift, groupDim, lfGroupDim, logGroupDim,
+            logLFGroupDim, xqmScale, bqmScale, passes, lfLevel, haveCrop, bounds, blendingInfo,
+            Arrays.toString(ecBlendingInfo), duration, timecode, isLast, saveAsReference, saveBeforeCT, name,
+            restorationFilter, extensions);
     }
 }

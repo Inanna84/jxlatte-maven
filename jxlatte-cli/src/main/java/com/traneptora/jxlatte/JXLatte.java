@@ -16,7 +16,8 @@ import com.traneptora.jxlatte.io.PFMWriter;
 import com.traneptora.jxlatte.io.PNGWriter;
 import com.traneptora.jxlatte.util.functional.ExceptionalConsumer;
 
-public class JXLatte {
+public class JXLatte
+{
 
     public static final String JXLATTE_VERSION = "0.1.0";
 
@@ -24,7 +25,9 @@ public class JXLatte {
     private static final List<String> noOptions = Arrays.asList("no", "false");
 
     private static void writeImage(ExceptionalConsumer<? super OutputStream> writer,
-            String outputFilename) throws IOException {
+        String outputFilename)
+        throws IOException
+    {
         boolean stdout = outputFilename.equals("-");
         OutputStream out = new BufferedOutputStream(stdout ? System.out : new FileOutputStream(outputFilename));
         try {
@@ -36,7 +39,9 @@ public class JXLatte {
         }
     }
 
-    private static void writePNG(String outputFilename, JXLImage image, JXLOptions options) throws IOException {
+    private static void writePNG(String outputFilename, JXLImage image, JXLOptions options)
+        throws IOException
+    {
         boolean hdr = options.hdr == JXLOptions.HDR_AUTO ? image.isHDR() : options.hdr == JXLOptions.HDR_ON;
         int bitDepth = hdr ? 16 : options.outputDepth;
         PNGWriter writer = new PNGWriter(image, bitDepth, options.outputCompression, hdr, options.peakDetect);
@@ -44,13 +49,16 @@ public class JXLatte {
         writeImage(writer::write, outputFilename);
     }
 
-    private static void writePFM(String outputFilename, JXLImage image, JXLOptions options) throws IOException {
+    private static void writePFM(String outputFilename, JXLImage image, JXLOptions options)
+        throws IOException
+    {
         PFMWriter writer = new PFMWriter(image);
         writeImage(writer::write, outputFilename);
     }
 
-    private static void usage(boolean success) {
-        String[] lines = new String[]{
+    private static void usage(boolean success)
+    {
+        String[] lines = new String[] {
             "jxlatte, version: " + JXLATTE_VERSION,
             "Usage: java -jar jxlatte.jar [options...] [--] <input.jxl> [output]",
             "",
@@ -91,7 +99,8 @@ public class JXLatte {
         System.exit(success ? 0 : 1);
     }
 
-    private static boolean parseFlag(String name, String value, String valueL) {
+    private static boolean parseFlag(String name, String value, String valueL)
+    {
         if (yesOptions.contains(valueL)) {
             return true;
         } else if (noOptions.contains(valueL)) {
@@ -103,11 +112,13 @@ public class JXLatte {
         }
     }
 
-    private static boolean arrayContains(String value, String... arr) {
-        return Stream.<String>of(arr).anyMatch(value::equals);
+    private static boolean arrayContains(String value, String... arr)
+    {
+        return Stream.<String> of(arr).anyMatch(value::equals);
     }
 
-    private static boolean parseOption(JXLOptions options, String arg, boolean foundMM) {
+    private static boolean parseOption(JXLOptions options, String arg, boolean foundMM)
+    {
         if (foundMM || !arg.startsWith("--")) {
             if (options.input == null) {
                 options.input = arg;
@@ -130,9 +141,11 @@ public class JXLatte {
         switch (keyL) {
             case "":
                 return true;
+
             case "help":
                 usage(true);
                 return true;
+
             case "format":
                 if (valueL.equals("png")) {
                     options.outputFormat = JXLOptions.OUTPUT_PNG;
@@ -143,12 +156,15 @@ public class JXLatte {
                     System.exit(1);
                 }
                 return true;
+
             case "debug":
                 options.debug = parseFlag(key, value, valueL);
                 return true;
+
             case "png-force-srgb-icc":
                 options.forceSrgbIcc = parseFlag(key, value, valueL);
                 return true;
+
             case "png-hdr":
                 if (arrayContains(valueL, "", "auto")) {
                     options.hdr = JXLOptions.HDR_AUTO;
@@ -161,6 +177,7 @@ public class JXLatte {
                     System.exit(1);
                 }
                 return true;
+
             case "png-depth":
                 try {
                     options.outputDepth = Integer.parseInt(valueL);
@@ -173,6 +190,7 @@ public class JXLatte {
                     System.exit(1);
                 }
                 return true;
+
             case "png-compression":
                 try {
                     options.outputCompression = Integer.parseInt(valueL);
@@ -185,6 +203,7 @@ public class JXLatte {
                     System.exit(1);
                 }
                 return true;
+
             case "png-peak-detect":
                 if (arrayContains(valueL, "", "auto")) {
                     options.peakDetect = JXLOptions.PEAK_DETECT_AUTO;
@@ -197,6 +216,7 @@ public class JXLatte {
                     System.exit(1);
                 }
                 return true;
+
             case "info":
                 if (arrayContains(valueL, "", "info", "yes", "true")) {
                     options.verbosity = Loggers.LOG_INFO;
@@ -211,6 +231,7 @@ public class JXLatte {
                     System.exit(1);
                 }
                 return true;
+
             case "v":
             case "verbose":
                 if (arrayContains(valueL, "", "yes", "true", "v", "verbose")) {
@@ -222,12 +243,15 @@ public class JXLatte {
                     System.exit(1);
                 }
                 return true;
+
             case "parse-only":
                 options.parseOnly = parseFlag(key, value, valueL);
                 return true;
+
             case "draw-varblocks":
                 options.renderVarblocks = parseFlag(key, value, valueL);
                 return true;
+
             case "threads":
                 try {
                     options.threads = Integer.parseInt(valueL);
@@ -240,6 +264,7 @@ public class JXLatte {
                     System.exit(1);
                 }
                 return true;
+
             default:
                 System.err.format("jxlatte: Unknown arg: %s%n", arg);
                 System.exit(1);
@@ -247,7 +272,8 @@ public class JXLatte {
         }
     }
 
-    private static JXLOptions parseOptions(String... args) {
+    private static JXLOptions parseOptions(String... args)
+    {
         if (args.length == 0)
             usage(false);
         JXLOptions options = new JXLOptions();
@@ -286,7 +312,8 @@ public class JXLatte {
         return options;
     }
 
-    private static boolean writeImage(JXLOptions options, JXLDecoder decoder) {
+    private static boolean writeImage(JXLOptions options, JXLDecoder decoder)
+    {
         JXLImage image = null;
         boolean atEnd = false;
         try {
@@ -343,7 +370,8 @@ public class JXLatte {
         return true;
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args)
+    {
         JXLOptions options = parseOptions(args);
 
         JXLDecoder decoder = null;
@@ -373,7 +401,8 @@ public class JXLatte {
         }
     }
 
-    private JXLatte() {
+    private JXLatte()
+    {
 
     }
 }

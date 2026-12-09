@@ -6,7 +6,8 @@ import com.traneptora.jxlatte.io.InvalidBitstreamException;
 import com.traneptora.jxlatte.util.Dimension;
 import com.traneptora.jxlatte.util.MathHelper;
 
-public enum TransformType {
+public enum TransformType
+{
     DCT8("DCT 8x8", 0, 0, 0, 0, 8, 8),
     HORNUSS("Hornuss", 1, 1, 1, 3, 8, 8),
     DCT2("DCT 2x2", 2, 2, 1, 1, 8, 8),
@@ -56,7 +57,9 @@ public enum TransformType {
     private static TransformType[] parameterLookup = new TransformType[17];
     private static TransformType[] orderLookup = new TransformType[13];
 
-    public static boolean validateIndex(int index, int mode) throws InvalidBitstreamException {
+    public static boolean validateIndex(int index, int mode)
+        throws InvalidBitstreamException
+    {
         if (mode < 0 || mode > 7)
             throw new IllegalArgumentException();
         if (mode == MODE_LIBRARY || mode == MODE_DCT || mode == MODE_RAW)
@@ -66,17 +69,20 @@ public enum TransformType {
         throw new InvalidBitstreamException("Invalid index for mode: " + index + ", " + mode);
     }
 
-    private static TransformType filterByParamterIndex(int parameterIndex) {
+    private static TransformType filterByParamterIndex(int parameterIndex)
+    {
         return Stream.of(TransformType.values()).filter(
             t -> t.parameterIndex == parameterIndex && !t.isVertical()).findAny().get();
     }
 
-    private static TransformType filterByOrderID(int orderID) {
+    private static TransformType filterByOrderID(int orderID)
+    {
         return Stream.of(TransformType.values()).filter(
             t -> t.orderID == orderID && !t.isVertical()).findAny().get();
     }
 
-    private static TransformType filterByType(int typeIndex) {
+    private static TransformType filterByType(int typeIndex)
+    {
         return Stream.of(TransformType.values()).filter(
             t -> t.type == typeIndex).findAny().get();
     }
@@ -93,15 +99,18 @@ public enum TransformType {
         }
     }
 
-    public static TransformType getByType(int typeIndex) {
+    public static TransformType getByType(int typeIndex)
+    {
         return typeLookup[typeIndex];
     }
 
-    public static TransformType getByParameterIndex(int parameterIndex) {
+    public static TransformType getByParameterIndex(int parameterIndex)
+    {
         return parameterLookup[parameterIndex];
     }
 
-    public static TransformType getByOrderID(int orderID) {
+    public static TransformType getByOrderID(int orderID)
+    {
         return orderLookup[orderID];
     }
 
@@ -118,32 +127,39 @@ public enum TransformType {
     public final int transformMethod;
     public final float[][] llfScale;
 
-    public boolean isVertical() {
+    public boolean isVertical()
+    {
         return pixelHeight > pixelWidth;
     }
 
-    public String toString() {
+    public String toString()
+    {
         return this.name;
     }
 
-    public boolean flip() {
+    public boolean flip()
+    {
         return pixelHeight > pixelWidth || transformMethod == METHOD_DCT && pixelHeight == pixelWidth;
     }
 
-    public Dimension getPixelSize() {
+    public Dimension getPixelSize()
+    {
         return new Dimension(pixelHeight, pixelWidth);
     }
 
-    public Dimension getMatrixSize() {
+    public Dimension getMatrixSize()
+    {
         return new Dimension(matrixHeight, matrixWidth);
     }
 
-    public Dimension getDctSelectSize() {
+    public Dimension getDctSelectSize()
+    {
         return new Dimension(dctSelectHeight, dctSelectWidth);
     }
 
     private TransformType(String name, int type, int parameterIndex, int orderID, int transformMethod,
-            int pixelHeight, int pixelWidth) {
+        int pixelHeight, int pixelWidth)
+    {
         this.name = name;
         this.type = type;
         this.parameterIndex = parameterIndex;
@@ -152,7 +168,7 @@ public enum TransformType {
         this.dctSelectHeight = pixelHeight >> 3;
         this.dctSelectWidth = pixelWidth >> 3;
         this.matrixHeight = Math.min(pixelHeight, pixelWidth);
-        this.matrixWidth = Math.max(pixelHeight, pixelWidth);       
+        this.matrixWidth = Math.max(pixelHeight, pixelWidth);
         this.orderID = orderID;
         this.transformMethod = transformMethod;
         this.llfScale = new float[dctSelectHeight][dctSelectWidth];

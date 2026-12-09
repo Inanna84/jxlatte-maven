@@ -11,14 +11,17 @@ import com.traneptora.jxlatte.frame.vardct.HFPass;
 import com.traneptora.jxlatte.io.Bitreader;
 import com.traneptora.jxlatte.util.MathHelper;
 
-public class Pass {
+public class Pass
+{
 
     public final int minShift;
     public final int maxShift;
     public final ModularChannel[] replacedChannels;
     public final HFPass hfPass;
 
-    public Pass(Bitreader reader, Frame frame, int passIndex, int prevMinshift) throws IOException {
+    public Pass(Bitreader reader, Frame frame, int passIndex, int prevMinshift)
+        throws IOException
+    {
         maxShift = passIndex > 0 ? prevMinshift : 3;
         int n = -1;
         PassesInfo passes = frame.getFrameHeader().passes;

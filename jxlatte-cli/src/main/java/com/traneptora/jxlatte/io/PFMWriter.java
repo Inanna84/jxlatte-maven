@@ -10,16 +10,20 @@ import com.traneptora.jxlatte.JXLImage;
 import com.traneptora.jxlatte.color.ColorFlags;
 import com.traneptora.jxlatte.util.ImageBuffer;
 
-public class PFMWriter {
+public class PFMWriter
+{
     private final JXLImage image;
     private boolean gray;
 
-    public PFMWriter(JXLImage image) {
+    public PFMWriter(JXLImage image)
+    {
         this.image = image;
         this.gray = image.getColorEncoding() == ColorFlags.CE_GRAY;
     }
 
-    public void write(OutputStream out) throws IOException {
+    public void write(OutputStream out)
+        throws IOException
+    {
         DataOutputStream dout = new DataOutputStream(out);
         // PFM spec requires \n here, not \r\n, so no %n
         int height = image.getHeight();
@@ -41,7 +45,7 @@ public class PFMWriter {
         int cCount = gray ? 1 : 3;
         // pfm is in backwards scanline order, bottom to top
         for (int y = height - 1; y >= 0; y--) {
-             for (int x = 0; x < width; x++) {
+            for (int x = 0; x < width; x++) {
                 for (int c = 0; c < cCount; c++)
                     dout.writeFloat(b[c][y][x]);
             }

@@ -5,7 +5,8 @@ import java.io.IOException;
 import com.traneptora.jxlatte.io.Bitreader;
 import com.traneptora.jxlatte.io.InvalidBitstreamException;
 
-public class ColorEncodingBundle {
+public class ColorEncodingBundle
+{
     public final boolean useIccProfile;
     public final int colorEncoding;
     public final int whitePoint;
@@ -15,7 +16,8 @@ public class ColorEncodingBundle {
     public final int tf;
     public final int renderingIntent;
 
-    public ColorEncodingBundle() {
+    public ColorEncodingBundle()
+    {
         useIccProfile = false;
         colorEncoding = ColorFlags.CE_RGB;
         whitePoint = ColorFlags.WP_D65;
@@ -26,7 +28,9 @@ public class ColorEncodingBundle {
         renderingIntent = ColorFlags.RI_RELATIVE;
     }
 
-    public ColorEncodingBundle(Bitreader reader) throws IOException {
+    public ColorEncodingBundle(Bitreader reader)
+        throws IOException
+    {
         boolean allDefault = reader.readBool();
         useIccProfile = allDefault ? false : reader.readBool();
         if (!allDefault)
@@ -77,10 +81,11 @@ public class ColorEncodingBundle {
     }
 
     @Override
-    public String toString() {
+    public String toString()
+    {
         return String.format(
-                "ColorEncodingBundle [useIccProfile=%s, colorEncoding=%s, whitePoint=%s, white=%s, primaries=%s, prim=%s, tf=%s, renderingIntent=%s]",
-                useIccProfile, colorEncoding, whitePoint, white, primaries, prim, tf, renderingIntent);
+            "ColorEncodingBundle [useIccProfile=%s, colorEncoding=%s, whitePoint=%s, white=%s, primaries=%s, prim=%s, tf=%s, renderingIntent=%s]",
+            useIccProfile, colorEncoding, whitePoint, white, primaries, prim, tf, renderingIntent);
     }
 
 }

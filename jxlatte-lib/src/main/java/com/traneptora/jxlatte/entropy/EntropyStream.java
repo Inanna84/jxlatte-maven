@@ -7,7 +7,8 @@ import com.traneptora.jxlatte.io.Bitreader;
 import com.traneptora.jxlatte.io.InvalidBitstreamException;
 import com.traneptora.jxlatte.io.Loggers;
 
-public class EntropyStream {
+public class EntropyStream
+{
 
     private static final int[][] SPECIAL_DISTANCES = {
         {0, 1}, {1, 0}, {1, 1}, {-1, 1}, {0, 2}, {2, 0}, {1, 2}, {-1, 2}, {2, 1}, {-2, 1}, {2, 2},
@@ -39,10 +40,12 @@ public class EntropyStream {
     private Loggers loggers;
     private long symbolCount = 0;
 
-    /**  
+    /**
      * returns the number of clusters
      */
-    public static int readClusterMap(Loggers loggers, Bitreader reader, int[] clusterMap, int maxClusters) throws IOException {
+    public static int readClusterMap(Loggers loggers, Bitreader reader, int[] clusterMap, int maxClusters)
+        throws IOException
+    {
         int numDists = clusterMap.length;
         if (numDists == 1) {
             clusterMap[0] = 0;
@@ -82,11 +85,12 @@ public class EntropyStream {
         }
         if (numClusters > maxClusters)
             throw new InvalidBitstreamException("Too many clusters");
-        
+
         return numClusters;
     }
 
-    public EntropyStream(EntropyStream stream) {
+    public EntropyStream(EntropyStream stream)
+    {
         this.usesLZ77 = stream.usesLZ77;
         this.lz77MinLength = stream.lz77MinLength;
         this.lz77MinSymbol = stream.lz77MinSymbol;
@@ -99,11 +103,15 @@ public class EntropyStream {
         this.loggers = stream.loggers;
     }
 
-    public EntropyStream(Loggers loggers, Bitreader reader, int numDists) throws IOException {
+    public EntropyStream(Loggers loggers, Bitreader reader, int numDists)
+        throws IOException
+    {
         this(loggers, reader, numDists, false);
     }
 
-    private EntropyStream(Loggers loggers, Bitreader reader, int numDists, boolean disallowLZ77) throws IOException {
+    private EntropyStream(Loggers loggers, Bitreader reader, int numDists, boolean disallowLZ77)
+        throws IOException
+    {
         if (numDists <= 0)
             throw new IllegalArgumentException("Num Dists must be positive");
 
@@ -155,12 +163,14 @@ public class EntropyStream {
             dists[i].config = configs[i];
     }
 
-    public void reset() {
+    public void reset()
+    {
         this.numToCopy77 = 0;
         ansState.reset();
     }
 
-    public boolean validateFinalState() {
+    public boolean validateFinalState()
+    {
         if (!ansState.hasState())
             return true;
         if (ansState.getState() == 0x130000)
@@ -170,11 +180,15 @@ public class EntropyStream {
         return false;
     }
 
-    public int readSymbol(Bitreader reader, int context) throws IOException {
+    public int readSymbol(Bitreader reader, int context)
+        throws IOException
+    {
         return readSymbol(reader, context, 0);
     }
 
-    public int readSymbol(Bitreader reader, int context, int distanceMultiplier) throws IOException {
+    public int readSymbol(Bitreader reader, int context, int distanceMultiplier)
+        throws IOException
+    {
         if (numToCopy77 > 0) {
             int hybridInt = window[copyPos77++ & 0xFFFFF];
             numToCopy77--;
@@ -236,7 +250,9 @@ public class EntropyStream {
         return hybridInt;
     }
 
-    private int readHybridInteger(Bitreader reader, HybridIntegerConfig config, int token) throws IOException {
+    private int readHybridInteger(Bitreader reader, HybridIntegerConfig config, int token)
+        throws IOException
+    {
         int split = 1 << config.splitExponent;
         if (token < split)
             return token;
@@ -252,11 +268,12 @@ public class EntropyStream {
     }
 
     @Override
-    public String toString() {
+    public String toString()
+    {
         return String.format(
-                "EntropyStream [usesLZ77=%s, lz77MinSymbol=%s, lz77MinLength=%s, lzLengthConfig=%s, clusterMap=%s, dists=%s, logAlphabetSize=%s, numToCopy77=%s, copyPos77=%s, numDecoded77=%s, ansState=%s, loggers=%s, symbolCount=%s]",
-                usesLZ77, lz77MinSymbol, lz77MinLength, lzLengthConfig, Arrays.toString(clusterMap),
-                Arrays.toString(dists), logAlphabetSize, numToCopy77, copyPos77, numDecoded77,
-                ansState, loggers, symbolCount);
+            "EntropyStream [usesLZ77=%s, lz77MinSymbol=%s, lz77MinLength=%s, lzLengthConfig=%s, clusterMap=%s, dists=%s, logAlphabetSize=%s, numToCopy77=%s, copyPos77=%s, numDecoded77=%s, ansState=%s, loggers=%s, symbolCount=%s]",
+            usesLZ77, lz77MinSymbol, lz77MinLength, lzLengthConfig, Arrays.toString(clusterMap),
+            Arrays.toString(dists), logAlphabetSize, numToCopy77, copyPos77, numDecoded77,
+            ansState, loggers, symbolCount);
     }
 }

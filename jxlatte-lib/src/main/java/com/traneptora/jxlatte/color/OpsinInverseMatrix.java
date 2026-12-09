@@ -6,7 +6,8 @@ import java.util.Arrays;
 import com.traneptora.jxlatte.io.Bitreader;
 import com.traneptora.jxlatte.util.MathHelper;
 
-public class OpsinInverseMatrix {
+public class OpsinInverseMatrix
+{
 
     private static final float[][] DEFAULT_MATRIX = {
         {11.031566901960783f, -9.866943921568629f, -0.16462299647058826f},
@@ -34,13 +35,15 @@ public class OpsinInverseMatrix {
     public final CIEPrimaries primaries;
     public final CIEXY whitePoint;
 
-    public OpsinInverseMatrix() {
+    public OpsinInverseMatrix()
+    {
         this(ColorManagement.PRI_SRGB, ColorManagement.WP_D65, DEFAULT_MATRIX,
             DEFAULT_OPSIN_BIAS, DEFAULT_QUANT_BIAS, DEFAULT_QBIAS_NUMERATOR);
     }
 
     private OpsinInverseMatrix(CIEPrimaries primaries, CIEXY whitePoint, float[][] matrix,
-            float[] opsinBias, float[] quantBias, float quantBiasNumerator) {
+        float[] opsinBias, float[] quantBias, float quantBiasNumerator)
+    {
         this.matrix = matrix;
         this.opsinBias = opsinBias;
         this.quantBias = quantBias;
@@ -51,7 +54,9 @@ public class OpsinInverseMatrix {
         bakeCbrtBias();
     }
 
-    public OpsinInverseMatrix(Bitreader reader) throws IOException {
+    public OpsinInverseMatrix(Bitreader reader)
+        throws IOException
+    {
         if (reader.readBool()) {
             matrix = DEFAULT_MATRIX;
             opsinBias = DEFAULT_OPSIN_BIAS;
@@ -78,20 +83,23 @@ public class OpsinInverseMatrix {
         bakeCbrtBias();
     }
 
-    private void bakeCbrtBias() {
+    private void bakeCbrtBias()
+    {
         for (int c = 0; c < 3; c++)
             cbrtOpsinBias[c] = (float)Math.cbrt(opsinBias[c]);
     }
 
     @Override
-    public String toString() {
+    public String toString()
+    {
         return String.format(
-                "OpsinInverseMatrix [matrix=%s, opsinBias=%s, cbrtOpsinBias=%s, quantBias=%s, quantBiasNumerator=%s, primaries=%s, whitePoint=%s]",
-                Arrays.deepToString(matrix), Arrays.toString(opsinBias), Arrays.toString(cbrtOpsinBias),
-                Arrays.toString(quantBias), quantBiasNumerator, primaries, whitePoint);
+            "OpsinInverseMatrix [matrix=%s, opsinBias=%s, cbrtOpsinBias=%s, quantBias=%s, quantBiasNumerator=%s, primaries=%s, whitePoint=%s]",
+            Arrays.deepToString(matrix), Arrays.toString(opsinBias), Arrays.toString(cbrtOpsinBias),
+            Arrays.toString(quantBias), quantBiasNumerator, primaries, whitePoint);
     }
 
-    public OpsinInverseMatrix getMatrix(CIEPrimaries primaries, CIEXY whitePoint) {
+    public OpsinInverseMatrix getMatrix(CIEPrimaries primaries, CIEXY whitePoint)
+    {
         float[][] conversion = ColorManagement.getConversionMatrix(primaries, whitePoint,
             this.primaries, this.whitePoint);
         float[][] matrix = MathHelper.matrixMultiply(conversion, this.matrix);
@@ -102,7 +110,8 @@ public class OpsinInverseMatrix {
     /**
      * Inverts in place
      */
-    public void invertXYB(float[][][] buffer, float intensityTarget) {
+    public void invertXYB(float[][][] buffer, float intensityTarget)
+    {
         if (buffer.length < 3)
             throw new IllegalArgumentException("Can only XYB on 3 channels");
         final float itScale = 255f / intensityTarget;

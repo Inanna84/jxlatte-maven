@@ -14,12 +14,15 @@ import com.traneptora.jxlatte.util.Dimension;
 import com.traneptora.jxlatte.util.ImageBuffer;
 import com.traneptora.jxlatte.util.Point;
 
-public class LFCoefficients {
+public class LFCoefficients
+{
     public final float[][][] dequantLFCoeff;
     public final int[][] lfIndex;
     public final Frame frame;
 
-    public LFCoefficients(Bitreader reader, int parentID, Dimension parentSize, Frame frame, ImageBuffer[] lfBuffer) throws IOException {
+    public LFCoefficients(Bitreader reader, int parentID, Dimension parentSize, Frame frame, ImageBuffer[] lfBuffer)
+        throws IOException
+    {
         this.frame = frame;
         this.lfIndex = new int[parentSize.height][parentSize.width];
         FrameHeader header = frame.getFrameHeader();
@@ -99,7 +102,8 @@ public class LFCoefficients {
         populateLFIndex(parentSize, lfQuant);
     }
 
-    private void populateLFIndex(Dimension parentSize, int[][][] lfQuant) {
+    private void populateLFIndex(Dimension parentSize, int[][][] lfQuant)
+    {
         HFBlockContext hfctx = frame.getLFGlobal().hfBlockCtx;
         for (int y = 0; y < parentSize.height; y++) {
             for (int x = 0; x < parentSize.width; x++)
@@ -107,7 +111,8 @@ public class LFCoefficients {
         }
     }
 
-    private static float[][][] adaptiveSmooth(final float[][][] coeff, final float[] scaledDequant) {
+    private static float[][][] adaptiveSmooth(final float[][][] coeff, final float[] scaledDequant)
+    {
         final float[][][] weighted = new float[3][][];
         final float[][] gap = new float[coeff[0].length][];
         final float[][][] dequantLFCoeff = new float[3][][];
@@ -176,7 +181,8 @@ public class LFCoefficients {
         return dequantLFCoeff;
     }
 
-    private int getLFIndex(int[][][] lfQuant, HFBlockContext hfctx, int y, int x) {
+    private int getLFIndex(int[][][] lfQuant, HFBlockContext hfctx, int y, int x)
+    {
         int[] index = new int[3];
         FrameHeader header = frame.getFrameHeader();
         for (int i = 0; i < 3; i++) {

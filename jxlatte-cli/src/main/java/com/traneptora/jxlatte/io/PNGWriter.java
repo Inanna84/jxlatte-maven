@@ -19,17 +19,22 @@ import com.traneptora.jxlatte.color.ColorFlags;
 import com.traneptora.jxlatte.color.ColorManagement;
 import com.traneptora.jxlatte.util.ImageBuffer;
 
-public class PNGWriter {
+public class PNGWriter
+{
 
-    public static final int makeLeTag(int a, int b, int c, int d) {
+    public static final int makeLeTag(int a, int b, int c, int d)
+    {
         return (a & 0xff) | ((b & 0xff) << 8) | ((c & 0xff) << 16) | ((d & 0xff) << 24);
     }
 
-    public static final int makeBeTag(int a, int b, int c, int d) {
+    public static final int makeBeTag(int a, int b, int c, int d)
+    {
         return makeLeTag(d, c, b, a);
     }
 
-    public static final void writeBeTag(int tag, OutputStream out) throws IOException {
+    public static final void writeBeTag(int tag, OutputStream out)
+        throws IOException
+    {
         if (out instanceof DataOutput) {
             DataOutput dout = (DataOutput)out;
             dout.writeInt(tag);
@@ -41,12 +46,12 @@ public class PNGWriter {
         }
     }
 
-    private static final int TAG_IHDR = makeBeTag('I','H','D','R');
-    private static final int TAG_IEND = makeBeTag('I','E','N','D');
-    private static final int TAG_IDAT = makeBeTag('I','D','A','T');
-    private static final int TAG_SRGB = makeBeTag('s','R','G','B');
-    private static final int TAG_ICCP = makeBeTag('i','C','C','P');
-    private static final byte[] jxlatteBytes = new byte[]{'j','x','l','a','t','t','e','\0'};
+    private static final int TAG_IHDR = makeBeTag('I', 'H', 'D', 'R');
+    private static final int TAG_IEND = makeBeTag('I', 'E', 'N', 'D');
+    private static final int TAG_IDAT = makeBeTag('I', 'D', 'A', 'T');
+    private static final int TAG_SRGB = makeBeTag('s', 'R', 'G', 'B');
+    private static final int TAG_ICCP = makeBeTag('i', 'C', 'C', 'P');
+    private static final byte[] jxlatteBytes = new byte[] {'j', 'x', 'l', 'a', 't', 't', 'e', '\0'};
 
     private int bitDepth;
     private ImageBuffer[] buffer;
@@ -67,19 +72,23 @@ public class PNGWriter {
     private int maxValue;
     private boolean writeSrgbIcc = false;
 
-    public PNGWriter(JXLImage image) {
+    public PNGWriter(JXLImage image)
+    {
         this(image, -1, false, JXLOptions.PEAK_DETECT_AUTO);
     }
 
-    public PNGWriter(JXLImage image, boolean hdr) {
+    public PNGWriter(JXLImage image, boolean hdr)
+    {
         this(image, -1, hdr, JXLOptions.PEAK_DETECT_AUTO);
     }
 
-    public PNGWriter(JXLImage image, int bitDepth, boolean hdr, int peakDetect) {
+    public PNGWriter(JXLImage image, int bitDepth, boolean hdr, int peakDetect)
+    {
         this(image, bitDepth, Deflater.DEFAULT_COMPRESSION, hdr, peakDetect);
     }
 
-    public PNGWriter(JXLImage image, int bitDepth, int deflateLevel, boolean hdr, int peakDetect) {
+    public PNGWriter(JXLImage image, int bitDepth, int deflateLevel, boolean hdr, int peakDetect)
+    {
         if (bitDepth <= 0)
             bitDepth = hdr || image.getHeader().getBitDepthHeader().bitsPerSample > 8 ? 16 : 8;
         if (bitDepth != 8 && bitDepth != 16)
@@ -142,11 +151,14 @@ public class PNGWriter {
         }
     }
 
-    public void setWriteSrgbIcc(boolean force) {
+    public void setWriteSrgbIcc(boolean force)
+    {
         this.writeSrgbIcc = force;
     }
 
-    private void writeIHDR() throws IOException {
+    private void writeIHDR()
+        throws IOException
+    {
         ByteArrayOutputStream bout = new ByteArrayOutputStream();
         DataOutputStream dout = new DataOutputStream(bout);
         dout.writeInt(TAG_IHDR);
@@ -166,7 +178,9 @@ public class PNGWriter {
         out.writeInt((int)crc32.getValue());
     }
 
-    private void writeSRGB() throws IOException {
+    private void writeSRGB()
+        throws IOException
+    {
         if (iccProfile != null || hdr)
             return;
         DataOutputStream dout = new DataOutputStream(out);
@@ -177,7 +191,9 @@ public class PNGWriter {
         dout.flush();
     }
 
-    private void writeICCP() throws IOException {
+    private void writeICCP()
+        throws IOException
+    {
         boolean compressedICC = false;
         int iccLen;
         if (iccProfile == null) {
@@ -219,7 +235,9 @@ public class PNGWriter {
         out.writeInt((int)crc32.getValue());
     }
 
-    private void writeIDAT(Deflater deflater) throws IOException {
+    private void writeIDAT(Deflater deflater)
+        throws IOException
+    {
         ByteArrayOutputStream bout = new ByteArrayOutputStream();
         writeBeTag(TAG_IDAT, bout);
         DataOutputStream dout = new DataOutputStream(new DeflaterOutputStream(bout, deflater));
@@ -250,7 +268,9 @@ public class PNGWriter {
         out.writeInt((int)crc32.getValue());
     }
 
-    public void write(OutputStream outputStream) throws IOException {
+    public void write(OutputStream outputStream)
+        throws IOException
+    {
         this.out = new DataOutputStream(outputStream);
         out.writeLong(0x8950_4E47_0D0A_1A0AL); // png signature
         writeIHDR();

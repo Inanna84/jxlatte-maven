@@ -14,30 +14,33 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.traneptora.jxlatte.util.ImageBuffer;
 
-class JXLDecoderSamplesIT {
+class JXLDecoderSamplesIT
+{
 
     /** sampleName, expectedWidth, expectedHeight, expectedColorChannels */
-    static Stream<Arguments> samples() {
+    static Stream<Arguments> samples()
+    {
         return Stream.of(
-                Arguments.of("ants-lossless.jxl", 3264, 2448, 3),
-                Arguments.of("ants.jxl", 3264, 2448, 3),
-                Arguments.of("art.jxl", 128, 128, 3),
-                Arguments.of("bbb.jxl", 1280, 720, 3),
-                Arguments.of("bench.jxl", 606, 500, 3),
-                Arguments.of("blendmodes_5.jxl", 1024, 1024, 3),
-                Arguments.of("george-tiled.jxl", 3840, 2160, 3),
-                Arguments.of("lenna.jxl", 512, 512, 3),
-                Arguments.of("patches-lossless.jxl", 1600, 1096, 3),
-                Arguments.of("quilt.jxl", 1024, 1024, 3),
-                Arguments.of("sollevante-hdr.jxl", 3840, 2160, 3),
-                Arguments.of("wb-rainbow.jxl", 2048, 1152, 3),
-                Arguments.of("white.jxl", 320, 240, 3));
+            Arguments.of("ants-lossless.jxl", 3264, 2448, 3),
+            Arguments.of("ants.jxl", 3264, 2448, 3),
+            Arguments.of("art.jxl", 128, 128, 3),
+            Arguments.of("bbb.jxl", 1280, 720, 3),
+            Arguments.of("bench.jxl", 606, 500, 3),
+            Arguments.of("blendmodes_5.jxl", 1024, 1024, 3),
+            Arguments.of("george-tiled.jxl", 3840, 2160, 3),
+            Arguments.of("lenna.jxl", 512, 512, 3),
+            Arguments.of("patches-lossless.jxl", 1600, 1096, 3),
+            Arguments.of("quilt.jxl", 1024, 1024, 3),
+            Arguments.of("sollevante-hdr.jxl", 3840, 2160, 3),
+            Arguments.of("wb-rainbow.jxl", 2048, 1152, 3),
+            Arguments.of("white.jxl", 320, 240, 3));
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("samples")
     void decodesSample(String sampleName, int expectedWidth, int expectedHeight, int expectedColorChannels)
-            throws IOException {
+        throws IOException
+    {
         String resource = "/samples/" + sampleName;
         try (InputStream in = JXLDecoderSamplesIT.class.getResourceAsStream(resource)) {
             assertNotNull(in, "missing classpath resource " + resource);

@@ -7,29 +7,35 @@ import java.util.Objects;
 import com.traneptora.jxlatte.io.Bitreader;
 import com.traneptora.jxlatte.io.InvalidBitstreamException;
 
-public class VLCTable {
+public class VLCTable
+{
     private static final VLCTableEntry ZERO = new VLCTableEntry(0, 0);
 
     private VLCTableEntry[] table;
     private int bits;
 
-    public VLCTable(int bits, VLCTableEntry[] table) {
+    public VLCTable(int bits, VLCTableEntry[] table)
+    {
         this.bits = bits;
         this.table = table;
     }
 
-    public VLCTable(int bits, int[][] pairs) {
+    public VLCTable(int bits, int[][] pairs)
+    {
         this(bits, entriesFromPairs(pairs));
     }
 
-    private static VLCTableEntry[] entriesFromPairs(int[][] pairs) {
+    private static VLCTableEntry[] entriesFromPairs(int[][] pairs)
+    {
         VLCTableEntry[] entries = new VLCTableEntry[pairs.length];
         for (int i = 0; i < pairs.length; i++)
             entries[i] = new VLCTableEntry(pairs[i][0], pairs[i][1]);
         return entries;
     }
 
-    public VLCTable(int bits, int[] lengths, int[] symbols) throws InvalidBitstreamException {
+    public VLCTable(int bits, int[] lengths, int[] symbols)
+        throws InvalidBitstreamException
+    {
         this.bits = bits;
         VLCTableEntry[] table = new VLCTableEntry[1 << bits];
         int[] codes = new int[lengths.length];
@@ -82,7 +88,9 @@ public class VLCTable {
         this.table = table;
     }
 
-    public int getVLC(Bitreader reader) throws IOException {
+    public int getVLC(Bitreader reader)
+        throws IOException
+    {
         int index = reader.showBits(bits);
         int symbol = table[index].symbol;
         int length = table[index].length;
@@ -91,7 +99,8 @@ public class VLCTable {
     }
 
     @Override
-    public int hashCode() {
+    public int hashCode()
+    {
         final int prime = 31;
         int result = 1;
         result = prime * result + Arrays.deepHashCode(table);
@@ -100,14 +109,15 @@ public class VLCTable {
     }
 
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(Object obj)
+    {
         if (this == obj)
             return true;
         if (obj == null)
             return false;
         if (getClass() != obj.getClass())
             return false;
-        VLCTable other = (VLCTable) obj;
+        VLCTable other = (VLCTable)obj;
         return Arrays.deepEquals(table, other.table) && bits == other.bits;
     }
 }

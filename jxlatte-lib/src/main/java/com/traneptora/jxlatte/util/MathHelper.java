@@ -3,7 +3,8 @@ package com.traneptora.jxlatte.util;
 import java.util.Arrays;
 import java.util.stream.Stream;
 
-public final class MathHelper {
+public final class MathHelper
+{
 
     public static final float SQRT_2 = (float)StrictMath.sqrt(2.0D);
     public static final float SQRT_H = (float)StrictMath.sqrt(0.5D);
@@ -29,15 +30,18 @@ public final class MathHelper {
         }
     }
 
-    public static int unpackSigned(int value) {
+    public static int unpackSigned(int value)
+    {
         return (value & 1) == 0 ? (value >>> 1) : (~value >>> 1) | 0x80_00_00_00;
     }
 
-    public static int round(float d) {
+    public static int round(float d)
+    {
         return (int)(d + 0.5f);
     }
 
-    public static float erf(float z) {
+    public static float erf(float z)
+    {
         final float az = Math.abs(z);
         float absErf;
         // first method is more accurate for most z, but becomes inaccurate for very small z
@@ -48,8 +52,9 @@ public final class MathHelper {
              * Numerical recipes in C (2nd ed.): the art of scientific computing. Cambridge University Press, USA.
              */
             final float t = 1.0f / (az * 0.5f + 1.0f);
-            final float u = t * (t * (t * (t * (t * (t * (t * (t * (t * 0.17087277f - 0.82215223f) + 1.48851587f) - 1.13520398f)
-                              + 0.27886807f) - 0.18628806f) + 0.09678418f) + 0.37409196f) + 1.00002368f) - 1.26551223f;
+            final float u =
+                t * (t * (t * (t * (t * (t * (t * (t * (t * 0.17087277f - 0.82215223f) + 1.48851587f) - 1.13520398f)
+                    + 0.27886807f) - 0.18628806f) + 0.09678418f) + 0.37409196f) + 1.00002368f) - 1.26551223f;
             absErf = 1.0f - t * (float)Math.exp(-z * z + u);
         } else {
             /*
@@ -66,7 +71,8 @@ public final class MathHelper {
     }
 
     public static void inverseDCTHorizontal(float[] src, float[] dest,
-            int xStartIn, int xStartOut, int xLogLength, int xLength) {
+        int xStartIn, int xStartOut, int xLogLength, int xLength)
+    {
         Arrays.fill(dest, xStartOut, xStartOut + xLength, src[xStartIn]);
         float[][] lutX = cosineLut[xLogLength];
         for (int n = 1; n < xLength; n++) {
@@ -78,7 +84,8 @@ public final class MathHelper {
     }
 
     public static void forwardDCTHorizontal(float[] src, float[] dest,
-            int xStartIn, int xStartOut, int xLogLength, int xLength) {
+        int xStartIn, int xStartOut, int xLogLength, int xLength)
+    {
         final float invLength = 1f / xLength;
         float d2 = src[xStartIn];
         for (int x = 1; x < xLength; ++x)
@@ -94,7 +101,8 @@ public final class MathHelper {
     }
 
     public static void inverseDCT2D(float[][] src, float[][] dest, Point startIn, Point startOut, Dimension size,
-            float[][] scratchSpace0, float[][] scratchSpace1, boolean transposed) {
+        float[][] scratchSpace0, float[][] scratchSpace1, boolean transposed)
+    {
         int logHeight = ceilLog2(size.height);
         int logWidth = ceilLog2(size.width);
         if (transposed) {
@@ -122,7 +130,8 @@ public final class MathHelper {
     }
 
     public static void forwardDCT2D(float[][] src, float[][] dest, Point startIn, Point startOut,
-            Dimension length, float[][] scratchSpace0, float[][] scratchSpace1) {
+        Dimension length, float[][] scratchSpace0, float[][] scratchSpace1)
+    {
         final int yLogLength = ceilLog2(length.height);
         final int xLogLength = ceilLog2(length.width);
         for (int y = 0; y < length.height; y++)
@@ -136,7 +145,8 @@ public final class MathHelper {
     }
 
     public static void transposeMatrixInto(float[][] src, float[][] dest,
-            Point srcStart, Point destStart, int srcHeight, int srcWidth) {
+        Point srcStart, Point destStart, int srcHeight, int srcWidth)
+    {
         for (int y = 0; y < srcHeight; y++) {
             final float[] srcy = src[srcStart.y + y];
             for (int x = 0; x < srcWidth; x++)
@@ -144,7 +154,8 @@ public final class MathHelper {
         }
     }
 
-    public static float[][] transposeMatrix(float[][] matrix, int height, int width) {
+    public static float[][] transposeMatrix(float[][] matrix, int height, int width)
+    {
         final float[][] dest = new float[width][height];
         transposeMatrixInto(matrix, dest, ZERO, ZERO, height, width);
         return dest;
@@ -153,22 +164,26 @@ public final class MathHelper {
     /**
      * @return ceil(log2(x + 1))
      */
-    public static int ceilLog1p(long x) {
+    public static int ceilLog1p(long x)
+    {
         return 64 - Long.numberOfLeadingZeros(x);
     }
 
-    public static int ceilLog2(long x) {
+    public static int ceilLog2(long x)
+    {
         return ceilLog1p(x - 1);
     }
 
-    public static int ceilDiv(int numerator, int denominator) {
+    public static int ceilDiv(int numerator, int denominator)
+    {
         return (numerator + denominator - 1) / denominator;
     }
 
     /**
      * floor(log2(x + 1))
      */
-    public static int floorLog1p(long x) {
+    public static int floorLog1p(long x)
+    {
         int c = ceilLog1p(x);
         // if x + 1 is not a power of 2
         if (((x + 1) & x) != 0)
@@ -176,7 +191,8 @@ public final class MathHelper {
         return c;
     }
 
-    public static int min(int... a) {
+    public static int min(int... a)
+    {
         int result = a[0];
         for (int i = 1; i < a.length; i++) {
             /* avoid double array lookup */
@@ -187,7 +203,8 @@ public final class MathHelper {
         return result;
     }
 
-    public static int max(int... a) {
+    public static int max(int... a)
+    {
         int result = a[0];
         for (int i = 1; i < a.length; i++) {
             /* avoid double array lookup */
@@ -198,7 +215,8 @@ public final class MathHelper {
         return result;
     }
 
-    public static float max(float... a) {
+    public static float max(float... a)
+    {
         float result = a[0];
         for (int i = 1; i < a.length; i++) {
             /* avoid double array look up */
@@ -208,19 +226,23 @@ public final class MathHelper {
         return result;
     }
 
-    public static double signedPow(double base, double exponent) {
+    public static double signedPow(double base, double exponent)
+    {
         return base < 0 ? -Math.pow(-base, exponent) : Math.pow(base, exponent);
     }
 
-    public static float signedPow(float base, float exponent) {
-        return (float) signedPow((double) base, (double) exponent);
+    public static float signedPow(float base, float exponent)
+    {
+        return (float)signedPow((double)base, (double)exponent);
     }
 
     /**
      * Clamps v between a, b, and c. a, b, and c be in any order
+     *
      * @return v if between the minimum of a, b, c and the max, otherwise the min/max
      */
-    public static int clamp(int v, int a, int b, int c) {
+    public static int clamp(int v, int a, int b, int c)
+    {
         int lower = a < b ? a : b;
         int upper = lower ^ a ^ b;
         lower = lower < c ? lower : c;
@@ -230,9 +252,11 @@ public final class MathHelper {
 
     /**
      * Clamps v between a and b. a and b can be in any order
+     *
      * @return v if between the minimum of a, b and the max, otherwise the min/max
      */
-    public static int clamp(int v, int a, int b) {
+    public static int clamp(int v, int a, int b)
+    {
         int lower = a < b ? a : b;
         int upper = lower ^ a ^ b;
         return v < lower ? lower : v > upper ? upper : v;
@@ -240,9 +264,11 @@ public final class MathHelper {
 
     /**
      * Clamps v between a, b, and c. a, b, and c be in any order
+     *
      * @return v if between the minimum of a, b, c and the max, otherwise the min/max
      */
-    public static long clamp(long v, long a, long b, long c) {
+    public static long clamp(long v, long a, long b, long c)
+    {
         long lower = a < b ? a : b;
         long upper = lower ^ a ^ b;
         lower = lower < c ? lower : c;
@@ -252,9 +278,11 @@ public final class MathHelper {
 
     /**
      * Clamps v between a and b. a and b can be in any order
+     *
      * @return v if between the minimum of a, b and the max, otherwise the min/max
      */
-    public static long clamp(long v, long a, long b) {
+    public static long clamp(long v, long a, long b)
+    {
         long lower = a < b ? a : b;
         long upper = lower ^ a ^ b;
         return v < lower ? lower : v > upper ? upper : v;
@@ -264,15 +292,18 @@ public final class MathHelper {
      * Like {@link #clamp(float, float, float)}, but doesn't compute the lower of the bounds
      * Useful if you know that lower &lt; upper already
      */
-    public static float clampAsc(float v, float lower, float upper) {
+    public static float clampAsc(float v, float lower, float upper)
+    {
         return v < lower ? lower : v > upper ? upper : v;
     }
 
     /**
      * Clamps v between a and b. a and b can be in any order
+     *
      * @return v if between the minimum of a, b and the max, otherwise the min/max
      */
-    public static float clamp(float v, float a, float b) {
+    public static float clamp(float v, float a, float b)
+    {
         float lower = a < b ? a : b;
         float upper = a < b ? b : a;
         return clampAsc(v, lower, upper);
@@ -284,7 +315,8 @@ public final class MathHelper {
      * Unlike in math, the vector length can be larger than the length of the matrix.
      * If it is, the extra entries are copied over to the end of the result vector.
      */
-    public static float[] matrixMutliply(final float[][] matrix, final float[] columnVector) {
+    public static float[] matrixMutliply(final float[][] matrix, final float[] columnVector)
+    {
         if (matrix == null)
             return columnVector;
         if (matrix[0].length > columnVector.length || columnVector.length == 0)
@@ -308,7 +340,8 @@ public final class MathHelper {
      * There is no bounds checking on the matrix, so if you pass
      * something smaller than 3x3 the JVM will throw an exception.
      */
-    public static void matrixMutliply3InPlace(final float[][] matrix, final float[] columnVector) {
+    public static void matrixMutliply3InPlace(final float[][] matrix, final float[] columnVector)
+    {
         final float a = matrix[0][0] * columnVector[0]
             + matrix[0][1] * columnVector[1] + matrix[0][2] * columnVector[2];
         final float b = matrix[1][0] * columnVector[0]
@@ -320,7 +353,8 @@ public final class MathHelper {
         columnVector[2] = c;
     }
 
-    public static float[] matrixMutliply(final float[] rowVector, final float[][] matrix) {
+    public static float[] matrixMutliply(final float[] rowVector, final float[][] matrix)
+    {
         if (matrix == null)
             return rowVector;
         if (matrix.length != rowVector.length || rowVector.length == 0)
@@ -334,7 +368,8 @@ public final class MathHelper {
         return total;
     }
 
-    public static float[][] matrixMultiply(final float[][] left, final float[][] right) {
+    public static float[][] matrixMultiply(final float[][] left, final float[][] right)
+    {
         if (left == null)
             return right;
         if (right == null)
@@ -347,14 +382,16 @@ public final class MathHelper {
         return result;
     }
 
-    public static float[][] matrixIdentity(int n) {
+    public static float[][] matrixIdentity(int n)
+    {
         float[][] identity = new float[n][n];
         for (int i = 0; i < n; i++)
             identity[i][i] = 1.0f;
         return identity;
     }
 
-    public static float[][] matrixMultiply(float[][]... matrices) {
+    public static float[][] matrixMultiply(float[][]... matrices)
+    {
         return Stream.of(matrices).reduce(MathHelper::matrixMultiply).get();
     }
 
@@ -363,7 +400,8 @@ public final class MathHelper {
      *
      * This is a computationally expensive function. Try to avoid using it many times in one operation.
      */
-    public static float[][] invertMatrix3x3(float[][] matrix) {
+    public static float[][] invertMatrix3x3(float[][] matrix)
+    {
         if (matrix == null)
             return null;
         if (matrix.length != 3)
@@ -393,7 +431,8 @@ public final class MathHelper {
         return inverse;
     }
 
-    public static int mirrorCoordinate(int coordinate, int size) {
+    public static int mirrorCoordinate(int coordinate, int size)
+    {
         while (coordinate < 0 || coordinate >= size) {
             /* ~x is equal to -x - 1 */
             int tc = ~coordinate;
@@ -402,7 +441,8 @@ public final class MathHelper {
         return coordinate;
     }
 
-    public static float floatFromF16(int bits16) {
+    public static float floatFromF16(int bits16)
+    {
         int mantissa = bits16 & 0x3FF;
         int biased_exp = (bits16 >>> 10) & 0x1F;
         int sign = (bits16 >>> 15) & 1;
@@ -421,7 +461,8 @@ public final class MathHelper {
      * Reinterprets the bits of a modular sample as a float with the given bit depth and exponent bits,
      * like libjxl does (exponents and subnormals are rebased to 32-bit floats, no infinities or NaN).
      */
-    public static float floatFromBits(int value, int bits, int expBits) {
+    public static float floatFromBits(int value, int bits, int expBits)
+    {
         if (bits == 32 && expBits == 8)
             return Float.intBitsToFloat(value);
         int mantBits = bits - expBits - 1;
@@ -444,7 +485,8 @@ public final class MathHelper {
         return Float.intBitsToFloat((signBit << 31) | (exp << 23) | mantissa);
     }
 
-    public static float[][][] deepCopyOf(float[][][] array) {
+    public static float[][][] deepCopyOf(float[][][] array)
+    {
         if (array == null)
             return null;
         float[][][] copy = new float[array.length][][];
@@ -461,5 +503,7 @@ public final class MathHelper {
         return copy;
     }
 
-    private MathHelper() {}
+    private MathHelper()
+    {
+    }
 }

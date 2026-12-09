@@ -6,34 +6,45 @@ import java.io.InputStream;
 
 import com.traneptora.jxlatte.util.MathHelper;
 
-public class Bitreader extends InputStream {
+public class Bitreader
+    extends InputStream
+{
 
     private InputStream in;
     private long cache = 0;
     private int cacheBits = 0;
     private long bitsRead = 0;
 
-    public Bitreader(InputStream in) {
+    public Bitreader(InputStream in)
+    {
         this.in = in;
     }
 
     @Override
-    public int read(byte[] buffer) throws IOException {
+    public int read(byte[] buffer)
+        throws IOException
+    {
         return read(buffer, 0, buffer.length);
     }
 
-    public boolean readBool() throws IOException {
+    public boolean readBool()
+        throws IOException
+    {
         return readBits(1) != 0;
     }
 
-    public int readU32(int c0, int u0, int c1, int u1, int c2, int u2, int c3, int u3) throws IOException {
+    public int readU32(int c0, int u0, int c1, int u1, int c2, int u2, int c3, int u3)
+        throws IOException
+    {
         int choice = readBits(2);
-        int[] c = new int[]{c0, c1, c2, c3};
-        int[] u = new int[]{u0, u1, u2, u3};
+        int[] c = new int[] {c0, c1, c2, c3};
+        int[] u = new int[] {u0, u1, u2, u3};
         return c[choice] + readBits(u[choice]);
     }
 
-    public long readU64() throws IOException {
+    public long readU64()
+        throws IOException
+    {
         int index = readBits(2);
         if (index == 0)
             return 0L;
@@ -54,7 +65,9 @@ public class Bitreader extends InputStream {
         return value;
     }
 
-    public float readF16() throws IOException {
+    public float readF16()
+        throws IOException
+    {
         int bits16 = readBits(16);
         float f = MathHelper.floatFromF16(bits16);
         if (!Float.isFinite(f))
@@ -62,7 +75,9 @@ public class Bitreader extends InputStream {
         return f;
     }
 
-    public int readEnum() throws IOException {
+    public int readEnum()
+        throws IOException
+    {
         int constant = readU32(0, 0, 1, 0, 2, 4, 18, 6);
         if (constant > 63)
             throw new InvalidBitstreamException("Enum constant > 63");
@@ -70,7 +85,9 @@ public class Bitreader extends InputStream {
     }
 
     /* used with ANS */
-    public int readU8() throws IOException {
+    public int readU8()
+        throws IOException
+    {
         if (!readBool())
             return 0;
         int n = readBits(3);
@@ -79,7 +96,9 @@ public class Bitreader extends InputStream {
         return readBits(n) + (1 << n);
     }
 
-    public int readICCVarint() throws IOException {
+    public int readICCVarint()
+        throws IOException
+    {
         long value = 0;
         for (int shift = 0; shift < 63; shift += 7) {
             long b = readBits(8);
@@ -92,7 +111,9 @@ public class Bitreader extends InputStream {
         return (int)value;
     }
 
-    public boolean atEnd() throws IOException {
+    public boolean atEnd()
+        throws IOException
+    {
         try {
             showBits(1);
         } catch (EOFException eof) {
@@ -105,7 +126,9 @@ public class Bitreader extends InputStream {
      * @param bits Reads 0-32 bits from the bitstream
      * @return the value of those bits
      */
-    public int readBits(int bits) throws IOException {
+    public int readBits(int bits)
+        throws IOException
+    {
         if (bits == 0)
             return 0;
         if (bits < 0 || bits > 32)
@@ -139,7 +162,9 @@ public class Bitreader extends InputStream {
      * @param bits Reads 0-32 bits from the bitstream, but puts them back
      * @return the value of those bits
      */
-    public int showBits(int bits) throws IOException {
+    public int showBits(int bits)
+        throws IOException
+    {
         int n = 0;
         while (bits > 0) {
             try {
@@ -156,7 +181,9 @@ public class Bitreader extends InputStream {
         return n;
     }
 
-    public void zeroPadToByte() throws IOException {
+    public void zeroPadToByte()
+        throws IOException
+    {
         int remaining = cacheBits % 8;
         if (remaining > 0) {
             int padding = readBits(remaining);
@@ -166,12 +193,16 @@ public class Bitreader extends InputStream {
     }
 
     @Override
-    public void close() throws IOException {
+    public void close()
+        throws IOException
+    {
         in.close();
     }
 
     @Override
-    public long skip(long bytes) throws IOException {
+    public long skip(long bytes)
+        throws IOException
+    {
         return skipBits(bytes << 3) >> 3;
     }
 
@@ -179,7 +210,9 @@ public class Bitreader extends InputStream {
      * @param bits Skips any number of bits from the bitstream
      * @return The number of bits skipped
      */
-    public long skipBits(long bits) throws IOException {
+    public long skipBits(long bits)
+        throws IOException
+    {
         if (bits < 0)
             throw new IllegalArgumentException();
         if (bits == 0)
@@ -201,12 +234,15 @@ public class Bitreader extends InputStream {
         return skipped + dangler;
     }
 
-    public long getBitsCount() {
+    public long getBitsCount()
+    {
         return bitsRead;
     }
 
     @Override
-    public int read() throws IOException {
+    public int read()
+        throws IOException
+    {
         try {
             return readBits(8);
         } catch (EOFException eof) {
@@ -214,7 +250,9 @@ public class Bitreader extends InputStream {
         }
     }
 
-    public byte[] drainCache() throws IOException {
+    public byte[] drainCache()
+        throws IOException
+    {
         if (!isAligned())
             throw new IllegalStateException("You must align before drainCache");
         int cacheBytes = cacheBits / 8;
@@ -225,12 +263,15 @@ public class Bitreader extends InputStream {
         return buffer;
     }
 
-    public boolean isAligned() {
+    public boolean isAligned()
+    {
         return (cacheBits & 0b111) == 0;
     }
 
     @Override
-    public int read(byte[] buffer, int offset, int length) throws IOException {
+    public int read(byte[] buffer, int offset, int length)
+        throws IOException
+    {
         if (length <= 0)
             return 0;
         if (!isAligned()) {

@@ -8,12 +8,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-class MathHelperTest {
+class MathHelperTest
+{
 
     private static final float EPS = 1e-5f;
 
     @Test
-    void unpackSignedAndRound() {
+    void unpackSignedAndRound()
+    {
         assertEquals(0, MathHelper.unpackSigned(0));
         assertEquals(1, MathHelper.unpackSigned(2));
         assertEquals(-1, MathHelper.unpackSigned(1));
@@ -22,7 +24,8 @@ class MathHelperTest {
     }
 
     @Test
-    void erfAndSignedPow() {
+    void erfAndSignedPow()
+    {
         assertEquals(0f, MathHelper.erf(0f), EPS);
         assertTrue(MathHelper.erf(1f) > 0.8f);
         assertEquals(-MathHelper.erf(0.5f), MathHelper.erf(-0.5f), EPS);
@@ -35,7 +38,8 @@ class MathHelperTest {
     }
 
     @Test
-    void logsDivMinMaxClamp() {
+    void logsDivMinMaxClamp()
+    {
         assertEquals(0, MathHelper.ceilLog1p(0));
         assertEquals(3, MathHelper.ceilLog2(8));
         assertEquals(3, MathHelper.ceilDiv(7, 3));
@@ -56,19 +60,20 @@ class MathHelperTest {
     }
 
     @Test
-    void matrixOpsAndIdentity() {
+    void matrixOpsAndIdentity()
+    {
         float[][] id = MathHelper.matrixIdentity(3);
-        float[] v = new float[]{1f, 2f, 3f, 4f};
+        float[] v = new float[] {1f, 2f, 3f, 4f};
         float[] r = MathHelper.matrixMutliply(id, v);
-        assertArrayEquals(new float[]{1f, 2f, 3f, 4f}, r, EPS);
+        assertArrayEquals(new float[] {1f, 2f, 3f, 4f}, r, EPS);
 
-        float[][] m = new float[][]{
-                {2f, 0f, 0f},
-                {0f, 3f, 0f},
-                {0f, 0f, 4f}};
-        float[] col = new float[]{1f, 1f, 1f};
+        float[][] m = new float[][] {
+            {2f, 0f, 0f},
+            {0f, 3f, 0f},
+            {0f, 0f, 4f}};
+        float[] col = new float[] {1f, 1f, 1f};
         MathHelper.matrixMutliply3InPlace(m, col);
-        assertArrayEquals(new float[]{2f, 3f, 4f}, col, EPS);
+        assertArrayEquals(new float[] {2f, 3f, 4f}, col, EPS);
 
         float[][] inv = MathHelper.invertMatrix3x3(m);
         float[][] back = MathHelper.matrixMultiply(m, inv);
@@ -77,16 +82,17 @@ class MathHelperTest {
                 assertEquals(i == j ? 1f : 0f, back[i][j], 1e-4f);
             }
         }
-        assertNull(MathHelper.invertMatrix3x3(new float[][]{
-                {1f, 2f, 3f},
-                {2f, 4f, 6f},
-                {3f, 6f, 9f}}));
+        assertNull(MathHelper.invertMatrix3x3(new float[][] {
+            {1f, 2f, 3f},
+            {2f, 4f, 6f},
+            {3f, 6f, 9f}}));
         assertNull(MathHelper.invertMatrix3x3(null));
-        assertThrows(IllegalArgumentException.class, () -> MathHelper.invertMatrix3x3(new float[][]{{1f}}));
+        assertThrows(IllegalArgumentException.class, () -> MathHelper.invertMatrix3x3(new float[][] {{1f}}));
     }
 
     @Test
-    void floatFromF16AndMirror() {
+    void floatFromF16AndMirror()
+    {
         assertEquals(1f, MathHelper.floatFromF16(0x3c00), EPS); // 1.0 in f16
         assertEquals(-2f, MathHelper.floatFromF16(0xc000), EPS); // -2.0
         assertTrue(Float.isNaN(MathHelper.floatFromF16(0x7c00))); // inf/nan encoding → NaN here
@@ -99,7 +105,8 @@ class MathHelperTest {
     }
 
     @Test
-    void dctRoundTripSmallBlock() {
+    void dctRoundTripSmallBlock()
+    {
         int n = 4;
         float[][] src = new float[n][n];
         for (int y = 0; y < n; y++) {
@@ -121,9 +128,10 @@ class MathHelperTest {
     }
 
     @Test
-    void deepCopyOf() {
+    void deepCopyOf()
+    {
         assertNull(MathHelper.deepCopyOf(null));
-        float[][][] src = new float[][][]{{{1f, 2f}}, null, {{3f}}};
+        float[][][] src = new float[][][] {{{1f, 2f}}, null, {{3f}}};
         float[][][] copy = MathHelper.deepCopyOf(src);
         assertEquals(1f, copy[0][0][0], EPS);
         copy[0][0][0] = 9f;

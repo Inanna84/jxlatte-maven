@@ -9,7 +9,8 @@ import com.traneptora.jxlatte.io.Loggers;
 import com.traneptora.jxlatte.util.MathHelper;
 import com.traneptora.jxlatte.util.Point;
 
-public class SplinesBundle {
+public class SplinesBundle
+{
 
     public final int numSplines;
     public final int quantAdjust;
@@ -21,7 +22,9 @@ public class SplinesBundle {
     public final int[][] coeffB;
     public final int[][] coeffSigma;
 
-    public SplinesBundle(Loggers loggers, Bitreader reader) throws IOException {
+    public SplinesBundle(Loggers loggers, Bitreader reader)
+        throws IOException
+    {
         EntropyStream stream = new EntropyStream(loggers, reader, 6);
         numSplines = 1 + stream.readSymbol(reader, 2);
         splinePos = new Point[numSplines];

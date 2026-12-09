@@ -16,7 +16,8 @@ import com.traneptora.jxlatte.util.ImageBuffer;
 import com.traneptora.jxlatte.util.MathHelper;
 import com.traneptora.jxlatte.util.functional.FloatUnaryOperator;
 
-public class JXLImage {
+public class JXLImage
+{
     private ImageHeader imageHeader;
     private int colorEncoding;
     private int alphaIndex;
@@ -38,7 +39,9 @@ public class JXLImage {
     private ImageBuffer[] buffer;
     private int[] bitDepths;
 
-    protected JXLImage(ImageBuffer[] buffer, ImageHeader header) throws IOException {
+    protected JXLImage(ImageBuffer[] buffer, ImageHeader header)
+        throws IOException
+    {
         this.imageHeader = header;
         Dimension size = imageHeader.getOrientedSize();
         this.height = size.height;
@@ -70,7 +73,8 @@ public class JXLImage {
         }
     }
 
-    private JXLImage(JXLImage image, boolean copyBuffer) {
+    private JXLImage(JXLImage image, boolean copyBuffer)
+    {
         this.imageHeader = image.imageHeader;
         this.colorEncoding = image.colorEncoding;
         this.alphaIndex = image.alphaIndex;
@@ -92,12 +96,14 @@ public class JXLImage {
         this.bitDepths = Arrays.copyOf(image.bitDepths, image.bitDepths.length);
     }
 
-    public JXLImage(JXLImage image) {
+    public JXLImage(JXLImage image)
+    {
         this(image, true);
     }
 
-    public boolean isHDR() {
-        switch(taggedTransfer) {
+    public boolean isHDR()
+    {
+        switch (taggedTransfer) {
             case ColorFlags.TF_PQ:
             case ColorFlags.TF_HLG:
             case ColorFlags.TF_LINEAR:
@@ -111,7 +117,8 @@ public class JXLImage {
     /*
      * Assumes Linear Light
      */
-    private JXLImage toneMapLinear(CIEPrimaries primaries, CIEXY whitePoint) {
+    private JXLImage toneMapLinear(CIEPrimaries primaries, CIEXY whitePoint)
+    {
         if (CIEPrimaries.matches(primariesXY, primaries) && CIEXY.matches(whiteXY, whitePoint))
             return this;
         float[][][] buffers = new float[3][][];
@@ -140,7 +147,8 @@ public class JXLImage {
         return image;
     }
 
-    public JXLImage fillColor() {
+    public JXLImage fillColor()
+    {
         if (this.colorEncoding != ColorFlags.CE_GRAY)
             return this;
         JXLImage image = new JXLImage(this, false);
@@ -153,17 +161,20 @@ public class JXLImage {
         image.buffer = nbuffer;
         for (int c = 0; c < 3; c++) {
             for (int y = 0; y < buffer[0].height; y++)
-                System.arraycopy(buffer[0].getBackingBuffer()[y], 0, image.buffer[c].getBackingBuffer()[y], 0, buffer[0].width);
+                System.arraycopy(buffer[0].getBackingBuffer()[y], 0, image.buffer[c].getBackingBuffer()[y], 0,
+                    buffer[0].width);
         }
         for (int c = 3; c < image.buffer.length; c++) {
             for (int y = 0; y < buffer[0].height; y++)
-                System.arraycopy(buffer[c - 2].getBackingBuffer()[y], 0, image.buffer[c].getBackingBuffer()[y], 0, buffer[0].width);
+                System.arraycopy(buffer[c - 2].getBackingBuffer()[y], 0, image.buffer[c].getBackingBuffer()[y], 0,
+                    buffer[0].width);
         }
         image.colorEncoding = ColorFlags.CE_RGB;
         return image;
     }
 
-    public JXLImage flattenColor() {
+    public JXLImage flattenColor()
+    {
         if (this.colorEncoding == ColorFlags.CE_GRAY)
             return this;
         JXLImage image = new JXLImage(this, false);
@@ -173,16 +184,19 @@ public class JXLImage {
         }
         image.buffer = nbuffer;
         for (int y = 0; y < buffer[1].height; y++)
-            System.arraycopy(buffer[1].getBackingBuffer()[y], 0, image.buffer[0].getBackingBuffer()[y], 0, buffer[1].width);
+            System.arraycopy(buffer[1].getBackingBuffer()[y], 0, image.buffer[0].getBackingBuffer()[y], 0,
+                buffer[1].width);
         for (int c = 1; c < image.buffer.length; c++) {
             for (int y = 0; y < buffer[0].height; y++)
-                System.arraycopy(buffer[c + 2].getBackingBuffer()[y], 0, image.buffer[c].getBackingBuffer()[y], 0, buffer[1].width);
+                System.arraycopy(buffer[c + 2].getBackingBuffer()[y], 0, image.buffer[c].getBackingBuffer()[y], 0,
+                    buffer[1].width);
         }
         image.colorEncoding = ColorFlags.CE_GRAY;
         return image;
     }
 
-    public JXLImage transform(CIEPrimaries primaries, CIEXY whitePoint, int transfer, int peakDetect) {
+    public JXLImage transform(CIEPrimaries primaries, CIEXY whitePoint, int transfer, int peakDetect)
+    {
         JXLImage image = this;
         if (CIEPrimaries.matches(primaries, this.primariesXY) && CIEXY.matches(whitePoint, this.whiteXY))
             return image.transfer(transfer, peakDetect);
@@ -192,37 +206,44 @@ public class JXLImage {
             .transfer(transfer, peakDetect);
     }
 
-    public JXLImage transform(int primaries, int whitePoint, int transfer, int peakDetect) {
+    public JXLImage transform(int primaries, int whitePoint, int transfer, int peakDetect)
+    {
         return transform(ColorManagement.getPrimaries(primaries),
             ColorManagement.getWhitePoint(whitePoint), transfer, peakDetect);
     }
 
-    public JXLImage toneMap(CIEPrimaries primaries, CIEXY whitePoint) {
+    public JXLImage toneMap(CIEPrimaries primaries, CIEXY whitePoint)
+    {
         return transform(primaries, whitePoint, this.transfer, JXLOptions.PEAK_DETECT_OFF);
     }
 
-    public JXLImage toneMap(int primaries, int whitePoint) {
+    public JXLImage toneMap(int primaries, int whitePoint)
+    {
         return transform(primaries, whitePoint, this.transfer, JXLOptions.PEAK_DETECT_OFF);
     }
 
-    public ImageBuffer[] getBuffer(boolean copy) {
+    public ImageBuffer[] getBuffer(boolean copy)
+    {
         if (!copy)
             return this.buffer;
         return Stream.of(buffer).map(b -> new ImageBuffer(b)).toArray(ImageBuffer[]::new);
     }
 
-    private float determinePeak() {
+    private float determinePeak()
+    {
         if (transfer != ColorFlags.TF_LINEAR)
             return linearize().determinePeak();
         int c = colorEncoding == ColorFlags.CE_GRAY ? 0 : 1;
         if (buffer[c].isInt()) {
-            return Stream.of(buffer[c].getIntBuffer()).mapToInt(MathHelper::max).max().getAsInt() / (float)~(~0 << bitDepths[c]);
+            return Stream.of(buffer[c].getIntBuffer()).mapToInt(MathHelper::max).max().getAsInt()
+                / (float)~(~0 << bitDepths[c]);
         } else {
             return Stream.of(buffer[c].getFloatBuffer()).map(MathHelper::max).max(Comparator.naturalOrder()).get();
         }
     }
 
-    private JXLImage transfer(FloatUnaryOperator op) {
+    private JXLImage transfer(FloatUnaryOperator op)
+    {
         int colors = getColorChannelCount();
         float[][][] buffers = new float[colors][][];
         for (int c = 0; c < colors; c++) {
@@ -241,7 +262,8 @@ public class JXLImage {
         return image;
     }
 
-    private void transferInPlace(FloatUnaryOperator op) {
+    private void transferInPlace(FloatUnaryOperator op)
+    {
         int colors = getColorChannelCount();
         float[][][] buffers = new float[colors][][];
         for (int c = 0; c < colors; c++) {
@@ -257,7 +279,8 @@ public class JXLImage {
         }
     }
 
-    private JXLImage linearize() {
+    private JXLImage linearize()
+    {
         if (this.transfer == ColorFlags.TF_LINEAR)
             return this;
         FloatUnaryOperator toLinear = ColorManagement.getTransferFunction(this.transfer).toLinearFloatOp();
@@ -266,12 +289,13 @@ public class JXLImage {
         return image;
     }
 
-    public JXLImage transfer(int transfer, int peakDetect) {
+    public JXLImage transfer(int transfer, int peakDetect)
+    {
         if (transfer == this.transfer)
             return this;
         JXLImage image = this.linearize();
         if (taggedTransfer == ColorFlags.TF_PQ &&
-                (peakDetect == JXLOptions.PEAK_DETECT_AUTO || peakDetect == JXLOptions.PEAK_DETECT_ON)) {
+            (peakDetect == JXLOptions.PEAK_DETECT_AUTO || peakDetect == JXLOptions.PEAK_DETECT_ON)) {
             boolean toPQ = transfer == ColorFlags.TF_PQ || transfer == ColorFlags.TF_LINEAR;
             boolean fromPQ = this.transfer == ColorFlags.TF_PQ || this.transfer == ColorFlags.TF_LINEAR;
             if (fromPQ && !toPQ) {
@@ -285,71 +309,88 @@ public class JXLImage {
         return image;
     }
 
-    public int getTaggedBitDepth(int c) {
+    public int getTaggedBitDepth(int c)
+    {
         return bitDepths[c];
     }
 
-    public CIEPrimaries getCIEPrimaries() {
+    public CIEPrimaries getCIEPrimaries()
+    {
         return this.primariesXY;
     }
 
-    public CIEXY getCIEWhitePoint() {
+    public CIEXY getCIEWhitePoint()
+    {
         return this.whiteXY;
     }
 
-    public int getPrimaries() {
+    public int getPrimaries()
+    {
         return primaries;
     }
 
-    public int getWhitePoint() {
+    public int getWhitePoint()
+    {
         return whitePoint;
     }
 
-    public int getTransfer() {
+    public int getTransfer()
+    {
         return transfer;
     }
 
-    public int getColorEncoding() {
+    public int getColorEncoding()
+    {
         return this.colorEncoding;
     }
 
-    public boolean hasAlpha() {
+    public boolean hasAlpha()
+    {
         return alphaIndex >= 0;
     }
 
-    public int getAlphaIndex() {
+    public int getAlphaIndex()
+    {
         return alphaIndex;
     }
 
-    public int getTaggedTransfer() {
+    public int getTaggedTransfer()
+    {
         return this.taggedTransfer;
     }
 
-    public ImageHeader getHeader() {
+    public ImageHeader getHeader()
+    {
         return imageHeader;
     }
 
-    public int getWidth() {
+    public int getWidth()
+    {
         return width;
     }
 
-    public int getHeight() {
+    public int getHeight()
+    {
         return height;
     }
 
-    public boolean hasICCProfile() {
+    public boolean hasICCProfile()
+    {
         return iccProfile != null;
     }
 
-    public byte[] getICCProfile() {
+    public byte[] getICCProfile()
+    {
         return iccProfile;
     }
 
-    public int getColorChannelCount() {
+    public int getColorChannelCount()
+    {
         return this.colorEncoding == ColorFlags.CE_GRAY ? 1 : 3;
     }
 
-    public boolean isAlphaPremultiplied() {
+    public boolean isAlphaPremultiplied()
+    {
         return alphaIsPremultiplied;
     }
 }

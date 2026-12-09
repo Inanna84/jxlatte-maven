@@ -20,7 +20,8 @@ import com.traneptora.jxlatte.JXLDecoder;
 import com.traneptora.jxlatte.JXLImage;
 import com.traneptora.jxlatte.JXLOptions;
 
-class PNGWriterGoldenIT {
+class PNGWriterGoldenIT
+{
 
     /** Fixed writer knobs so golden PNGs stay byte-stable across runs. */
     static final int DEFLATE_LEVEL = Deflater.DEFAULT_COMPRESSION;
@@ -28,24 +29,27 @@ class PNGWriterGoldenIT {
 
     static final String REGEN_PROPERTY = "jxlatte.regenGoldens";
 
-    static Stream<String> goldenSamples() {
+    static Stream<String> goldenSamples()
+    {
         return Stream.of(
-                "art.jxl",
-                "bbb.jxl",
-                "bench.jxl",
-                "blendmodes_5.jxl",
-                "george-tiled.jxl",
-                "lenna.jxl",
-                "patches-lossless.jxl",
-                "quilt.jxl",
-                "sollevante-hdr.jxl",
-                "wb-rainbow.jxl",
-                "white.jxl");
+            "art.jxl",
+            "bbb.jxl",
+            "bench.jxl",
+            "blendmodes_5.jxl",
+            "george-tiled.jxl",
+            "lenna.jxl",
+            "patches-lossless.jxl",
+            "quilt.jxl",
+            "sollevante-hdr.jxl",
+            "wb-rainbow.jxl",
+            "white.jxl");
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("goldenSamples")
-    void pngMatchesGolden(String sampleName) throws IOException {
+    void pngMatchesGolden(String sampleName)
+        throws IOException
+    {
         String baseName = sampleName.substring(0, sampleName.lastIndexOf('.'));
         byte[] actual = encodePng(sampleName);
 
@@ -59,15 +63,17 @@ class PNGWriterGoldenIT {
         String goldenResource = "/golden/" + baseName + ".png";
         try (InputStream goldenIn = PNGWriterGoldenIT.class.getResourceAsStream(goldenResource)) {
             assertNotNull(goldenIn, "missing golden " + goldenResource
-                    + "; generate with mvn -pl jxlatte-cli verify -D" + REGEN_PROPERTY + "=true");
+                + "; generate with mvn -pl jxlatte-cli verify -D" + REGEN_PROPERTY + "=true");
             byte[] expected = readAllBytes(goldenIn);
             assertArrayEquals(expected, actual,
-                    "PNG mismatch for " + sampleName
-                            + "; if intentional, regenerate with -D" + REGEN_PROPERTY + "=true");
+                "PNG mismatch for " + sampleName
+                    + "; if intentional, regenerate with -D" + REGEN_PROPERTY + "=true");
         }
     }
 
-    private static byte[] encodePng(String sampleName) throws IOException {
+    private static byte[] encodePng(String sampleName)
+        throws IOException
+    {
         String resource = "/samples/" + sampleName;
         try (InputStream in = PNGWriterGoldenIT.class.getResourceAsStream(resource)) {
             assertNotNull(in, "missing classpath resource " + resource);
@@ -83,7 +89,9 @@ class PNGWriterGoldenIT {
         }
     }
 
-    private static byte[] readAllBytes(InputStream in) throws IOException {
+    private static byte[] readAllBytes(InputStream in)
+        throws IOException
+    {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         byte[] buf = new byte[8192];
         int n;
@@ -93,7 +101,8 @@ class PNGWriterGoldenIT {
         return baos.toByteArray();
     }
 
-    private static Path resolveGoldenDir() {
+    private static Path resolveGoldenDir()
+    {
         Path fromRoot = Paths.get("jxlatte-cli", "src", "test", "resources", "golden");
         if (Files.isRegularFile(Paths.get("jxlatte-cli", "pom.xml"))) {
             return fromRoot;

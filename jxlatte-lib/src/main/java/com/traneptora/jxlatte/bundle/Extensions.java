@@ -8,16 +8,19 @@ import java.util.Objects;
 import com.traneptora.jxlatte.io.Bitreader;
 import com.traneptora.jxlatte.io.IOHelper;
 
-public class Extensions {
+public class Extensions
+{
     public final long extensionsKey;
     private byte[][] payloads;
 
-    public Extensions() {
+    public Extensions()
+    {
         extensionsKey = 0;
         payloads = new byte[64][];
     }
 
-    public Extensions(long extensionsKey, byte[][] payloads) {
+    public Extensions(long extensionsKey, byte[][] payloads)
+    {
         if (payloads == null || payloads.length != 64)
             throw new IllegalArgumentException();
         for (int i = 0; i < 64; i++) {
@@ -29,7 +32,9 @@ public class Extensions {
         this.payloads = payloads;
     }
 
-    public static Extensions readExtensions(Bitreader reader) throws IOException {
+    public static Extensions readExtensions(Bitreader reader)
+        throws IOException
+    {
         long extensionsKey = reader.readU64();
         byte[][] payloads = new byte[64][];
         for (int i = 0; i < 64; i++) {
@@ -50,12 +55,14 @@ public class Extensions {
         return new Extensions(extensionsKey, payloads);
     }
 
-    public byte[] getExtension(int extId) {
+    public byte[] getExtension(int extId)
+    {
         return payloads[extId];
     }
 
     @Override
-    public int hashCode() {
+    public int hashCode()
+    {
         final int prime = 31;
         int result = 1;
         result = prime * result + Arrays.deepHashCode(payloads);
@@ -64,19 +71,21 @@ public class Extensions {
     }
 
     @Override
-    public boolean equals(Object obj) {
+    public boolean equals(Object obj)
+    {
         if (this == obj)
             return true;
         if (obj == null)
             return false;
         if (getClass() != obj.getClass())
             return false;
-        Extensions other = (Extensions) obj;
+        Extensions other = (Extensions)obj;
         return extensionsKey == other.extensionsKey && Arrays.deepEquals(payloads, other.payloads);
     }
 
     @Override
-    public String toString() {
+    public String toString()
+    {
         return "Extensions [extensionsKey=" + extensionsKey + "]";
     }
 }

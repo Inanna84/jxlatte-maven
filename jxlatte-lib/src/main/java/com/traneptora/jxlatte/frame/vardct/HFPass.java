@@ -10,15 +10,18 @@ import com.traneptora.jxlatte.io.Bitreader;
 import com.traneptora.jxlatte.io.InvalidBitstreamException;
 import com.traneptora.jxlatte.util.Point;
 
-public class HFPass {
+public class HFPass
+{
 
     private static final Point[][] naturalOrder = new Point[13][];
 
-    private static Comparator<Point> getNaturalOrderComparator(int i) {
+    private static Comparator<Point> getNaturalOrderComparator(int i)
+    {
         final TransformType tt = TransformType.getByOrderID(i);
         final int maxDim = Math.max(tt.dctSelectHeight, tt.dctSelectWidth);
         return new Comparator<Point>() {
-            public int compare(Point a, Point b) {
+            public int compare(Point a, Point b)
+            {
                 boolean aLLF = a.y < tt.dctSelectHeight && a.x < tt.dctSelectWidth;
                 boolean bLLF = b.y < tt.dctSelectHeight && b.x < tt.dctSelectWidth;
                 if (aLLF && !bLLF)
@@ -49,7 +52,8 @@ public class HFPass {
         };
     }
 
-    private static Point[] getNaturalOrder(int i) {
+    private static Point[] getNaturalOrder(int i)
+    {
         if (naturalOrder[i] != null)
             return naturalOrder[i];
         TransformType tt = TransformType.getByOrderID(i);
@@ -68,7 +72,9 @@ public class HFPass {
     public final Point[][][] order = new Point[13][3][];
     public final EntropyStream contextStream;
 
-    public HFPass(Bitreader reader, Frame frame, int passIndex) throws IOException {
+    public HFPass(Bitreader reader, Frame frame, int passIndex)
+        throws IOException
+    {
         usedOrders = reader.readU32(0x5F, 0, 0x13, 0, 0, 0, 0, 13);
         EntropyStream stream = usedOrders != 0 ? new EntropyStream(frame.getLoggers(), reader, 8) : null;
         for (int b = 0; b < 13; b++) {

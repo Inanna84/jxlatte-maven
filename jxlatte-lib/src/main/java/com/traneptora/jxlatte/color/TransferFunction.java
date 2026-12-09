@@ -2,33 +2,39 @@ package com.traneptora.jxlatte.color;
 
 import com.traneptora.jxlatte.util.functional.FloatUnaryOperator;
 
-public interface TransferFunction {
+public interface TransferFunction
+{
 
     public static TransferFunction TF_LINEAR = new TransferFunction() {
         @Override
-        public double toLinear(double input) {
+        public double toLinear(double input)
+        {
             return input;
         }
 
         @Override
-        public double fromLinear(double input) {
+        public double fromLinear(double input)
+        {
             return input;
         }
 
         @Override
-        public float toLinearF(float input) {
+        public float toLinearF(float input)
+        {
             return input;
         }
 
         @Override
-        public float fromLinearF(float input) {
+        public float fromLinearF(float input)
+        {
             return input;
         }
     };
 
     public static TransferFunction TF_SRGB = new TransferFunction() {
         @Override
-        public double fromLinear(double f) {
+        public double fromLinear(double f)
+        {
             if (f < 0.00313066844250063D)
                 return f * 12.92D;
             else
@@ -36,7 +42,8 @@ public interface TransferFunction {
         }
 
         @Override
-        public float fromLinearF(float f) {
+        public float fromLinearF(float f)
+        {
             if (f < 0.00313066844250063f)
                 return f * 12.92f;
             else
@@ -44,7 +51,8 @@ public interface TransferFunction {
         }
 
         @Override
-        public double toLinear(double f) {
+        public double toLinear(double f)
+        {
             if (f < 0.0404482362771082D)
                 return f * 0.07739938080495357D;
             else
@@ -52,7 +60,8 @@ public interface TransferFunction {
         }
 
         @Override
-        public float toLinearF(float f) {
+        public float toLinearF(float f)
+        {
             if (f < 0.0404482362771082f)
                 return f * 0.07739938080495357f;
             else
@@ -62,7 +71,8 @@ public interface TransferFunction {
 
     public static TransferFunction TF_BT709 = new TransferFunction() {
         @Override
-        public double fromLinear(double f) {
+        public double fromLinear(double f)
+        {
             if (f < 0.018053968510807807336D)
                 return 4.5D * f;
             else
@@ -70,7 +80,8 @@ public interface TransferFunction {
         }
 
         @Override
-        public double toLinear(double f) {
+        public double toLinear(double f)
+        {
             if (f < 0.081242858298635133011D)
                 return f * 0.22222222222222222222D;
             else
@@ -84,7 +95,8 @@ public interface TransferFunction {
      */
     public static TransferFunction TF_PQ = new TransferFunction() {
         @Override
-        public double fromLinear(double f) {
+        public double fromLinear(double f)
+        {
             if (f == 0D)
                 return 0D;
             double d = Math.pow(Math.abs(f), 0.1593017578125D);
@@ -93,7 +105,8 @@ public interface TransferFunction {
         }
 
         @Override
-        public double toLinear(double f) {
+        public double toLinear(double f)
+        {
             if (f == 0D)
                 return 0D;
             double d = Math.pow(Math.abs(f), 0.012683313515655965121D);
@@ -115,14 +128,16 @@ public interface TransferFunction {
         private final double C = 0.5D - A * Math.log(4D * A);
 
         @Override
-        public double fromLinear(double f) {
+        public double fromLinear(double f)
+        {
             double e = Math.abs(f);
             double v = e <= 1D / 12D ? Math.sqrt(3D * e) : A * Math.log(12D * e - B) + C;
             return Math.copySign(v, f);
         }
 
         @Override
-        public double toLinear(double f) {
+        public double toLinear(double f)
+        {
             double e = Math.abs(f);
             double v = e <= 0.5D ? e * e / 3D : (Math.exp((e - C) / A) + B) / 12D;
             return Math.copySign(v, f);
@@ -130,21 +145,26 @@ public interface TransferFunction {
     };
 
     public double toLinear(double input);
+
     public double fromLinear(double linear);
 
-    public default float toLinearF(float input) {
+    public default float toLinearF(float input)
+    {
         return (float)toLinear(input);
     }
 
-    public default float fromLinearF(float input) {
+    public default float fromLinearF(float input)
+    {
         return (float)fromLinear(input);
     }
 
-    public default FloatUnaryOperator toLinearFloatOp() {
+    public default FloatUnaryOperator toLinearFloatOp()
+    {
         return f -> toLinearF(f);
     }
 
-    public default FloatUnaryOperator fromLinearFloatOp() {
-        return f-> fromLinearF(f);
+    public default FloatUnaryOperator fromLinearFloatOp()
+    {
+        return f -> fromLinearF(f);
     }
 }

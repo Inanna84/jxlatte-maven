@@ -9,7 +9,8 @@ import com.traneptora.jxlatte.util.ImageBuffer;
 import com.traneptora.jxlatte.util.MathHelper;
 import com.traneptora.jxlatte.util.Point;
 
-public class Spline {
+public class Spline
+{
     public final Point[] controlPoints;
     private float[] upsampledY;
     private float[] upsampledX;
@@ -20,11 +21,13 @@ public class Spline {
     private float[] coeffSigma;
     private int splineID;
 
-    public Spline(int splineID, Point[] controlPoints) {
+    public Spline(int splineID, Point[] controlPoints)
+    {
         this.controlPoints = controlPoints;
     }
 
-    private void upsampleControlPoints() {
+    private void upsampleControlPoints()
+    {
         if (controlPoints.length == 1) {
             upsampledY = new float[controlPoints.length];
             upsampledX = new float[controlPoints.length];
@@ -63,7 +66,7 @@ public class Spline {
             for (int k = 0; k < 3; k++) {
                 dY[k] = pY[k + 1] - pY[k];
                 dX[k] = pX[k + 1] - pX[k];
-                t[k + 1] = t[k] + (float)Math.pow(dY[k]*dY[k] + dX[k]*dX[k], 0.25D);
+                t[k + 1] = t[k] + (float)Math.pow(dY[k] * dY[k] + dX[k] * dX[k], 0.25D);
             }
             for (int step = 1; step < 16; step++) {
                 float knot = t[1] + 0.0625f * step * (t[2] - t[1]);
@@ -86,7 +89,8 @@ public class Spline {
         upsampledX[upsampledY.length - 1] = controlPoints[controlPoints.length - 1].x;
     }
 
-    private SplineArc[] computeIntermediarySamples(float renderDistance) {
+    private SplineArc[] computeIntermediarySamples(float renderDistance)
+    {
         float currentY = upsampledY[0];
         float currentX = upsampledX[0];
         int nextID = 0;
@@ -122,7 +126,8 @@ public class Spline {
         return allSamples.stream().toArray(SplineArc[]::new);
     }
 
-    private static float fourierICT(float[] coeffs, float t) {
+    private static float fourierICT(float[] coeffs, float t)
+    {
         float total = MathHelper.SQRT_H * coeffs[0];
         for (int i = 1; i < 32; i++) {
             total += coeffs[i] * (float)Math.cos(i * (Math.PI / 32D) * (t + 0.5D));
@@ -130,7 +135,8 @@ public class Spline {
         return total;
     }
 
-    private void computeCoeffs(int splineID, LFGlobal lfGlobal) {
+    private void computeCoeffs(int splineID, LFGlobal lfGlobal)
+    {
         coeffX = new float[32];
         coeffY = new float[32];
         coeffB = new float[32];
@@ -151,7 +157,8 @@ public class Spline {
         }
     }
 
-    public void renderSpline(Frame frame) {
+    public void renderSpline(Frame frame)
+    {
         computeCoeffs(splineID, frame.getLFGlobal());
         upsampleControlPoints();
         float renderDistance = 1.0f;

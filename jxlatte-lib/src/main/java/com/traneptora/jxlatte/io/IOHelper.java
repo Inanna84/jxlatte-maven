@@ -3,19 +3,24 @@ package com.traneptora.jxlatte.io;
 import java.io.IOException;
 import java.io.InputStream;
 
-public final class IOHelper {
+public final class IOHelper
+{
 
     /**
      * @return How much wasn't read due to EOF
      */
-    public static int readFully(InputStream in, byte[] buffer) throws IOException {
+    public static int readFully(InputStream in, byte[] buffer)
+        throws IOException
+    {
         return readFully(in, buffer, 0, buffer.length);
     }
 
     /**
      * @return How much wasn't read due to EOF
      */
-    public static int readFully(InputStream in, byte[] buffer, int offset, int len) throws IOException {
+    public static int readFully(InputStream in, byte[] buffer, int offset, int len)
+        throws IOException
+    {
         int remaining = len;
         while (remaining > 0) {
             int count = in.read(buffer, offset + len - remaining, remaining);
@@ -26,10 +31,12 @@ public final class IOHelper {
         return remaining;
     }
 
-    /** 
+    /**
      * @return How much wasn't read due to EOF
      */
-    public static long skipFully(InputStream in, long n) throws IOException {
+    public static long skipFully(InputStream in, long n)
+        throws IOException
+    {
         long remaining = n;
         while (remaining > 0) {
             long skipped = in.skip(remaining);
@@ -53,5 +60,7 @@ public final class IOHelper {
         return readFully(in, buffer, 0, (int)remaining);
     }
 
-    private IOHelper(){}
+    private IOHelper()
+    {
+    }
 }

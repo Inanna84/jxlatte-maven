@@ -4,7 +4,8 @@ import java.util.zip.Deflater;
 
 import com.traneptora.jxlatte.io.Loggers;
 
-public class JXLOptions {
+public class JXLOptions
+{
 
     public static final int OUTPUT_DEFAULT = -1;
     public static final int OUTPUT_PNG = 0;
@@ -33,11 +34,13 @@ public class JXLOptions {
     public String input = null;
     public String output = null;
 
-    public JXLOptions() {
+    public JXLOptions()
+    {
 
     }
 
-    public JXLOptions(JXLOptions options) {
+    public JXLOptions(JXLOptions options)
+    {
         this.debug = options.debug;
         this.outputFormat = options.outputFormat;
         this.verbosity = options.verbosity;

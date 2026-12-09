@@ -11,9 +11,12 @@ import com.traneptora.jxlatte.io.InvalidBitstreamException;
 import com.traneptora.jxlatte.io.Loggers;
 import com.traneptora.jxlatte.util.MathHelper;
 
-public class MATree {
+public class MATree
+{
 
-    public static MATree readTree(Loggers loggers, Bitreader reader) throws IOException {
+    public static MATree readTree(Loggers loggers, Bitreader reader)
+        throws IOException
+    {
         MATree ret = new MATree(loggers);
         List<MATree> nodes = new ArrayList<>();
         EntropyStream stream = new EntropyStream(loggers, reader, 6);
@@ -89,15 +92,18 @@ public class MATree {
     private int offset;
     private int multiplier;
 
-    private MATree(Loggers loggers) {
+    private MATree(Loggers loggers)
+    {
         this.loggers = loggers;
     }
 
-    public boolean isLeafNode() {
+    public boolean isLeafNode()
+    {
         return property < 0;
     }
 
-    public boolean usesWeightedPredictor() {
+    public boolean usesWeightedPredictor()
+    {
         if (isLeafNode())
             return predictor == 6; // weighted predictor
         else
@@ -106,11 +112,13 @@ public class MATree {
                 || rightChildNode.usesWeightedPredictor();
     }
 
-    public MATree compactify(int channelIndex, int streamIndex) {
+    public MATree compactify(int channelIndex, int streamIndex)
+    {
         return compactify(channelIndex, streamIndex, -1);
     }
 
-    public MATree compactify(int channelIndex, int streamIndex, int y) {
+    public MATree compactify(int channelIndex, int streamIndex, int y)
+    {
         if (this.isLeafNode())
             return this;
         int prop;
@@ -118,12 +126,15 @@ public class MATree {
             case 0:
                 prop = channelIndex;
                 break;
+
             case 1:
                 prop = streamIndex;
                 break;
+
             case 2:
                 prop = y;
                 break;
+
             default:
                 prop = -1;
                 break;
@@ -141,11 +152,13 @@ public class MATree {
         }
     }
 
-    public MATree walk(IntUnaryOperator property) {
+    public MATree walk(IntUnaryOperator property)
+    {
         return walk(property, false);
     }
 
-    public MATree walk(IntUnaryOperator property, boolean debug) {
+    public MATree walk(IntUnaryOperator property, boolean debug)
+    {
         if (isLeafNode()) {
             if (debug)
                 loggers.log(Loggers.LOG_TRACE, "leaf node: returning self, predictor %d", this.predictor);
@@ -160,44 +173,54 @@ public class MATree {
         return branch.walk(property, debug);
     }
 
-    public int getSize() {
+    public int getSize()
+    {
         if (isLeafNode())
             return 1;
         return 1 + leftChildNode.getSize() + rightChildNode.getSize();
     }
 
-    private void validateLeaf() throws IllegalStateException {
+    private void validateLeaf()
+        throws IllegalStateException
+    {
         if (!isLeafNode())
             throw new IllegalStateException("Not a leaf node");
     }
 
-    public int getContext() {
+    public int getContext()
+    {
         validateLeaf();
         return context;
     }
 
-    public int getPredictor() {
+    public int getPredictor()
+    {
         validateLeaf();
         return predictor;
     }
 
-    public int getMultiplier() {
+    public int getMultiplier()
+    {
         validateLeaf();
         return multiplier;
     }
 
-    public int getOffset() {
+    public int getOffset()
+    {
         validateLeaf();
         return offset;
     }
 
-    public EntropyStream getStream() {
+    public EntropyStream getStream()
+    {
         return stream;
     }
 
-    public String toString() {
+    public String toString()
+    {
         if (isLeafNode()) {
-            return String.format("{\"context\": %d, \"predictor\": %d, \"offset\": %d, \"multiplier\": %d}", context, predictor,
+            return String.format("{\"context\": %d, \"predictor\": %d, \"offset\": %d, \"multiplier\": %d}", context,
+                predictor,
                 offset, multiplier);
         } else {
             return String.format("{\"property\": %d, \"value\": %d, \"left\": %s, \"right\": %s}", property, value,

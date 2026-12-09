@@ -16,12 +16,15 @@ import org.junit.jupiter.api.Test;
 import com.traneptora.jxlatte.color.ColorFlags;
 import com.traneptora.jxlatte.util.ImageBuffer;
 
-class JXLImageApiIT {
+class JXLImageApiIT
+{
 
     private static JXLImage art;
 
     @BeforeAll
-    static void decodeArt() throws IOException {
+    static void decodeArt()
+        throws IOException
+    {
         try (InputStream in = JXLImageApiIT.class.getResourceAsStream("/samples/art.jxl")) {
             assertNotNull(in);
             try (JXLDecoder decoder = new JXLDecoder(in)) {
@@ -31,7 +34,8 @@ class JXLImageApiIT {
     }
 
     @Test
-    void basicMetadataAndBuffers() {
+    void basicMetadataAndBuffers()
+    {
         assertEquals(128, art.getWidth());
         assertEquals(128, art.getHeight());
         assertEquals(3, art.getColorChannelCount());
@@ -47,9 +51,10 @@ class JXLImageApiIT {
     }
 
     @Test
-    void transformAndTransferKeepSize() {
+    void transformAndTransferKeepSize()
+    {
         JXLImage same = art.transform(art.getPrimaries(), art.getWhitePoint(),
-                art.getTransfer(), JXLOptions.PEAK_DETECT_OFF);
+            art.getTransfer(), JXLOptions.PEAK_DETECT_OFF);
         assertSame(art, same); // no-op when transfer matches after primaries match path
 
         JXLImage linear = art.transfer(ColorFlags.TF_LINEAR, JXLOptions.PEAK_DETECT_OFF);
@@ -66,7 +71,9 @@ class JXLImageApiIT {
     }
 
     @Test
-    void hdrSampleTagged() throws IOException {
+    void hdrSampleTagged()
+        throws IOException
+    {
         try (InputStream in = JXLImageApiIT.class.getResourceAsStream("/samples/sollevante-hdr.jxl")) {
             assertNotNull(in);
             try (JXLDecoder decoder = new JXLDecoder(in)) {

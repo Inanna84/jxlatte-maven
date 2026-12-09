@@ -38,9 +38,10 @@ import com.traneptora.jxlatte.util.Rectangle;
 import com.traneptora.jxlatte.util.functional.ExceptionalRunnable;
 import com.traneptora.jxlatte.util.functional.FunctionalHelper;
 
-public class Frame {
+public class Frame
+{
 
-    public static final int[] cMap = new int[]{1, 0, 2};
+    public static final int[] cMap = new int[] {1, 0, 2};
 
     private static Point[] epfCross = new Point[] {
         new Point(0, 0),
@@ -55,7 +56,7 @@ public class Frame {
         new Point(0, -2), new Point(0, 2), new Point(2, 0), new Point(-2, 0),
     };
 
-    private static final float[][] laplacian = new float[][]{
+    private static final float[][] laplacian = new float[][] {
         {0.16f, 0.16f, 0.16f, 0.16f, 0.16f},
         {0.16f, 0.16f, 0.16f, 0.16f, 0.16f},
         {0.16f, 0.16f, -3.84f, 0.16f, 0.16f},
@@ -87,18 +88,21 @@ public class Frame {
     private Loggers loggers;
     private JXLOptions options;
 
-    public Frame(Bitreader reader, ImageHeader globalMetadata, Loggers loggers, JXLOptions options) {
+    public Frame(Bitreader reader, ImageHeader globalMetadata, Loggers loggers, JXLOptions options)
+    {
         this.globalReader = reader;
         this.globalMetadata = globalMetadata;
         this.loggers = loggers;
         this.options = options;
     }
 
-    public Frame(Frame frame) {
+    public Frame(Frame frame)
+    {
         this(frame, true);
     }
 
-    public Frame(Frame frame, boolean copyBuffer) {
+    public Frame(Frame frame, boolean copyBuffer)
+    {
         if (!frame.decoded)
             throw new IllegalArgumentException();
         this.decoded = frame.decoded;
@@ -121,7 +125,9 @@ public class Frame {
         this.lfGroupRowStride = frame.lfGroupRowStride;
     }
 
-    public FrameHeader readFrameHeader() throws IOException {
+    public FrameHeader readFrameHeader()
+        throws IOException
+    {
         globalReader.zeroPadToByte();
         this.header = new FrameHeader(globalReader, this.globalMetadata);
         this.bounds = header.bounds;
@@ -132,17 +138,22 @@ public class Frame {
         return header;
     }
 
-    public FrameHeader getFrameHeader() {
+    public FrameHeader getFrameHeader()
+    {
         return header;
     }
 
-    public void skipFrameData() throws IOException {
+    public void skipFrameData()
+        throws IOException
+    {
         for (int i = 0; i < tocLengths.length; i++) {
             globalReader.skipBits(tocLengths[i] << 3);
         }
     }
 
-    public void readTOC() throws IOException {
+    public void readTOC()
+        throws IOException
+    {
         int tocEntries;
         if (numGroups == 1 && header.passes.numPasses == 1) {
             tocEntries = 1;
@@ -178,7 +189,9 @@ public class Frame {
         globalReader.zeroPadToByte();
     }
 
-    private byte[] readBuffer(int index) throws IOException {
+    private byte[] readBuffer(int index)
+        throws IOException
+    {
         int length = tocLengths[index];
         byte[] buffer = new byte[length];
         int read = globalReader.read(buffer, 0, length);
@@ -187,13 +200,16 @@ public class Frame {
         return buffer;
     }
 
-    private Bitreader getBitreader(int index) {
+    private Bitreader getBitreader(int index)
+    {
         int i = tocLengths.length <= 1 ? 0 : tocPermutation != null ? tocPermutation[index] : index;
         CompletableFuture<Bitreader> reader = bitreaders.get(i);
         return FunctionalHelper.join(reader);
     }
 
-    public static int[] readPermutation(Bitreader reader, EntropyStream stream, int size, int skip) throws IOException {
+    public static int[] readPermutation(Bitreader reader, EntropyStream stream, int size, int skip)
+        throws IOException
+    {
         IntUnaryOperator ctx = x -> Math.min(7, MathHelper.ceilLog1p(x));
         int end = stream.readSymbol(reader, ctx.applyAsInt(size));
         if (end > size - skip)
@@ -215,7 +231,8 @@ public class Frame {
         return permutation;
     }
 
-    private ImageBuffer performUpsampling(ImageBuffer ib, int c) {
+    private ImageBuffer performUpsampling(ImageBuffer ib, int c)
+    {
         int color = getColorChannelCount();
         int k;
         if (c < color)
@@ -232,7 +249,7 @@ public class Frame {
         float[][] newBuffer = new float[buffer.length * k][];
         for (int y = 0; y < buffer.length; y++) {
             for (int ky = 0; ky < k; ky++) {
-                newBuffer[y*k + ky] = new float[buffer[y].length * k];
+                newBuffer[y * k + ky] = new float[buffer[y].length * k];
                 for (int x = 0; x < buffer[y].length; x++) {
                     for (int kx = 0; kx < k; kx++) {
                         float[][] weights = upWeights[ky][kx];
@@ -251,7 +268,7 @@ public class Frame {
                                 total += weights[iy][ix] * sample;
                             }
                         }
-                        newBuffer[y*k + ky][x*k + kx] = total < min ? min : total > max ? max : total;
+                        newBuffer[y * k + ky][x * k + kx] = total < min ? min : total > max ? max : total;
                     }
                 }
             }
@@ -259,7 +276,9 @@ public class Frame {
         return new ImageBuffer(newBuffer);
     }
 
-    private void decodeLFGroups(ImageBuffer[] lfBuffer) throws IOException {
+    private void decodeLFGroups(ImageBuffer[] lfBuffer)
+        throws IOException
+    {
         List<ModularChannel> lfReplacementChannels = new ArrayList<>();
         List<Integer> lfReplacementChannelIndicies = new ArrayList<>();
         for (int i = 0; i < lfGlobal.globalModular.getEncodedChannelCount(); i++) {
@@ -306,14 +325,18 @@ public class Frame {
         }
     }
 
-    private void decodePasses(Bitreader reader) throws IOException {
+    private void decodePasses(Bitreader reader)
+        throws IOException
+    {
         passes = new Pass[header.passes.numPasses];
         for (int pass = 0; pass < passes.length; pass++) {
             passes[pass] = new Pass(reader, this, pass, pass > 0 ? passes[pass - 1].minShift : 0);
         }
     }
 
-    private void decodePassGroups() throws IOException {
+    private void decodePassGroups()
+        throws IOException
+    {
         int numPasses = passes.length;
         PassGroup[][] passGroups = new PassGroup[numPasses][numGroups];
 
@@ -372,7 +395,9 @@ public class Frame {
         }
     }
 
-    public void decodeFrame(ImageBuffer[] lfBuffer) throws IOException {
+    public void decodeFrame(ImageBuffer[] lfBuffer)
+        throws IOException
+    {
         if (this.decoded)
             throw new IllegalStateException("Already decoded this frame");
         this.decoded = true;
@@ -392,7 +417,7 @@ public class Frame {
                     }
                 }
             } else {
-                 bitreaders.get(0).complete(globalReader);
+                bitreaders.get(0).complete(globalReader);
             }
             if (readerException != null)
                 throw readerException;
@@ -479,7 +504,8 @@ public class Frame {
     }
 
     // do this in RGB
-    public void drawVarblocks() {
+    public void drawVarblocks()
+    {
         float[][][] buff = Stream.of(buffer[0], buffer[1], buffer[2]).map(b -> {
             b.castToFloat(globalMetadata.getBitDepthHeader().bitsPerSample);
             return b.getFloatBuffer();
@@ -519,7 +545,8 @@ public class Frame {
         }
     }
 
-    private void performGabConvolution() {
+    private void performGabConvolution()
+    {
         int colors = getColorChannelCount();
         float[] normGabBase = new float[colors];
         float[] normGabAdj = new float[colors];
@@ -558,7 +585,9 @@ public class Frame {
         }
     }
 
-    private void performEdgePreservingFilter() throws InvalidBitstreamException {
+    private void performEdgePreservingFilter()
+        throws InvalidBitstreamException
+    {
         float stepMultiplier = 1.65f * 4f * (1f - MathHelper.SQRT_H);
         Dimension paddedSize = getPaddedFrameSize();
         int blockHeight = (paddedSize.height + 7) >> 3;
@@ -622,7 +651,7 @@ public class Frame {
                         s = inverseSigma[y >> 3][x >> 3];
                     else
                         s = invModularSigma;
-                    if (s != s || s > (1f/0.3f)) {
+                    if (s != s || s > (1f / 0.3f)) {
                         for (int c = 0; c < outputBuffers.length; c++)
                             outputBuffers[c][y][x] = inputBuffers[c][y][x];
                         continue;
@@ -653,7 +682,8 @@ public class Frame {
     }
 
     private float epfDistance1(float[][][] buffer, int colors, int basePosY, int basePosX,
-            Point dCross, Dimension frameSize) {
+        Point dCross, Dimension frameSize)
+    {
         float dist = 0f;
         for (int c = 0; c < 3; c++) {
             int i = colors == 1 ? 0 : c;
@@ -672,7 +702,8 @@ public class Frame {
     }
 
     private float epfDistance2(float[][][] buffer, int colors, int basePosY, int basePosX,
-            Point cross, Dimension frameSize) {
+        Point cross, Dimension frameSize)
+    {
         float dist = 0f;
         for (int c = 0; c < 3; c++) {
             int i = colors == 1 ? 0 : c;
@@ -685,7 +716,8 @@ public class Frame {
         return dist;
     }
 
-    private float epfWeight(float sigmaScale, float distance, float inverseSigma, int refY, int refX) {
+    private float epfWeight(float sigmaScale, float distance, float inverseSigma, int refY, int refX)
+    {
         int modY = refY & 0b111;
         int modX = refX & 0b111;
         if (modY == 0 || modY == 7 || modX == 0 || modX == 7)
@@ -695,7 +727,8 @@ public class Frame {
         return v < 0f ? 0f : v;
     }
 
-    private void invertSubsampling() {
+    private void invertSubsampling()
+    {
         for (int c = 0; c < 3; c++) {
             int xShift = header.jpegUpsamplingX[c];
             while (xShift-- > 0) {
@@ -709,13 +742,13 @@ public class Frame {
                     float[] newRow = newChannel[y];
                     for (int x = 0; x < oldRow.length; x++) {
                         float b75 = 0.75f * oldRow[x];
-                        newRow[2*x] = b75 + 0.25f * oldRow[x == 0 ? 0 : x - 1];
-                        newRow[2*x + 1] = b75 + 0.25f * oldRow[x + 1 == oldRow.length ? oldRow.length - 1 : x + 1];
+                        newRow[2 * x] = b75 + 0.25f * oldRow[x == 0 ? 0 : x - 1];
+                        newRow[2 * x + 1] = b75 + 0.25f * oldRow[x + 1 == oldRow.length ? oldRow.length - 1 : x + 1];
                     }
                 }
                 buffer[c] = newBuffer;
             }
-            int yShift =  header.jpegUpsamplingY[c];
+            int yShift = header.jpegUpsamplingY[c];
             while (yShift-- > 0) {
                 ImageBuffer oldBuffer = buffer[c];
                 oldBuffer.castToFloat(globalMetadata.getBitDepthHeader().bitsPerSample);
@@ -726,8 +759,8 @@ public class Frame {
                     float[] oldRow = oldChannel[y];
                     float[] oldRowPrev = oldChannel[y == 0 ? 0 : y - 1];
                     float[] oldRowNext = oldChannel[y + 1 == oldChannel.length ? oldChannel.length - 1 : y + 1];
-                    float[] firstNewRow = newChannel[2*y];
-                    float[] secondNewRow = newChannel[2*y + 1];
+                    float[] firstNewRow = newChannel[2 * y];
+                    float[] secondNewRow = newChannel[2 * y + 1];
                     for (int x = 0; x < oldRow.length; x++) {
                         float b75 = 0.75f * oldRow[x];
                         firstNewRow[x] = b75 + 0.25f * oldRowPrev[x];
@@ -739,7 +772,8 @@ public class Frame {
         }
     }
 
-    public void upsample() {
+    public void upsample()
+    {
         for (int c = 0; c < buffer.length; c++) {
             buffer[c] = performUpsampling(buffer[c], c);
         }
@@ -753,7 +787,8 @@ public class Frame {
         numLFGroups = lfGroupRowStride * MathHelper.ceilDiv(bounds.size.height, header.groupDim << 3);
     }
 
-    public void renderSplines() {
+    public void renderSplines()
+    {
         if (lfGlobal.splines == null)
             return;
         for (int s = 0; s < lfGlobal.splines.numSplines; s++) {
@@ -762,7 +797,8 @@ public class Frame {
         }
     }
 
-    public void initializeNoise(long seed0) {
+    public void initializeNoise(long seed0)
+    {
         if (lfGlobal.noiseParameters == null)
             return;
         int colors = getColorChannelCount();
@@ -804,7 +840,8 @@ public class Frame {
         }
     }
 
-    public void synthesizeNoise() {
+    public void synthesizeNoise()
+    {
         if (lfGlobal.noiseParameters == null)
             return;
         final float[] lut = lfGlobal.noiseParameters;
@@ -851,67 +888,81 @@ public class Frame {
         }
     }
 
-    public LFGlobal getLFGlobal() {
+    public LFGlobal getLFGlobal()
+    {
         return lfGlobal;
     }
 
-    public HFGlobal getHFGlobal() {
+    public HFGlobal getHFGlobal()
+    {
         return hfGlobal;
     }
 
-    public HFPass getHFPass(int index) {
+    public HFPass getHFPass(int index)
+    {
         return passes[index].hfPass;
     }
 
-    public LFGroup getLFGroupForGroup(int groupID) {
+    public LFGroup getLFGroupForGroup(int groupID)
+    {
         Point pos = getGroupLocation(groupID);
         return lfGroups[(pos.y >> 3) * lfGroupRowStride + (pos.x >> 3)];
     }
 
-    public int getNumLFGroups() {
+    public int getNumLFGroups()
+    {
         return numLFGroups;
     }
 
-    public int getNumGroups() {
+    public int getNumGroups()
+    {
         return numGroups;
     }
 
-    public int getGroupRowStride() {
+    public int getGroupRowStride()
+    {
         return groupRowStride;
     }
 
-    public int getLFGroupRowStride() {
+    public int getLFGroupRowStride()
+    {
         return lfGroupRowStride;
     }
 
-    public ImageBuffer[] getBuffer() {
+    public ImageBuffer[] getBuffer()
+    {
         return buffer;
     }
 
-    public int getColorChannelCount() {
+    public int getColorChannelCount()
+    {
         return globalMetadata.isXYBEncoded() || header.encoding == FrameFlags.VARDCT
             ? 3 : globalMetadata.getColorChannelCount();
     }
 
-    public boolean isDecoded() {
+    public boolean isDecoded()
+    {
         return this.decoded;
     }
 
-    public Point getGroupLocation(int groupID) {
+    public Point getGroupLocation(int groupID)
+    {
         return new Point(groupID / groupRowStride, groupID % groupRowStride);
     }
 
     /**
      * returns the location of the LF Group, in LF Group units
      */
-    public Point getLFGroupLocation(int lfGroupID) {
+    public Point getLFGroupLocation(int lfGroupID)
+    {
         return new Point(lfGroupID / lfGroupRowStride, lfGroupID % lfGroupRowStride);
     }
 
     /*
      * @return The position of this group within this LF Group, 1-incrementing
      */
-    public Point groupPosInLFGroup(int lfGroupID, int groupID) {
+    public Point groupPosInLFGroup(int lfGroupID, int groupID)
+    {
         Point gr = getGroupLocation(groupID);
         Point lf = getLFGroupLocation(lfGroupID);
         gr.y -= lf.y << 3;
@@ -919,7 +970,8 @@ public class Frame {
         return gr;
     }
 
-    public Dimension getGroupSize(int groupID) {
+    public Dimension getGroupSize(int groupID)
+    {
         Point pos = getGroupLocation(groupID);
         Dimension paddedSize = getPaddedFrameSize();
         int height = Math.min(header.groupDim, paddedSize.height - pos.y * header.groupDim);
@@ -930,7 +982,8 @@ public class Frame {
     /**
      * returns the size of the LF Group, in pixels
      */
-    public Dimension getLFGroupSize(int lfGroupID) {
+    public Dimension getLFGroupSize(int lfGroupID)
+    {
         Point pos = getLFGroupLocation(lfGroupID);
         Dimension paddedSize = getPaddedFrameSize();
         int height = Math.min(header.lfGroupDim, paddedSize.height - pos.y * header.lfGroupDim);
@@ -938,7 +991,8 @@ public class Frame {
         return new Dimension(height, width);
     }
 
-    public Dimension getPaddedFrameSize() {
+    public Dimension getPaddedFrameSize()
+    {
         int factorY = 1 << IntStream.of(header.jpegUpsamplingY).max().getAsInt();
         int factorX = 1 << IntStream.of(header.jpegUpsamplingX).max().getAsInt();
         int height, width;
@@ -957,43 +1011,50 @@ public class Frame {
             return new Dimension(height * factorY, width * factorX);
     }
 
-    public Dimension getModularFrameSize() {
+    public Dimension getModularFrameSize()
+    {
         return bounds.size;
     }
 
-    public MATree getGlobalTree() {
+    public MATree getGlobalTree()
+    {
         return globalTree;
     }
 
-    public void setGlobalTree(MATree tree) {
+    public void setGlobalTree(MATree tree)
+    {
         this.globalTree = tree;
     }
 
-    public int getGroupBlockDim() {
+    public int getGroupBlockDim()
+    {
         return header.groupDim >> 3;
     }
 
-    public boolean isVisible() {
+    public boolean isVisible()
+    {
         return (header.type == FrameFlags.REGULAR_FRAME || header.type == FrameFlags.SKIP_PROGRESSIVE)
             && (header.duration != 0 || header.isLast);
     }
 
-    public void printDebugInfo() {
+    public void printDebugInfo()
+    {
         loggers.log(Loggers.LOG_VERBOSE, "Frame Info:");
         loggers.log(Loggers.LOG_VERBOSE, "    Encoding: %s",
             header.encoding == FrameFlags.VARDCT ? "VarDCT" : "Modular");
         String type = header.type == FrameFlags.REGULAR_FRAME ? "Regular"
-                    : header.type == FrameFlags.LF_FRAME ? "LF Frame"
-                    : header.type == FrameFlags.REFERENCE_ONLY ? "Reference Only"
+            : header.type == FrameFlags.LF_FRAME ? "LF Frame"
+                : header.type == FrameFlags.REFERENCE_ONLY ? "Reference Only"
                     : header.type == FrameFlags.SKIP_PROGRESSIVE ? "Skip Progressive"
-                    : "????";
+                        : "????";
         loggers.log(Loggers.LOG_VERBOSE, "    Type: %s", type);
         loggers.log(Loggers.LOG_VERBOSE, "    Size: %dx%d", bounds.size.width, bounds.size.height);
         loggers.log(Loggers.LOG_VERBOSE, "    Origin: (%d, %d)", bounds.origin.x, bounds.origin.y);
         loggers.log(Loggers.LOG_VERBOSE, "    YCbCr: %b", header.doYCbCr);
     }
 
-    public Loggers getLoggers() {
+    public Loggers getLoggers()
+    {
         return loggers;
     }
 }

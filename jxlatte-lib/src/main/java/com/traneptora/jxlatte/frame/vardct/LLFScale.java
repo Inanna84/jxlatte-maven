@@ -3,7 +3,8 @@ package com.traneptora.jxlatte.frame.vardct;
 /**
  * This must be separate because TransformType's static initializers won't fire in time
  */
-public interface LLFScale {
+public interface LLFScale
+{
     public static final float[] SCALE_F = {
         1.0000000000000000000f, 1.0003954307206444720f, 1.0015830492063566798f,
         1.0035668445359847378f, 1.0063534990068075448f, 1.0099524393750471170f,
@@ -18,7 +19,8 @@ public interface LLFScale {
         1.4714043176060183528f, 1.5143734423313919909f,
     };
 
-    public static float scaleF(int x, int xll) {
+    public static float scaleF(int x, int xll)
+    {
         return SCALE_F[x << (5 - xll)];
     }
 }

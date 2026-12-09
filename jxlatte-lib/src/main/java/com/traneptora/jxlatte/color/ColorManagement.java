@@ -2,12 +2,14 @@ package com.traneptora.jxlatte.color;
 
 import com.traneptora.jxlatte.util.MathHelper;
 
-public final class ColorManagement {
-    private ColorManagement() {
+public final class ColorManagement
+{
+    private ColorManagement()
+    {
 
     }
 
-    private static final float[][] BRADFORD = new float[][]{
+    private static final float[][] BRADFORD = new float[][] {
         {0.8951f, 0.2664f, -0.1614f},
         {-0.7502f, 1.7135f, 0.0367f},
         {0.0389f, -0.0685f, 1.0296f}
@@ -24,18 +26,21 @@ public final class ColorManagement {
     public static final CIEXY WP_DCI = ColorFlags.getWhitePoint(ColorFlags.WP_DCI);
     public static final CIEXY WP_E = ColorFlags.getWhitePoint(ColorFlags.WP_E);
 
-    private static float[] getXYZ(CIEXY xy) {
+    private static float[] getXYZ(CIEXY xy)
+    {
         validateXY(xy);
         float invY = 1.0f / xy.y;
-        return new float[]{xy.x * invY, 1.0f, (1.0f - xy.x - xy.y) * invY};
+        return new float[] {xy.x * invY, 1.0f, (1.0f - xy.x - xy.y) * invY};
     }
 
-    private static void validateXY(CIEXY xy) {
+    private static void validateXY(CIEXY xy)
+    {
         if (xy.x < 0 || xy.x > 1 || xy.y <= 0 || xy.y > 1)
             throw new IllegalArgumentException();
     }
 
-    private static void validateLMS(float[] lms) {
+    private static void validateLMS(float[] lms)
+    {
         for (int i = 0; i < lms.length; i++) {
             if (Math.abs(lms[i]) < 1e-8D) {
                 throw new IllegalArgumentException();
@@ -43,36 +48,46 @@ public final class ColorManagement {
         }
     }
 
-    public static CIEXY getWhitePoint(int wp) {
-        switch(wp) {
+    public static CIEXY getWhitePoint(int wp)
+    {
+        switch (wp) {
             case ColorFlags.WP_D65:
                 return WP_D65;
+
             case ColorFlags.WP_D50:
                 return WP_D50;
+
             case ColorFlags.WP_DCI:
                 return WP_DCI;
+
             case ColorFlags.WP_E:
                 return WP_E;
+
             default:
                 return null;
         }
     }
 
-    public static CIEPrimaries getPrimaries(int prim) {
+    public static CIEPrimaries getPrimaries(int prim)
+    {
         switch (prim) {
             case ColorFlags.PRI_SRGB:
                 return PRI_SRGB;
+
             case ColorFlags.PRI_P3:
                 return PRI_P3;
+
             case ColorFlags.PRI_BT2100:
                 return PRI_BT2100;
+
             default:
                 return null;
         }
     }
 
-    public static int getWhitePoint(CIEXY xy) {
-        int[] wp = new int[]{ColorFlags.WP_D65, ColorFlags.WP_E, ColorFlags.WP_DCI, ColorFlags.WP_D50};
+    public static int getWhitePoint(CIEXY xy)
+    {
+        int[] wp = new int[] {ColorFlags.WP_D65, ColorFlags.WP_E, ColorFlags.WP_DCI, ColorFlags.WP_D50};
         for (int white : wp) {
             if (CIEXY.matches(xy, getWhitePoint(white)))
                 return white;
@@ -80,8 +95,9 @@ public final class ColorManagement {
         return ColorFlags.WP_CUSTOM;
     }
 
-    public static int getPrimaries(CIEPrimaries primaries) {
-        int[] pri = new int[]{ColorFlags.PRI_SRGB, ColorFlags.PRI_BT2100, ColorFlags.PRI_P3};
+    public static int getPrimaries(CIEPrimaries primaries)
+    {
+        int[] pri = new int[] {ColorFlags.PRI_SRGB, ColorFlags.PRI_BT2100, ColorFlags.PRI_P3};
         for (int prim : pri) {
             if (CIEPrimaries.matches(primaries, getPrimaries(prim)))
                 return prim;
@@ -89,7 +105,8 @@ public final class ColorManagement {
         return ColorFlags.PRI_CUSTOM;
     }
 
-    private static float[][] adaptWhitePoint(CIEXY targetWP, CIEXY currentWP) {
+    private static float[][] adaptWhitePoint(CIEXY targetWP, CIEXY currentWP)
+    {
         if (targetWP == null)
             targetWP = WP_D50;
         if (currentWP == null)
@@ -105,14 +122,15 @@ public final class ColorManagement {
         return MathHelper.matrixMultiply(BRADFORD_INVERSE, a, BRADFORD);
     }
 
-    private static float[][] primariesToXYZ(CIEPrimaries primaries, CIEXY wp) {
+    private static float[][] primariesToXYZ(CIEPrimaries primaries, CIEXY wp)
+    {
         if (primaries == null)
             return null;
         if (wp == null)
             wp = WP_D50;
         if (wp.x < 0 || wp.x > 1 || wp.y <= 0 || wp.y > 1)
             throw new IllegalArgumentException();
-        float[][] primariesTr = new float[][]{
+        float[][] primariesTr = new float[][] {
             getXYZ(primaries.red),
             getXYZ(primaries.green),
             getXYZ(primaries.blue),
@@ -121,7 +139,7 @@ public final class ColorManagement {
         float[][] inversePrimaries = MathHelper.invertMatrix3x3(primariesMatrix);
         float[] w = getXYZ(wp);
         float[] xyz = MathHelper.matrixMutliply(inversePrimaries, w);
-        float[][] a = new float[][]{
+        float[][] a = new float[][] {
             {xyz[0], 0, 0},
             {0, xyz[1], 0},
             {0, 0, xyz[2]},
@@ -129,13 +147,15 @@ public final class ColorManagement {
         return MathHelper.matrixMultiply(primariesMatrix, a);
     }
 
-    public static float[][] primariesToXYZD50(CIEPrimaries primaries, CIEXY wp) {
+    public static float[][] primariesToXYZD50(CIEPrimaries primaries, CIEXY wp)
+    {
         float[][] whitePointConv = adaptWhitePoint(null, wp);
         return MathHelper.matrixMultiply(whitePointConv, primariesToXYZ(primaries, wp));
     }
 
     public static float[][] getConversionMatrix(CIEPrimaries targetPrim, CIEXY targetWP,
-            CIEPrimaries currentPrim, CIEXY currentWP) {
+        CIEPrimaries currentPrim, CIEXY currentWP)
+    {
         if (CIEPrimaries.matches(targetPrim, currentPrim) && CIEXY.matches(targetWP, currentWP))
             return MathHelper.matrixIdentity(3);
         float[][] whitePointConv = null;
@@ -146,18 +166,24 @@ public final class ColorManagement {
         return MathHelper.matrixMultiply(reverse, whitePointConv, forward);
     }
 
-    public static TransferFunction getTransferFunction(int transfer) {
+    public static TransferFunction getTransferFunction(int transfer)
+    {
         switch (transfer) {
             case ColorFlags.TF_LINEAR:
                 return TransferFunction.TF_LINEAR;
+
             case ColorFlags.TF_SRGB:
                 return TransferFunction.TF_SRGB;
+
             case ColorFlags.TF_PQ:
                 return TransferFunction.TF_PQ;
+
             case ColorFlags.TF_BT709:
                 return TransferFunction.TF_BT709;
+
             case ColorFlags.TF_DCI:
                 return TransferFunction.TF_DCI;
+
             case ColorFlags.TF_HLG:
                 return TransferFunction.TF_HLG;
         }
