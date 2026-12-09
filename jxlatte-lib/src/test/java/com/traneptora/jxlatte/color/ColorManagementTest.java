@@ -48,14 +48,75 @@ class ColorManagementTest {
     }
 
     @Test
+    void hlgMatchesLibjxlReference() {
+        TransferFunction hlg = TransferFunction.TF_HLG;
+        // Reference values from libjxl TF_HLG_Base (lib/jxl/cms/transfer_functions.h), which rounds its
+        // results to float, hence the relative tolerance.
+        // {linear, EncodedFromDisplay(linear)}
+        double[][] fromLinear = new double[][]{
+                {0.0, 0.0},
+                {1e-6, 0.0017320508},
+                {0.001, 0.0547722541},
+                {0.01, 0.1732050776},
+                {1.0 / 12.0, 0.5},
+                {0.1, 0.5440894961},
+                {0.18, 0.6723581553},
+                {0.25, 0.7385492921},
+                {0.5, 0.8716434836},
+                {0.75, 0.9470986128},
+                {1.0, 1.0},
+                {1.5, 1.0739530325},
+                {4.0, 1.2511445284},
+        };
+        // {encoded, DisplayFromEncoded(encoded)}
+        double[][] toLinear = new double[][]{
+                {0.0, 0.0},
+                {0.001, 3.333333e-7},
+                {0.1, 0.0033333334},
+                {0.25, 0.0208333340},
+                {0.5, 0.0833333358},
+                {0.6, 0.1279962510},
+                {0.75, 0.2649625540},
+                {0.9, 0.5818375945},
+                {1.0, 1.0},
+                {1.1, 1.7314666510},
+                {1.5, 16.0127048492},
+        };
+        for (double[] ref : fromLinear) {
+            double x = ref[0];
+            double expected = ref[1];
+            assertEquals(expected, hlg.fromLinear(x), 1e-7 * Math.max(1.0, expected), () -> "fromLinear @" + x);
+            assertEquals((float) expected, hlg.fromLinearF((float) x), 1e-6f, () -> "fromLinearF @" + x);
+            // mirrored for negative values
+            assertEquals(-hlg.fromLinear(x), hlg.fromLinear(-x), 0.0);
+        }
+        for (double[] ref : toLinear) {
+            double x = ref[0];
+            double expected = ref[1];
+            assertEquals(expected, hlg.toLinear(x), 1e-7 * Math.max(1.0, expected), () -> "toLinear @" + x);
+            assertEquals((float) expected, hlg.toLinearF((float) x), 1e-6f * (float) Math.max(1.0, expected),
+                    () -> "toLinearF @" + x);
+            // mirrored for negative values
+            assertEquals(-hlg.toLinear(x), hlg.toLinear(-x), 0.0);
+        }
+        // continuity at the sqrt/log branch points
+        assertEquals(hlg.fromLinear(1.0 / 12.0), hlg.fromLinear(Math.nextUp(1.0 / 12.0)), 1e-9);
+        assertEquals(hlg.toLinear(0.5), hlg.toLinear(Math.nextUp(0.5)), 1e-9);
+        // round trip, including negative and above-nominal values
+        for (double x = -2.0; x <= 2.0; x += 0.03125) {
+            assertEquals(x, hlg.toLinear(hlg.fromLinear(x)), 1e-12, "round trip @" + x);
+        }
+        assertEquals(0.5f, hlg.toLinearFloatOp().applyAsFloat(hlg.fromLinearFloatOp().applyAsFloat(0.5f)), 1e-6f);
+    }
+
+    @Test
     void getTransferFunctionSelectors() {
         assertEquals(TransferFunction.TF_LINEAR, ColorManagement.getTransferFunction(ColorFlags.TF_LINEAR));
         assertEquals(TransferFunction.TF_SRGB, ColorManagement.getTransferFunction(ColorFlags.TF_SRGB));
         assertEquals(TransferFunction.TF_PQ, ColorManagement.getTransferFunction(ColorFlags.TF_PQ));
         assertEquals(TransferFunction.TF_BT709, ColorManagement.getTransferFunction(ColorFlags.TF_BT709));
         assertEquals(TransferFunction.TF_DCI, ColorManagement.getTransferFunction(ColorFlags.TF_DCI));
-        assertThrows(UnsupportedOperationException.class,
-                () -> ColorManagement.getTransferFunction(ColorFlags.TF_HLG));
+        assertEquals(TransferFunction.TF_HLG, ColorManagement.getTransferFunction(ColorFlags.TF_HLG));
         assertThrows(IllegalArgumentException.class,
                 () -> ColorManagement.getTransferFunction(ColorFlags.TF_UNKNOWN));
         TransferFunction gamma = ColorManagement.getTransferFunction(10_000_000);
