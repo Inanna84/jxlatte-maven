@@ -262,7 +262,7 @@ public final class MathHelper {
 
     /**
      * Like {@link #clamp(float, float, float)}, but doesn't compute the lower of the bounds
-     * Useful if you know that lower < upper already
+     * Useful if you know that lower &lt; upper already
      */
     public static float clampAsc(float v, float lower, float upper) {
         return v < lower ? lower : v > upper ? upper : v;
