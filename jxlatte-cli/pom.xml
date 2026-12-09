@@ -38,6 +38,14 @@
                     <include>bt709-d65-srgb.icc.zz</include>
                 </includes>
             </resource>
+            <!-- The license must be included in all copies, including the JARs -->
+            <resource>
+                <directory>${project.basedir}/..</directory>
+                <targetPath>META-INF</targetPath>
+                <includes>
+                    <include>LICENSE</include>
+                </includes>
+            </resource>
         </resources>
         <plugins>
             <plugin>
@@ -79,6 +87,13 @@
                                         <exclude>META-INF/*.SF</exclude>
                                         <exclude>META-INF/*.DSA</exclude>
                                         <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                                <filter>
+                                    <!-- same file as the CLI's own META-INF/LICENSE -->
+                                    <artifact>com.traneptora:jxlatte-lib</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/LICENSE</exclude>
                                     </excludes>
                                 </filter>
                             </filters>

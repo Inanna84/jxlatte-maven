@@ -27,6 +27,7 @@ Jitpack: `mvn clean install -DskipTests` (openjdk21 so Multi-Release `module-inf
 
 - `jxlatte-lib`: Java 8 bytecode + (when built on JDK ≥ 21) Multi-Release `META-INF/versions/21/module-info.class`, `Automatic-Module-Name: com.traneptora.jxlatte`.
 - `jxlatte-cli` shaded uber-JAR: same Multi-Release `module-info` from the lib (kept when shading), `Multi-Release: true`, `Main-Class: com.traneptora.jxlatte.JXLatte`.
+- Root `LICENSE` is packaged as `META-INF/LICENSE` in the binary and sources JARs (resource in the parent `pom.xml`, repeated in `jxlatte-cli/pom.xml`, which overrides `<resources>`); shading keeps only the CLI's copy.
 
 ## Layout / entrypoints
 
