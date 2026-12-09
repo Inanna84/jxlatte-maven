@@ -37,6 +37,8 @@ public class Demuxer
     private boolean foundSignature = false;
     private long posInBox = 0;
     private long boxSize;
+    // true if the current box has size 0 in its header, i.e. extends to EOF
+    private boolean unbounded;
     private boolean container;
 
     public Demuxer(InputStream in)
@@ -54,6 +56,7 @@ public class Demuxer
         level = 5;
         foundSignature = false;
         posInBox = 0;
+        unbounded = false;
     }
 
     public void pushBack(byte[] buffer)
@@ -74,23 +77,24 @@ public class Demuxer
 
                 return new byte[0];
             }
-            boxSize = makeTag(boxSizeArray, 0, 4);
-            if (boxSize == 1) {
+            long rawSize = makeTag(boxSizeArray, 0, 4);
+            int headerSize = 8;
+            if (rawSize == 1) {
                 if (IOHelper.readFully(in, boxSizeArray, 0, 8) != 0)
                     throw new InvalidBitstreamException("Truncated extended size");
-                boxSize = makeTag(boxSizeArray, 0, 8);
-                if (boxSize > 0)
-                    boxSize -= 8;
+                rawSize = makeTag(boxSizeArray, 0, 8);
+                headerSize = 16;
             }
-            if (boxSize > 0)
-                boxSize -= 8;
-            if (boxSize < 0)
+            // box size includes the header; 0 means the box extends to EOF
+            unbounded = rawSize == 0;
+            if (!unbounded && rawSize < headerSize)
                 throw new InvalidBitstreamException("Illegal box size");
+            boxSize = unbounded ? 0 : rawSize - headerSize;
             if (IOHelper.readFully(in, boxTag) != 0)
                 throw new InvalidBitstreamException("Truncated box tag");
             int tag = (int)makeTag(boxTag);
             if (tag == JXLL) {
-                if (boxSize != 1L)
+                if (unbounded || boxSize != 1L)
                     throw new InvalidBitstreamException("jxll box must be size == 1");
                 int l = in.read();
                 if (l != 5 && l != 10)
@@ -101,20 +105,26 @@ public class Demuxer
             if (tag == JXLP) {
                 if (IOHelper.readFully(in, boxTag) != 0)
                     throw new InvalidBitstreamException("Truncated sequence number");
-                boxSize -= 4;
+                if (!unbounded) {
+                    if (boxSize < 4)
+                        throw new InvalidBitstreamException("Illegal jxlp box size");
+                    boxSize -= 4;
+                }
             }
             if (tag == JXLP || tag == JXLC) {
                 posInBox = 0;
                 return supplyExceptionally();
-            } else {
-                if (boxSize > 0) {
-                    long s = IOHelper.skipFully(in, boxSize);
-                    if (s != 0)
-                        throw new InvalidBitstreamException("Truncated extra box");
-                } else {
-                    return supplyExceptionally();
-                }
             }
+            if (unbounded) {
+                // a non-codestream box that extends to EOF: discard the rest of the file
+                byte[] discard = new byte[4096];
+                while (in.read(discard) >= 0)
+                    ;
+                return new byte[0];
+            }
+            long s = IOHelper.skipFully(in, boxSize);
+            if (s != 0)
+                throw new InvalidBitstreamException("Truncated extra box");
         }
     }
 
@@ -126,6 +136,7 @@ public class Demuxer
             byte[] signature = new byte[12];
             int remaining = IOHelper.readFully(in, signature);
             foundSignature = true;
+            unbounded = false;
             if (!Arrays.equals(signature, CONTAINER_SIGNATURE)) {
                 if (remaining != 0) {
                     // shorter than 12 bytes, kinda sus
@@ -144,7 +155,7 @@ public class Demuxer
             }
         }
 
-        if (!container || boxSize > 0 && posInBox < boxSize || boxSize == 0) {
+        if (!container || unbounded || posInBox < boxSize) {
             int len = 4096;
             if (boxSize > 0 && boxSize - posInBox < len)
                 len = (int)(Math.min(Integer.MAX_VALUE, boxSize - posInBox));
