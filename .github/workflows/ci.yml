@@ -28,5 +28,6 @@ jobs:
       - name: Unit tests (Surefire)
         run: mvn -B test --file pom.xml
       - name: Integration tests (Failsafe) and verify
-        # -DskipTests: Surefire already ran; Failsafe *IT still runs on verify
-        run: mvn -B verify -DskipTests --file pom.xml
+        # -Dtest=NONE: Surefire already ran the unit tests, don't run them again (no test matches NONE).
+        # Not -DskipTests: that also skips Failsafe. Failsafe uses -Dit.test, so the *IT tests still run.
+        run: mvn -B verify -Dtest=NONE -Dsurefire.failIfNoSpecifiedTests=false --file pom.xml

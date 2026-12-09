@@ -7,7 +7,7 @@ Pure-Java JPEG XL decoder (WIP). Parent `com.traneptora:jxlatte:0.1.0-SNAPSHOT` 
 - **Bytecode / runtime Java 8**: `pom.xml` `project.build.targetJdk` / `maven.compiler.release` = 8. Classes and CLI target Java 8.
 - **Build host JDK ≥ 21** to embed Multi-Release `module-info` (`--release 21` → `META-INF/versions/21/`). On JDK 8–20 that step is skipped (profile `jdk21-modular`).
 - Build with **Maven** multimodule. Maven ≥ 3.9 (enforcer). Compiler `-Xlint`.
-- CI (`.github/workflows/ci.yml`): Temurin `java: [8, 21, 25]` × Maven `3.9.16` — `mvn test` (Surefire) then `mvn verify -DskipTests` (Failsafe `*IT` + package).
+- CI (`.github/workflows/ci.yml`): Temurin `java: [8, 21, 25]` × Maven `3.9.16` — `mvn test` (Surefire) then `mvn verify -Dtest=NONE -Dsurefire.failIfNoSpecifiedTests=false` (Failsafe `*IT` + package; not `-DskipTests`, which skips Failsafe too).
 - JUnit **5.10.5** (last line supporting Java 8 runtime).
 
 ```sh
