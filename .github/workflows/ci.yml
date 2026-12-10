@@ -1,31 +1,36 @@
 name: Java CI
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        java: [ 8, 21, 25 ]
-        maven: [ '3.9.16' ]
+        java: [8, 21, 25]
+        maven: ['3.9.16']
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: ${{ matrix.java }}
           distribution: 'temurin'
+          # Caches ~/.m2/repository (keyed on **/pom.xml). Prefer this over a
+          # manual actions/cache of ~/.m2 — that path is too broad and matrix
+          # jobs racing the same key often leave an incomplete cache.
+          cache: maven
       - name: Set up Maven
         uses: stCarolas/setup-maven@v5
         with:
           maven-version: ${{ matrix.maven }}
-      - name: Cache Maven packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.m2
-          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
-          restore-keys: ${{ runner.os }}-m2
       - name: Validate
-        run: mvn -B validate --file pom.xml
-      - name: Unit tests (Surefire) and Integration tests (Failsafe) and verify
-        run: mvn -B verify --file pom.xml
+        run: mvn -B -ntp validate --file pom.xml
+      - name: Unit tests (Surefire), Integration tests (Failsafe) and verify
+        run: mvn -B -ntp verify --file pom.xml
