@@ -580,9 +580,26 @@ public class JXLCodestreamDecoder
         ImageBuffer[] frameBuffers = frame.getBuffer();
         int colors = this.imageHeader.getColorChannelCount();
         for (int c = 0; c < canvas.length; c++) {
-            ImageBuffer canvasBuffer = canvas[c];
             BlendingInfo info = c >= colors ? header.ecBlendingInfo[c - colors] : header.blendingInfo;
             ImageBuffer[] refBuffers = this.reference[info.source];
+            /*
+             * Outside the frame's crop, the result is the reference frame it blends onto, not the previous canvas.
+             * An empty reference slot is all zeros. A reference frame saved before the color transform has the size
+             * of its own frame, so it may be smaller than the canvas.
+             */
+            ImageBuffer ref = refBuffers != null ? refBuffers[c] : null;
+            ImageBuffer canvasBuffer = new ImageBuffer(ref != null ? ref.getType() : frameBuffers[0].getType(),
+                imageSize.height, imageSize.width);
+            if (ref != null) {
+                int height = Math.min(ref.height, imageSize.height);
+                int width = Math.min(ref.width, imageSize.width);
+                Object[] src = ref.getBackingBuffer();
+                Object[] dest = canvasBuffer.getBackingBuffer();
+                for (int y = 0; y < height; y++) {
+                    System.arraycopy(src[y], 0, dest[y], 0, width);
+                }
+            }
+            canvas[c] = canvasBuffer;
             this.blendBuffers(canvasBuffer, frameBuffers, refBuffers, patchStart, frameOffset, patchStart, blendSize,
                 c, frame, info, false);
         }
@@ -729,16 +746,8 @@ public class JXLCodestreamDecoder
                 }
             }
             if (header.type == FrameFlags.REGULAR_FRAME || header.type == FrameFlags.SKIP_PROGRESSIVE) {
-                boolean found = false;
-                for (int i = 0; i < 4; i++) {
-                    if (this.reference[i] == this.canvas && i != header.saveAsReference) {
-                        found = true;
-                        break;
-                    }
-                }
-                if (found) {
-                    this.canvas = Stream.of(this.canvas).map(b -> new ImageBuffer(b)).toArray(ImageBuffer[]::new);
-                }
+                /* blendFrame fills a new canvas, so the reference frames never share it */
+                this.canvas = new ImageBuffer[this.canvas.length];
                 this.blendFrame(this.canvas, frame);
             }
             if (save && !header.saveBeforeCT) {
