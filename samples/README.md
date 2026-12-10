@@ -6,6 +6,7 @@ The following sample files come from the JPEG XL conformance test suite (https:/
 |---|---|
 | `bench.jxl` | `testcases/bench_oriented_brg/input.jxl` (unmodified) |
 | `blendmodes_5.jxl` | `testcases/blendmodes_5/input.jxl` (unmodified) |
+| `mul-no-extra-channels.jxl` | `testcases/mul_no_extra_channels/input.jxl` (unmodified) |
 | `patches-lossless.jxl` | `testcases/patches_lossless/input.jxl` (unmodified) |
 | `patches-lossless-empty-box.jxl` | `testcases/patches_lossless/input.jxl`, modified: an empty (header-only) XMP box inserted before the `jxlc` box |
 | `patches-lossless-trailing-unbounded-box.jxl` | `testcases/patches_lossless/input.jxl`, modified: an `Exif` box with size 0 (extends to end of file) appended after the `jxlc` box |

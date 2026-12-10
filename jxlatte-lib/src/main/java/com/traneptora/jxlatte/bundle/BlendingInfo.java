@@ -36,9 +36,9 @@ public class BlendingInfo
             this.alphaChannel = 0;
         }
 
-        if (extra && (this.mode == FrameFlags.BLEND_BLEND
-            || this.mode == FrameFlags.BLEND_MULT
-            || this.mode == FrameFlags.BLEND_MULADD)) {
+        if ((extra && (this.mode == FrameFlags.BLEND_BLEND || this.mode == FrameFlags.BLEND_MULADD))
+            /* read clamp for MULT even when there are no extra channels */
+            || this.mode == FrameFlags.BLEND_MULT) {
             this.clamp = reader.readBool();
         } else {
             this.clamp = false;
