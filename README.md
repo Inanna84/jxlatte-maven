@@ -78,3 +78,63 @@ Features not yet supported at this time:
 - Animation (animation header is parsed; frames with non-zero duration are not emitted)
 - Streaming / event-driven decode API (`decode()` is monolithic)
 - Container metadata boxes: Exif, XMP, JUMBF, and Brotli-compressed `brob`
+
+## Contributing
+
+Bug reports, feature ideas, and pull requests are welcome. Keep changes focused and prefer small PRs.
+
+### Toolchain
+
+- **Runtime / bytecode**: Java 8 (`maven.compiler.release` = 8)
+- **Build host**: JDK ≥ 21 recommended (embeds Multi-Release `module-info`; on JDK 8–20 that step is skipped)
+- **Maven** ≥ 3.9
+- Zero runtime dependencies; keep it that way unless discussed first
+
+```sh
+mvn clean verify   # unit (*Test) + integration (*IT) + package
+```
+
+CI runs Temurin Java 8 / 21 / 25 × Maven 3.9.16 (`mvn verify`).
+
+### Formatting
+
+Java sources are formatted with [`formatter-maven-plugin`](https://github.com/revelc/formatter-maven-plugin) using `eclipse_formatter.xml` (CRLF line endings). On JDK &gt; 8, `validate` runs during the build; on JDK 8 it is skipped.
+
+```sh
+mvn formatter:format     # rewrite sources to match the formatter profile
+mvn formatter:validate   # fail if any .java file is out of format
+```
+
+Format before committing; `mvn verify` on JDK 21+ will reject unformatted code.
+
+### Tests
+
+- Unit tests (`*Test`, Surefire): helpers, math, bitstream — no image I/O
+- Integration tests (`*IT`, Failsafe): decode samples, API smoke, PNG goldens
+
+```sh
+mvn test                              # unit only
+mvn verify                            # unit + integration
+mvn -pl jxlatte-lib verify
+mvn -pl jxlatte-cli verify
+```
+
+### Adding a sample
+
+Sample trees and parameterized lists are **manual** (not copied by the build):
+
+1. Add the `.jxl` under root `samples/`
+2. Mirror it into the relevant `src/test/resources/samples/` (`jxlatte-lib` and/or `jxlatte-cli`)
+3. Update the `Stream` / parameterized list in the IT class(es)
+4. For PNG golden coverage, regenerate goldens after intentional encode/output changes:
+
+```sh
+mvn -pl jxlatte-cli verify -Djxlatte.regenGoldens=true
+```
+
+### Before opening a PR
+
+- Run `mvn verify` locally
+- Match existing style (packages under `com.traneptora.jxlatte`, Java 8 APIs only)
+- Include or update tests when behavior changes
+- Do not bump version / `JXLatte.JXLATTE_VERSION` unless the change is a release
