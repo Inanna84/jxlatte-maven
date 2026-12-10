@@ -7,6 +7,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 
+import com.traneptora.jxlatte.bundle.ImageHeader;
 import com.traneptora.jxlatte.io.Demuxer;
 import com.traneptora.jxlatte.io.PushbackInputStream;
 
@@ -15,6 +16,7 @@ public class JXLDecoder
 {
     private Demuxer demuxer;
     private JXLCodestreamDecoder decoder;
+    private boolean headerRead = false;
 
     public JXLDecoder(String filename)
         throws FileNotFoundException
@@ -39,10 +41,29 @@ public class JXLDecoder
         decoder = new JXLCodestreamDecoder(new PushbackInputStream(demuxer), options, demuxer);
     }
 
+    /**
+     * Reads the image header (size, bit depth, channels, color encoding, ICC profile etc.), without decoding the image.
+     * A subsequent call to {@link #decode()} continues from the header, and decodes the corresponding image.
+     *
+     * @return the image header
+     */
+    public ImageHeader readHeader()
+        throws IOException
+    {
+        if (!headerRead) {
+            demuxer.reset();
+            headerRead = true;
+        }
+        return decoder.readHeader();
+    }
+
     public JXLImage decode()
         throws IOException
     {
-        demuxer.reset();
+        // don't reset the demuxer if the header was already read, as decoding continues after the header
+        if (!headerRead)
+            demuxer.reset();
+        headerRead = false;
         return decoder.decode();
     }
 
