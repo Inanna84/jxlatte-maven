@@ -67,3 +67,23 @@ java -jar jxlatte-cli/target/jxlatte-cli-0.1.0-SNAPSHOT.jar samples/art.jxl /tmp
 ## Versioning
 
 Bump together when releasing: root `pom.xml` / module versions, and `JXLatte.JXLATTE_VERSION`.
+
+## Commits (AI agents)
+
+When an agent authors or materially assists a change, the commit message **must** end with an `Assisted-by` trailer naming the agent and model (Linux-kernel-style provenance). Do not invent a model string; if the tool hides it, use `auto`.
+
+```text
+Assisted-by: AGENT_NAME:MODEL_VERSION
+```
+
+Example:
+
+```text
+fix MathHelper edge case in ceilLog2
+
+Assisted-by: Cursor:Composer
+```
+
+Optional specialized tools may follow the model (`Assisted-by: Cursor:Composer coccinelle`). Basic tools (git, Maven, editors) are omitted. Humans remain responsible for the change; agents must not add `Signed-off-by` / DCO tags.
+
+**Pure vibe coding is rejected.** Commits and PRs that an agent produced without a human reviewing the diff beforehand will not be accepted. The submitter must have inspected the changes and stand behind them.

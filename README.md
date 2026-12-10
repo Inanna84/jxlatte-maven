@@ -132,9 +132,31 @@ Sample trees and parameterized lists are **manual** (not copied by the build):
 mvn -pl jxlatte-cli verify -Djxlatte.regenGoldens=true
 ```
 
+### Commit messages (AI assistance)
+
+If an AI agent authored or materially assisted the change, the commit message **must** end with an `Assisted-by` trailer that names the agent and the model used (similar to the Linux kernel provenance tag). Do not invent a model name; if the tool does not expose it, use `auto`.
+
+```text
+Assisted-by: AGENT_NAME:MODEL_VERSION
+```
+
+Example:
+
+```text
+Fix MathHelper edge case in ceilLog2
+
+Assisted-by: Cursor:Composer
+```
+
+Humans remain responsible for the contribution; agents must not add `Signed-off-by`.
+
+**Pure vibe coding is rejected.** Commits and pull requests produced by an agent without a human inspecting the changes beforehand will not be accepted. Review the diff yourself and stand behind what you submit.
+
 ### Before opening a PR
 
 - Run `mvn verify` locally
 - Match existing style (packages under `com.traneptora.jxlatte`, Java 8 APIs only)
 - Include or update tests when behavior changes
 - Do not bump version / `JXLatte.JXLATTE_VERSION` unless the change is a release
+- If AI-assisted, include the `Assisted-by` trailer on each relevant commit
+- Have a human review the diff before opening the PR (no unreviewed agent-only submissions)
