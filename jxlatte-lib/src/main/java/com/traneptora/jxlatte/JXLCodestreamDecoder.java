@@ -761,9 +761,16 @@ public class JXLCodestreamDecoder
 
         int orientation = this.imageHeader.getOrientation();
 
+        /*
+         * With orientation 1, transposeBuffer returns the canvas arrays themselves. If more frames follow, the
+         * decoder keeps blending onto the canvas, so the returned image must not share them: otherwise changing
+         * the returned image corrupts the following frames.
+         */
+        boolean copyCanvas = orientation == 1 && !header.isLast;
         ImageBuffer[] orientedCanvas = new ImageBuffer[this.canvas.length];
         for (int i = 0; i < orientedCanvas.length; i++) {
-            orientedCanvas[i] = transposeBuffer(this.canvas[i], orientation);
+            orientedCanvas[i] = copyCanvas ? new ImageBuffer(this.canvas[i])
+                : transposeBuffer(this.canvas[i], orientation);
         }
 
         return new JXLImage(orientedCanvas, this.imageHeader);
