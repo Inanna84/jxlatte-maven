@@ -50,6 +50,19 @@
     </dependencyManagement>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- The license must be included in all copies, including the JARs -->
+            <resource>
+                <directory>${project.basedir}/..</directory>
+                <targetPath>META-INF</targetPath>
+                <includes>
+                    <include>LICENSE</include>
+                </includes>
+            </resource>
+        </resources>
         <pluginManagement>
             <plugins>
                 <plugin>
@@ -114,7 +127,8 @@
                     <artifactId>maven-source-plugin</artifactId>
                     <version>3.4.0</version>
                     <configuration>
-                        <excludeResources>true</excludeResources>
+                        <!-- include resources, in particular META-INF/LICENSE -->
+                        <excludeResources>false</excludeResources>
                     </configuration>
                 </plugin>
                 <plugin>
