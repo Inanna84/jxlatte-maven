@@ -4,7 +4,7 @@ Work-in-progress pure java JPEG XL decoder
 Maven multimodule layout:
 
 - **`jxlatte-lib`** — decoder library (`JXLDecoder`, `JXLImage`, …)
-- **`jxlatte-cli`** — CLI (`JXLatte`) plus PNG/PFM writers and ICC resources
+- **`jxlatte-cli`** — CLI (`JXLatte`) plus PNG/PFM/NPY writers and ICC resources
 
 ## Compiling
 
@@ -33,14 +33,20 @@ Gradle(Kotlin)
 implementation("com.traneptora:jxlatte-lib:0.1.0-SNAPSHOT")
 ```
 
-For PNG/PFM writers (`PNGWriter`, `PFMWriter`), depend on `jxlatte-cli` as well (or instead, if you only need the CLI JAR).
+For PNG/PFM/NPY writers (`PNGWriter`, `PFMWriter`, `NpyWriter`), depend on `jxlatte-cli` as well (or instead, if you only need the CLI JAR).
+
+Decoder options (`JXLOptions` in `jxlatte-lib`) are separate from CLI I/O options (`CliOptions` in `jxlatte-cli`).
 
 ## Running
 JXLatte can be executed just like any normal jar file:
 
 ```sh
 java -jar jxlatte-cli/target/jxlatte-cli-0.1.0-SNAPSHOT.jar samples/art.jxl output.png
+java -jar jxlatte-cli/target/jxlatte-cli-0.1.0-SNAPSHOT.jar samples/art.jxl output.npy \
+  --icc_out decoded.icc --metadata_out meta.json --norender_spotcolors
 ```
+
+NPY side flags (`--icc_out`, `--metadata_out`, `--orig_icc_out`, `--preview_out`, `--norender_spotcolors`) match the djxl-style contract expected by `libjxl/conformance/scripts/conformance.py` (`--key value` form is supported).
 
 The library can also be used from application code:
 
@@ -70,6 +76,7 @@ Supported features:
     - SDR
     - HDR
   - PFM
+  - NPY (NumPy float64, multi-frame; usable with [libjxl/conformance](https://github.com/libjxl/conformance))
 
 Features not yet supported at this time:
 

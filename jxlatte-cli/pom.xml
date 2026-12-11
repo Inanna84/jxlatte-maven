@@ -13,7 +13,7 @@
     <artifactId>jxlatte-cli</artifactId>
     <packaging>jar</packaging>
     <name>jxlatte-cli</name>
-    <description>JXLatte CLI and PNG/PFM writers</description>
+    <description>JXLatte CLI and PNG/PFM/NPY writers</description>
 
     <dependencies>
         <dependency>

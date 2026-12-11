@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Pure-Java JPEG XL decoder (WIP). Parent `com.traneptora:jxlatte:0.1.0-SNAPSHOT` (pom). Modules: `jxlatte-lib` (decoder), `jxlatte-cli` (CLI + PNG/PFM). Zero runtime deps. MIT.
+Pure-Java JPEG XL decoder (WIP). Parent `com.traneptora:jxlatte:0.1.0-SNAPSHOT` (pom). Modules: `jxlatte-lib` (decoder), `jxlatte-cli` (CLI + PNG/PFM/NPY). Zero runtime deps. MIT.
 
 ## Toolchain
 
@@ -32,15 +32,23 @@ Jitpack: `mvn clean install -DskipTests` (openjdk21 so Multi-Release `module-inf
 ## Layout / entrypoints
 
 - `jxlatte-lib/.../com/traneptora/jxlatte/` — `JXLDecoder` → `JXLImage`; packages `bundle`, `color`, `entropy`, `frame`, bitstream `io`, `util`
-- `jxlatte-cli/` — `JXLatte` (main), `io.PNGWriter`, `io.PFMWriter`
+- Options split: `JXLOptions` (lib, decoder: verbosity / parseOnly / renderVarblocks / norenderSpotColors) vs `CliOptions` (cli, paths + PNG/PFM/NPY + conformance side outputs)
+- `jxlatte-cli/` — `JXLatte` (main), `io.PNGWriter`, `io.PFMWriter`, `io.NpyWriter`
 - ICC (CLI classpath root): `jxlatte-cli/src/main/resources/{bt2020-d65-pq,bt709-d65-srgb}.icc.zz` via `PNGWriter.class.getResourceAsStream("/….icc.zz")`
 - CLI uber-jar via `maven-shade-plugin` (embeds Multi-Release `jxlatte-lib`)
+- NPY / conformance: `--format=npy` or `.npy` output; djxl-like `--icc_out` / `--metadata_out` / `--orig_icc_out` / `--preview_out` / `--norender_spotcolors` (supports `--key value`). Local run against [libjxl/conformance](https://github.com/libjxl/conformance) after `download_and_symlink.sh`:
+
+```sh
+python3 conformance/scripts/conformance.py \
+  --decoder "java -jar jxlatte-cli/target/jxlatte-cli-0.1.0-SNAPSHOT.jar" \
+  --corpus conformance/testcases/main_level5.txt --lax
+```
 
 ## Tests
 
 Convention: Surefire runs `*Test` (unit); Failsafe runs `*IT` (integration) on `verify`.
 
-**Unit (`*Test`)** — no image I/O: helpers (`MathHelper`, `ImageBuffer`, `Bitreader`, …), color math, etc.
+**Unit (`*Test`)** — no image I/O: helpers (`MathHelper`, `ImageBuffer`, `Bitreader`, …), color math, `NpyWriterTest` (synthetic `.npy` header/payload), etc.
 
 **Integration (`*IT`)** — read/generate image files or goldens:
 

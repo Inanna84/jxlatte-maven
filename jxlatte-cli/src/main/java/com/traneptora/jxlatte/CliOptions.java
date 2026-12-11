@@ -3,7 +3,7 @@ package com.traneptora.jxlatte;
 import java.util.zip.Deflater;
 
 /**
- * CLI-only options (I/O paths, output format, PNG knobs).
+ * CLI-only options (I/O paths, output format, PNG/NPY knobs).
  * Decoder behavior is configured via {@link #decoder}.
  */
 public class CliOptions
@@ -12,6 +12,7 @@ public class CliOptions
     public static final int OUTPUT_DEFAULT = -1;
     public static final int OUTPUT_PNG = 0;
     public static final int OUTPUT_PFM = 1;
+    public static final int OUTPUT_NPY = 2;
 
     public static final int HDR_AUTO = -1;
     public static final int HDR_ON = 1;
@@ -30,6 +31,12 @@ public class CliOptions
 
     public String input = null;
     public String output = null;
+
+    /** Side outputs for the libjxl conformance runner (djxl-compatible). */
+    public String iccOut = null;
+    public String metadataOut = null;
+    public String origIccOut = null;
+    public String previewOut = null;
 
     public CliOptions()
     {

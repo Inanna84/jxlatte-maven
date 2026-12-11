@@ -19,6 +19,8 @@ public class JXLOptions
     public int verbosity = Loggers.LOG_BASE;
     public boolean renderVarblocks = false;
     public boolean parseOnly = false;
+    /** When true, spot-color extras are left as separate channels (not rendered into color). */
+    public boolean norenderSpotColors = false;
 
     /** Optional label used in decoder info logs (e.g. input path or {@code <stdin>}). */
     public String input = null;
@@ -33,6 +35,7 @@ public class JXLOptions
         this.verbosity = options.verbosity;
         this.renderVarblocks = options.renderVarblocks;
         this.parseOnly = options.parseOnly;
+        this.norenderSpotColors = options.norenderSpotColors;
         this.input = options.input;
     }
 }
