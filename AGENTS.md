@@ -8,6 +8,7 @@ Pure-Java JPEG XL decoder (WIP). Parent `com.traneptora:jxlatte:0.1.0-SNAPSHOT` 
 - **Build host JDK ≥ 21** to embed Multi-Release `module-info` (`--release 21` → `META-INF/versions/21/`). On JDK 8–20 that step is skipped (profile `jdk21-modular`).
 - Build with **Maven** multimodule. Maven ≥ 3.9 (enforcer). Compiler `-Xlint`.
 - CI (`.github/workflows/ci.yml`): Temurin `java: [8, 21, 25]` × Maven `3.9.16` — `mvn -B -ntp validate` then `mvn -B -ntp verify` (Surefire + Failsafe). `setup-java` `cache: maven` for `~/.m2/repository`.
+- Conformance CI (`.github/workflows/conformance.yml`): **`workflow_dispatch`** and **`push` to `main` only** (not on PRs). Builds the shaded CLI (JDK 21), checks out pinned `libjxl/conformance`, downloads GCS blobs, runs `conformance.py --lax` on `main_level5.txt`, then `scripts/gate_conformance_allowlist.py` against root `conformance-allowlist.txt` (unexpected failures fail the job; allowlisted known misses are OK until #13–#20 land).
 - JUnit **5.10.5** (last line supporting Java 8 runtime).
 
 ```sh
@@ -41,7 +42,8 @@ Jitpack: `mvn clean install -DskipTests` (openjdk21 so Multi-Release `module-inf
 ```sh
 python3 conformance/scripts/conformance.py \
   --decoder "java -jar jxlatte-cli/target/jxlatte-cli-0.1.0-SNAPSHOT.jar" \
-  --corpus conformance/testcases/main_level5.txt --lax
+  --corpus conformance/testcases/main_level5.txt --lax --results dump.json
+python3 scripts/gate_conformance_allowlist.py dump.json conformance-allowlist.txt
 ```
 
 ## Tests

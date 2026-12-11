@@ -1,0 +1,108 @@
+name: Conformance
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: conformance-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Pin libjxl/conformance (same rev as CONFORMANCE-RESULTS on issue #7).
+  CONFORMANCE_REPO_HASH: b1d0f990b03e57bf6d137c365cd5dc8b470b9191
+
+jobs:
+  conformance:
+    name: main_level5 (lax)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout jxlatte-maven
+        uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: "21"
+          distribution: temurin
+          cache: maven
+
+      - name: Set up Maven
+        uses: stCarolas/setup-maven@v5
+        with:
+          maven-version: "3.9.16"
+
+      - name: Package shaded CLI
+        run: mvn -B -ntp -pl jxlatte-cli -am package -DskipTests
+
+      - name: Install conformance tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-numpy liblcms2-2 python3-pip
+          pip3 install --user gsutil
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Checkout libjxl/conformance
+        uses: actions/checkout@v5
+        with:
+          repository: libjxl/conformance
+          ref: ${{ env.CONFORMANCE_REPO_HASH }}
+          path: conformance
+          persist-credentials: false
+
+      - name: Cache conformance objects
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/conformance/.objects
+          key: conformance-objects-${{ env.CONFORMANCE_REPO_HASH }}
+          restore-keys: |
+            conformance-objects-
+
+      - name: Download and link conformance blobs
+        run: |
+          chmod +x conformance/scripts/download_and_symlink.sh
+          conformance/scripts/download_and_symlink.sh
+
+      - name: Run conformance (lax, main_level5)
+        id: run
+        run: |
+          set -euo pipefail
+          JAR=""
+          for candidate in jxlatte-cli/target/jxlatte-cli-*-SNAPSHOT.jar; do
+            case "$candidate" in
+              *sources*|*javadoc*|*original*) continue ;;
+            esac
+            JAR=$candidate
+            break
+          done
+          test -n "$JAR" && test -f "$JAR"
+          echo "Using decoder JAR: $JAR"
+          # scripts/lcms2.py must be importable as "lcms2"
+          export PYTHONPATH="${{ github.workspace }}/conformance/scripts${PYTHONPATH:+:$PYTHONPATH}"
+          # Do not fail the step on corpus failures; the allowlist gate decides.
+          set +e
+          python3 conformance/scripts/conformance.py \
+            --decoder "java -jar ${JAR}" \
+            --corpus "${{ github.workspace }}/conformance/testcases/main_level5.txt" \
+            --lax \
+            --results "${{ github.workspace }}/conformance-dump.json"
+          status=$?
+          set -e
+          echo "conformance.py exit status: $status"
+          test -f "${{ github.workspace }}/conformance-dump.json"
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: conformance-dump
+          path: conformance-dump.json
+          if-no-files-found: warn
+
+      - name: Gate on allowlist
+        run: |
+          python3 scripts/gate_conformance_allowlist.py \
+            conformance-dump.json \
+            conformance-allowlist.txt

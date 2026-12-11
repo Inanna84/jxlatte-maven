@@ -1,0 +1,11 @@
+# Known main_level5 --lax failures with the native NPY CLI on current main.
+# Remove entries as decoder/harness fixes land (see #7, #13–#20).
+#
+# animation_icos4d_5  — compositing / AFV / frame-edge (#15–#17)
+# mul_no_extra_channels — Mul blend crash (#13)
+# bike_5 — LF smoothing / BT.709 constants (#18–#19); still off with current harness
+# lz77_flower — no embedded ICC; fallback ICC + lcms2 round-trip breaks near-lossless
+mul_no_extra_channels
+animation_icos4d_5
+bike_5
+lz77_flower
