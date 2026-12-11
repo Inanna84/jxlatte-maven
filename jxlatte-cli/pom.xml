@@ -36,6 +36,7 @@
                 <includes>
                     <include>bt2020-d65-pq.icc.zz</include>
                     <include>bt709-d65-srgb.icc.zz</include>
+                    <include>bt709-d65-srgb-gray.icc.zz</include>
                 </includes>
             </resource>
             <!-- The license must be included in all copies, including the JARs -->

@@ -10,8 +10,6 @@ import java.util.List;
 
 import com.traneptora.jxlatte.JXLImage;
 import com.traneptora.jxlatte.JXLOptions;
-import com.traneptora.jxlatte.bundle.ExtraChannelType;
-import com.traneptora.jxlatte.bundle.ImageHeader;
 import com.traneptora.jxlatte.util.ImageBuffer;
 
 /**
@@ -21,15 +19,18 @@ import com.traneptora.jxlatte.util.ImageBuffer;
 public class NpyWriter
 {
 
-    private final boolean norenderSpotColors;
     private final List<float[][][]> frames = new ArrayList<float[][][]>();
     private int height = -1;
     private int width = -1;
     private int channels = -1;
 
+    /**
+     * @param norenderSpotColors accepted for djxl compatibility; spot extras stay as
+     * separate channels (not composited into color) either way
+     */
     public NpyWriter(boolean norenderSpotColors)
     {
-        this.norenderSpotColors = norenderSpotColors;
+        // Spot channels are always emitted as extra planes (djxl --norender_spotcolors).
     }
 
     public NpyWriter()
@@ -52,7 +53,7 @@ public class NpyWriter
 
     public void addPreparedFrame(JXLImage image)
     {
-        float[][][] plane = extractPlanes(image, norenderSpotColors);
+        float[][][] plane = extractPlanes(image);
         if (height < 0) {
             height = image.getHeight();
             width = image.getWidth();
@@ -69,14 +70,11 @@ public class NpyWriter
      */
     public static JXLImage prepareFrame(JXLImage source)
     {
+        // Deep-copy first: transfer() can mutate buffers shared with the decoder canvas.
         JXLImage image = new JXLImage(source);
-        if (image.getHeader().isXYBEncoded()) {
-            return image;
-        }
-        if (image.hasICCProfile()) {
-            return image;
-        }
-        if (image.getTransfer() != image.getTaggedTransfer()) {
+        // XYB decode leaves linear light; conformance refs are in the tagged transfer.
+        if (image.getHeader().isXYBEncoded()
+            || image.getTransfer() != image.getTaggedTransfer()) {
             return image.transfer(image.getTaggedTransfer(), JXLOptions.PEAK_DETECT_OFF);
         }
         return image;
@@ -161,24 +159,11 @@ public class NpyWriter
         out.write(headerBytes);
     }
 
-    static float[][][] extractPlanes(JXLImage image, boolean norenderSpotColors)
+    static float[][][] extractPlanes(JXLImage image)
     {
         ImageBuffer[] buffer = image.getBuffer(false);
-        ImageHeader header = image.getHeader();
-        int colors = image.getColorChannelCount();
-        List<Integer> indices = new ArrayList<Integer>();
+        float[][][] planes = new float[buffer.length][][];
         for (int c = 0; c < buffer.length; c++) {
-            if (c >= colors) {
-                int type = header.getExtraChannelInfo(c - colors).type;
-                if (norenderSpotColors && type == ExtraChannelType.SPOT_COLOR)
-                    continue;
-            }
-            indices.add(Integer.valueOf(c));
-        }
-
-        float[][][] planes = new float[indices.size()][][];
-        for (int i = 0; i < indices.size(); i++) {
-            int c = indices.get(i).intValue();
             ImageBuffer src = buffer[c];
             ImageBuffer nb;
             if (src.isInt()) {
@@ -187,7 +172,7 @@ public class NpyWriter
             } else {
                 nb = src;
             }
-            planes[i] = nb.getFloatBuffer();
+            planes[c] = nb.getFloatBuffer();
         }
         return planes;
     }

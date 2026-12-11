@@ -1,10 +1,12 @@
 package com.traneptora.jxlatte;
 
 import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.EOFException;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -15,7 +17,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Stream;
+import java.util.zip.InflaterInputStream;
 
+import com.traneptora.jxlatte.color.ColorFlags;
 import com.traneptora.jxlatte.io.InvalidBitstreamException;
 import com.traneptora.jxlatte.io.Loggers;
 import com.traneptora.jxlatte.io.NpyWriter;
@@ -68,10 +72,35 @@ public class JXLatte
         writeImage(writer::write, outputFilename);
     }
 
+    /**
+     * Conformance runners call lcms2 on {@code --icc_out}; an empty profile segfaults the
+     * ctypes binding. Fall back to a bundled sRGB (or gray) ICC when the image has none.
+     */
+    private static byte[] resolveIccProfile(JXLImage image)
+        throws IOException
+    {
+        if (image != null && image.hasICCProfile())
+            return image.getICCProfile();
+        boolean gray = image != null && image.getColorEncoding() == ColorFlags.CE_GRAY;
+        String resource = gray ? "/bt709-d65-srgb-gray.icc.zz" : "/bt709-d65-srgb.icc.zz";
+        try (InputStream in = JXLatte.class.getResourceAsStream(resource)) {
+            if (in == null)
+                return new byte[0];
+            try (InflaterInputStream zin = new InflaterInputStream(in);
+                ByteArrayOutputStream bout = new ByteArrayOutputStream()) {
+                byte[] buf = new byte[4096];
+                int n;
+                while ((n = zin.read(buf)) >= 0)
+                    bout.write(buf, 0, n);
+                return bout.toByteArray();
+            }
+        }
+    }
+
     private static void writeSideOutputs(CliOptions options, JXLImage lastImage, int frameCount)
         throws IOException
     {
-        byte[] icc = lastImage != null && lastImage.hasICCProfile() ? lastImage.getICCProfile() : new byte[0];
+        byte[] icc = resolveIccProfile(lastImage);
         if (options.iccOut != null)
             Files.write(Paths.get(options.iccOut), icc);
         if (options.origIccOut != null)
