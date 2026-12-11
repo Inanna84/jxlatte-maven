@@ -39,17 +39,17 @@ public class JXLatte
         }
     }
 
-    private static void writePNG(String outputFilename, JXLImage image, JXLOptions options)
+    private static void writePNG(String outputFilename, JXLImage image, CliOptions options)
         throws IOException
     {
-        boolean hdr = options.hdr == JXLOptions.HDR_AUTO ? image.isHDR() : options.hdr == JXLOptions.HDR_ON;
+        boolean hdr = options.hdr == CliOptions.HDR_AUTO ? image.isHDR() : options.hdr == CliOptions.HDR_ON;
         int bitDepth = hdr ? 16 : options.outputDepth;
         PNGWriter writer = new PNGWriter(image, bitDepth, options.outputCompression, hdr, options.peakDetect);
         writer.setWriteSrgbIcc(options.forceSrgbIcc);
         writeImage(writer::write, outputFilename);
     }
 
-    private static void writePFM(String outputFilename, JXLImage image, JXLOptions options)
+    private static void writePFM(String outputFilename, JXLImage image, CliOptions options)
         throws IOException
     {
         PFMWriter writer = new PFMWriter(image);
@@ -117,7 +117,7 @@ public class JXLatte
         return Stream.<String> of(arr).anyMatch(value::equals);
     }
 
-    private static boolean parseOption(JXLOptions options, String arg, boolean foundMM)
+    private static boolean parseOption(CliOptions options, String arg, boolean foundMM)
     {
         if (foundMM || !arg.startsWith("--")) {
             if (options.input == null) {
@@ -148,9 +148,9 @@ public class JXLatte
 
             case "format":
                 if (valueL.equals("png")) {
-                    options.outputFormat = JXLOptions.OUTPUT_PNG;
+                    options.outputFormat = CliOptions.OUTPUT_PNG;
                 } else if (valueL.equals("pfm")) {
-                    options.outputFormat = JXLOptions.OUTPUT_PFM;
+                    options.outputFormat = CliOptions.OUTPUT_PFM;
                 } else {
                     System.err.format("jxlatte: Unknown --format: %s%n", value);
                     System.exit(1);
@@ -167,11 +167,11 @@ public class JXLatte
 
             case "png-hdr":
                 if (arrayContains(valueL, "", "auto")) {
-                    options.hdr = JXLOptions.HDR_AUTO;
+                    options.hdr = CliOptions.HDR_AUTO;
                 } else if (arrayContains(valueL, "yes", "true", "hdr")) {
-                    options.hdr = JXLOptions.HDR_ON;
+                    options.hdr = CliOptions.HDR_ON;
                 } else if (arrayContains(valueL, "no", "false", "sdr")) {
-                    options.hdr = JXLOptions.HDR_OFF;
+                    options.hdr = CliOptions.HDR_OFF;
                 } else {
                     System.err.format("jxlatte: Unknown --png-hdr flag: %s%n", value);
                     System.exit(1);
@@ -219,13 +219,13 @@ public class JXLatte
 
             case "info":
                 if (arrayContains(valueL, "", "info", "yes", "true")) {
-                    options.verbosity = Loggers.LOG_INFO;
+                    options.decoder.verbosity = Loggers.LOG_INFO;
                 } else if (arrayContains(valueL, "no", "false")) {
-                    options.verbosity = Loggers.LOG_BASE;
+                    options.decoder.verbosity = Loggers.LOG_BASE;
                 } else if (arrayContains(valueL, "v", "verbose")) {
-                    options.verbosity = Loggers.LOG_VERBOSE;
+                    options.decoder.verbosity = Loggers.LOG_VERBOSE;
                 } else if (valueL.equals("trace")) {
-                    options.verbosity = Loggers.LOG_TRACE;
+                    options.decoder.verbosity = Loggers.LOG_TRACE;
                 } else {
                     System.err.format("jxlatte: Unknown --info flag: %s%n", value);
                     System.exit(1);
@@ -235,9 +235,9 @@ public class JXLatte
             case "v":
             case "verbose":
                 if (arrayContains(valueL, "", "yes", "true", "v", "verbose")) {
-                    options.verbosity = Loggers.LOG_VERBOSE;
+                    options.decoder.verbosity = Loggers.LOG_VERBOSE;
                 } else if (arrayContains(valueL, "no", "false")) {
-                    options.verbosity = Loggers.LOG_BASE;
+                    options.decoder.verbosity = Loggers.LOG_BASE;
                 } else {
                     System.err.format("jxlatte: Unknown --verbose flag: %s%n", value);
                     System.exit(1);
@@ -245,11 +245,11 @@ public class JXLatte
                 return true;
 
             case "parse-only":
-                options.parseOnly = parseFlag(key, value, valueL);
+                options.decoder.parseOnly = parseFlag(key, value, valueL);
                 return true;
 
             case "draw-varblocks":
-                options.renderVarblocks = parseFlag(key, value, valueL);
+                options.decoder.renderVarblocks = parseFlag(key, value, valueL);
                 return true;
 
             case "threads":
@@ -272,11 +272,11 @@ public class JXLatte
         }
     }
 
-    private static JXLOptions parseOptions(String... args)
+    private static CliOptions parseOptions(String... args)
     {
         if (args.length == 0)
             usage(false);
-        JXLOptions options = new JXLOptions();
+        CliOptions options = new CliOptions();
         boolean foundMM = false;
         for (String arg : args) {
             parseOption(options, arg, foundMM);
@@ -289,30 +289,32 @@ public class JXLatte
             usage(false);
         }
 
-        if (options.output != null && options.outputFormat == JXLOptions.OUTPUT_DEFAULT) {
+        if (options.output != null && options.outputFormat == CliOptions.OUTPUT_DEFAULT) {
             int idx = options.output.lastIndexOf('.');
             if (idx >= 0) {
                 String ext = options.output.substring(idx + 1).toLowerCase();
                 if (ext.equals("pfm")) {
-                    options.outputFormat = JXLOptions.OUTPUT_PFM;
+                    options.outputFormat = CliOptions.OUTPUT_PFM;
                 } else if (ext.equals("png")) {
-                    options.outputFormat = JXLOptions.OUTPUT_PNG;
+                    options.outputFormat = CliOptions.OUTPUT_PNG;
                 }
             }
         }
 
-        if (options.output != null && options.outputFormat == JXLOptions.OUTPUT_DEFAULT) {
+        if (options.output != null && options.outputFormat == CliOptions.OUTPUT_DEFAULT) {
             System.err.println("jxlatte: Unable to determine output format from file extension.");
             System.exit(1);
         }
 
-        if (options.verbosity < Loggers.LOG_VERBOSE && options.parseOnly)
-            options.verbosity = Loggers.LOG_VERBOSE;
+        if (options.decoder.verbosity < Loggers.LOG_VERBOSE && options.decoder.parseOnly)
+            options.decoder.verbosity = Loggers.LOG_VERBOSE;
+
+        options.decoder.input = options.input.equals("-") ? null : options.input;
 
         return options;
     }
 
-    private static boolean writeImage(JXLOptions options, JXLDecoder decoder)
+    private static boolean writeImage(CliOptions options, JXLDecoder decoder)
     {
         JXLImage image = null;
         boolean atEnd = false;
@@ -341,14 +343,14 @@ public class JXLatte
         }
 
         if (image == null)
-            return options.parseOnly && !atEnd;
+            return options.decoder.parseOnly && !atEnd;
 
         if (options.output != null) {
             try {
-                if (options.outputFormat == JXLOptions.OUTPUT_PFM) {
+                if (options.outputFormat == CliOptions.OUTPUT_PFM) {
                     System.err.println("Decoded to pixels, writing PFM output.");
                     writePFM(options.output, image, options);
-                } else if (options.outputFormat == JXLOptions.OUTPUT_PNG) {
+                } else if (options.outputFormat == CliOptions.OUTPUT_PNG) {
                     System.err.println("Decoded to pixels, writing PNG output.");
                     writePNG(options.output, image, options);
                 }
@@ -372,13 +374,13 @@ public class JXLatte
 
     public static void main(String[] args)
     {
-        JXLOptions options = parseOptions(args);
+        CliOptions options = parseOptions(args);
 
         JXLDecoder decoder = null;
         try {
             decoder = options.input.equals("-")
-                ? new JXLDecoder(System.in, options)
-                : new JXLDecoder(options.input, options);
+                ? new JXLDecoder(System.in, options.decoder)
+                : new JXLDecoder(options.input, options.decoder);
         } catch (FileNotFoundException ex) {
             System.err.format("jxlatte: Unable to open file: %s%n", options.input);
             System.exit(2);
