@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.params.ParameterizedTest;
@@ -30,6 +31,8 @@ class JXLDecoderSamplesIT
             Arguments.of("george-tiled.jxl", 3840, 2160, 3),
             Arguments.of("lenna.jxl", 512, 512, 3),
             Arguments.of("patches-lossless.jxl", 1600, 1096, 3),
+            Arguments.of("patches-lossless-empty-box.jxl", 1600, 1096, 3),
+            Arguments.of("patches-lossless-trailing-unbounded-box.jxl", 1600, 1096, 3),
             Arguments.of("quilt.jxl", 1024, 1024, 3),
             Arguments.of("sollevante-hdr.jxl", 3840, 2160, 3),
             Arguments.of("wb-rainbow.jxl", 2048, 1152, 3),
@@ -59,6 +62,47 @@ class JXLDecoderSamplesIT
                     assertEquals(expectedWidth, buffer.width);
                     assertEquals(expectedHeight, buffer.height);
                 }
+            }
+        }
+    }
+
+    /**
+     * Samples derived from another sample by changing only the container boxes around the codestream, so they must
+     * decode to exactly the same pixels. sampleName, baseSampleName
+     */
+    static Stream<Arguments> containerVariants()
+    {
+        return Stream.of(
+            Arguments.of("patches-lossless-empty-box.jxl", "patches-lossless.jxl"),
+            Arguments.of("patches-lossless-trailing-unbounded-box.jxl", "patches-lossless.jxl"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("containerVariants")
+    void containerVariantMatchesBaseSample(String sampleName, String baseSampleName)
+        throws IOException
+    {
+        ImageBuffer[] expected = decode(baseSampleName).getBuffer(false);
+        ImageBuffer[] actual = decode(sampleName).getBuffer(false);
+        assertEquals(expected.length, actual.length, "buffer count");
+        for (int c = 0; c < expected.length; c++) {
+            assertEquals(expected[c].getType(), actual[c].getType(), "buffer type of channel " + c);
+            assertTrue(Arrays.deepEquals(expected[c].getBackingBuffer(), actual[c].getBackingBuffer()),
+                "pixels of channel " + c);
+        }
+    }
+
+    private static JXLImage decode(String sampleName)
+        throws IOException
+    {
+        String resource = "/samples/" + sampleName;
+        try (InputStream in = JXLDecoderSamplesIT.class.getResourceAsStream(resource)) {
+            assertNotNull(in, "missing classpath resource " + resource);
+            try (JXLDecoder decoder = new JXLDecoder(in)) {
+                JXLImage image = decoder.decode();
+                assertNotNull(image);
+                assertTrue(decoder.atEnd(), "decoder should be at end of " + sampleName);
+                return image;
             }
         }
     }
