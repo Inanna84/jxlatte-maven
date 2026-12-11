@@ -241,7 +241,7 @@ public class Frame
             k = header.ecUpsampling[c - color];
         if (k == 1)
             return ib;
-        int depth = globalMetadata.getBitDepthHeader(c).bitsPerSample;
+        int depth = getBitDepthHeader(c).bitsPerSample;
         ib.castToFloat(depth);
         float[][] buffer = ib.getFloatBuffer();
         int l = MathHelper.ceilLog1p(k - 1) - 1;
@@ -482,7 +482,7 @@ public class Frame
             } else if (buffer[cOut].isFloat()) {
                 // float samples are stored as their bits
                 // cOut, not c: in VarDCT frames, the modular buffer holds only the extra channels
-                BitDepthHeader bitDepth = globalMetadata.getBitDepthHeader(cOut);
+                BitDepthHeader bitDepth = getBitDepthHeader(cOut);
                 float[][] outBuffer = buffer[cOut].getFloatBuffer();
                 for (int y = 0; y < bounds.size.height; y++) {
                     for (int x = 0; x < bounds.size.width; x++)
@@ -932,6 +932,18 @@ public class Frame
     public ImageBuffer[] getBuffer()
     {
         return buffer;
+    }
+
+    /**
+     * Returns the bit depth of the frame buffer channel {@code c}. This is not
+     * {@code globalMetadata.getBitDepthHeader(c)}: a frame has three color channels if it is XYB
+     * or VarDCT, even if the image is grayscale.
+     */
+    private BitDepthHeader getBitDepthHeader(int c)
+    {
+        int colors = getColorChannelCount();
+        return c < colors ? globalMetadata.getBitDepthHeader()
+            : globalMetadata.getExtraChannelInfo(c - colors).bitDepth;
     }
 
     public int getColorChannelCount()

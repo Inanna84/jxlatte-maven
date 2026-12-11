@@ -105,6 +105,43 @@ class MathHelperTest
     }
 
     @Test
+    void floatFromBitsFloat32()
+    {
+        assertEquals(1.5f, MathHelper.floatFromBits(Float.floatToRawIntBits(1.5f), 32, 8));
+        assertEquals(-0f, MathHelper.floatFromBits(0x80000000, 32, 8));
+        assertEquals(Float.MIN_VALUE, MathHelper.floatFromBits(0x00000001, 32, 8));
+    }
+
+    @Test
+    void floatFromBitsFloat16()
+    {
+        assertEquals(1f, MathHelper.floatFromBits(0x3c00, 16, 5));
+        assertEquals(-2f, MathHelper.floatFromBits(0xc000, 16, 5));
+        assertEquals(0.333251953125f, MathHelper.floatFromBits(0x3555, 16, 5));
+        assertEquals(65504f, MathHelper.floatFromBits(0x7bff, 16, 5)); // largest normal
+        assertEquals(0x1p-14f, MathHelper.floatFromBits(0x0400, 16, 5)); // smallest normal
+        assertEquals(1023 * 0x1p-24f, MathHelper.floatFromBits(0x03ff, 16, 5)); // largest subnormal
+        assertEquals(0x1p-24f, MathHelper.floatFromBits(0x0001, 16, 5)); // smallest subnormal
+        assertEquals(-0x1p-24f, MathHelper.floatFromBits(0x8001, 16, 5));
+        assertEquals(0f, MathHelper.floatFromBits(0x0000, 16, 5));
+        assertEquals(-0f, MathHelper.floatFromBits(0x8000, 16, 5));
+    }
+
+    @Test
+    void floatFromBitsOtherFormats()
+    {
+        // bfloat16: the upper half of a float32
+        assertEquals(1f, MathHelper.floatFromBits(0x3f80, 16, 8));
+        assertEquals(-5f, MathHelper.floatFromBits(0xc0a0, 16, 8));
+        assertEquals(Float.intBitsToFloat(0x00010000), MathHelper.floatFromBits(0x0001, 16, 8)); // subnormal
+        // 24 bits with 8 exponent bits: the upper 24 bits of a float32
+        assertEquals(1.5f, MathHelper.floatFromBits(0x3fc000, 24, 8));
+        // 24 bits with 7 exponent bits (bias 63)
+        assertEquals(1f, MathHelper.floatFromBits(0x3f << 16, 24, 7));
+        assertEquals(0x1p-62f, MathHelper.floatFromBits(0x010000, 24, 7)); // smallest normal
+    }
+
+    @Test
     void dctRoundTripSmallBlock()
     {
         int n = 4;
