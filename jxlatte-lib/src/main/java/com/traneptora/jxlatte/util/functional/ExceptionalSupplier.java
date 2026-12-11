@@ -10,10 +10,11 @@ public interface ExceptionalSupplier<U>
     public U supplyExceptionally()
         throws Throwable;
 
+    @Override
     public default U get()
     {
         try {
-            return supplyExceptionally();
+            return this.supplyExceptionally();
         } catch (Throwable ex) {
             return FunctionalHelper.sneakyThrow(ex);
         }

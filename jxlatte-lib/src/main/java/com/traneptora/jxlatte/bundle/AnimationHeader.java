@@ -39,27 +39,27 @@ public class AnimationHeader
     @Override
     public int hashCode()
     {
-        return Objects.hash(tps_numerator, tps_denominator, num_loops, have_timecodes);
+        return Objects.hash(this.tps_numerator, this.tps_denominator, this.num_loops, this.have_timecodes);
     }
 
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if ((obj == null) || (this.getClass() != obj.getClass())) {
             return false;
-        if (getClass() != obj.getClass())
-            return false;
+        }
         AnimationHeader other = (AnimationHeader)obj;
-        return tps_numerator == other.tps_numerator && tps_denominator == other.tps_denominator
-            && num_loops == other.num_loops && have_timecodes == other.have_timecodes;
+        return this.tps_numerator == other.tps_numerator && this.tps_denominator == other.tps_denominator
+            && this.num_loops == other.num_loops && this.have_timecodes == other.have_timecodes;
     }
 
     @Override
     public String toString()
     {
-        return "AnimationHeader [tps_numerator=" + tps_numerator + ", tps_denominator=" + tps_denominator
-            + ", num_loops=" + num_loops + ", have_timecodes=" + have_timecodes + "]";
+        return "AnimationHeader [tps_numerator=" + this.tps_numerator + ", tps_denominator=" + this.tps_denominator
+            + ", num_loops=" + this.num_loops + ", have_timecodes=" + this.have_timecodes + "]";
     }
 }

@@ -34,11 +34,12 @@ public class DCTParams
         this.params4x4 = params4x4;
     }
 
+    @Override
     public String toString()
     {
         return String.format("[%s, %s, %d, %f, %s]",
-            Arrays.deepToString(dctParam), Arrays.deepToString(param),
-            mode, denominator, Arrays.deepToString(params4x4));
+            Arrays.deepToString(this.dctParam), Arrays.deepToString(this.param),
+            this.mode, this.denominator, Arrays.deepToString(this.params4x4));
     }
 
 }

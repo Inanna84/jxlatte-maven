@@ -97,13 +97,13 @@ public class ColorFlags
 
     public static boolean validateTransfer(int transfer)
     {
-        if (transfer < 0)
+        if (transfer < 0) {
             return false;
-        else if (transfer <= 10_000_000)
+        } else if (transfer <= 10_000_000) {
             return true;
-        else if (transfer < (1 << 24))
+        } else if (transfer < (1 << 24)) {
             return false;
-        else
+        } else {
             return transfer == TF_BT709
                 || transfer == TF_UNKNOWN
                 || transfer == TF_LINEAR
@@ -111,12 +111,14 @@ public class ColorFlags
                 || transfer == TF_PQ
                 || transfer == TF_DCI
                 || transfer == TF_HLG;
+        }
     }
 
     public static String transferToString(int transfer)
     {
-        if (transfer < (1 << 24))
+        if (transfer < (1 << 24)) {
             return String.format("Gamma: %f", transfer * 1e-7D);
+        }
 
         switch (transfer) {
             case TF_BT709:

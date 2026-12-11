@@ -18,65 +18,76 @@ public class ColorEncodingBundle
 
     public ColorEncodingBundle()
     {
-        useIccProfile = false;
-        colorEncoding = ColorFlags.CE_RGB;
-        whitePoint = ColorFlags.WP_D65;
-        white = ColorFlags.getWhitePoint(whitePoint);
-        primaries = ColorFlags.PRI_SRGB;
-        prim = ColorFlags.getPrimaries(primaries);
-        tf = ColorFlags.TF_SRGB;
-        renderingIntent = ColorFlags.RI_RELATIVE;
+        this.useIccProfile = false;
+        this.colorEncoding = ColorFlags.CE_RGB;
+        this.whitePoint = ColorFlags.WP_D65;
+        this.white = ColorFlags.getWhitePoint(this.whitePoint);
+        this.primaries = ColorFlags.PRI_SRGB;
+        this.prim = ColorFlags.getPrimaries(this.primaries);
+        this.tf = ColorFlags.TF_SRGB;
+        this.renderingIntent = ColorFlags.RI_RELATIVE;
     }
 
     public ColorEncodingBundle(Bitreader reader)
         throws IOException
     {
         boolean allDefault = reader.readBool();
-        useIccProfile = allDefault ? false : reader.readBool();
-        if (!allDefault)
-            colorEncoding = reader.readEnum();
-        else
-            colorEncoding = ColorFlags.CE_RGB;
-        if (!ColorFlags.validateColorEncoding(colorEncoding))
+        this.useIccProfile = allDefault ? false : reader.readBool();
+        if (!allDefault) {
+            this.colorEncoding = reader.readEnum();
+        } else {
+            this.colorEncoding = ColorFlags.CE_RGB;
+        }
+        if (!ColorFlags.validateColorEncoding(this.colorEncoding)) {
             throw new InvalidBitstreamException("Invalid ColorSpace enum");
-        if (!allDefault && !useIccProfile && colorEncoding != ColorFlags.CE_XYB)
-            whitePoint = reader.readEnum();
-        else
-            whitePoint = ColorFlags.WP_D65;
-        if (!ColorFlags.validateWhitePoint(whitePoint))
+        }
+        if (!allDefault && !this.useIccProfile && this.colorEncoding != ColorFlags.CE_XYB) {
+            this.whitePoint = reader.readEnum();
+        } else {
+            this.whitePoint = ColorFlags.WP_D65;
+        }
+        if (!ColorFlags.validateWhitePoint(this.whitePoint)) {
             throw new InvalidBitstreamException("Invalid WhitePoint enum");
-        if (whitePoint == ColorFlags.WP_CUSTOM)
-            white = CIEXY.readCustom(reader);
-        else
-            white = ColorFlags.getWhitePoint(whitePoint);
-        if (!allDefault && !useIccProfile && colorEncoding != ColorFlags.CE_XYB && colorEncoding != ColorFlags.CE_GRAY)
-            primaries = reader.readEnum();
-        else
-            primaries = ColorFlags.PRI_SRGB;
-        if (!ColorFlags.validatePrimaries(primaries))
+        }
+        if (this.whitePoint == ColorFlags.WP_CUSTOM) {
+            this.white = CIEXY.readCustom(reader);
+        } else {
+            this.white = ColorFlags.getWhitePoint(this.whitePoint);
+        }
+        if (!allDefault && !this.useIccProfile && this.colorEncoding != ColorFlags.CE_XYB
+            && this.colorEncoding != ColorFlags.CE_GRAY) {
+            this.primaries = reader.readEnum();
+        } else {
+            this.primaries = ColorFlags.PRI_SRGB;
+        }
+        if (!ColorFlags.validatePrimaries(this.primaries)) {
             throw new InvalidBitstreamException("Invalid Primaries enum");
-        if (primaries == ColorFlags.PRI_CUSTOM) {
+        }
+        if (this.primaries == ColorFlags.PRI_CUSTOM) {
             CIEXY pRed = CIEXY.readCustom(reader);
             CIEXY pGreen = CIEXY.readCustom(reader);
             CIEXY pBlue = CIEXY.readCustom(reader);
-            prim = new CIEPrimaries(pRed, pGreen, pBlue);
+            this.prim = new CIEPrimaries(pRed, pGreen, pBlue);
         } else {
-            prim = ColorFlags.getPrimaries(primaries);
+            this.prim = ColorFlags.getPrimaries(this.primaries);
         }
-        if (!allDefault && !useIccProfile) {
+        if (!allDefault && !this.useIccProfile) {
             boolean useGamma = reader.readBool();
-            if (useGamma)
-                tf = reader.readBits(24);
-            else
-                tf = (1 << 24) + reader.readEnum();
-            if (!ColorFlags.validateTransfer(tf))
+            if (useGamma) {
+                this.tf = reader.readBits(24);
+            } else {
+                this.tf = (1 << 24) + reader.readEnum();
+            }
+            if (!ColorFlags.validateTransfer(this.tf)) {
                 throw new InvalidBitstreamException("Illegal transfer function");
-            renderingIntent = reader.readEnum();
-            if (!ColorFlags.validateRenderingIntent(renderingIntent))
+            }
+            this.renderingIntent = reader.readEnum();
+            if (!ColorFlags.validateRenderingIntent(this.renderingIntent)) {
                 throw new InvalidBitstreamException("Invalid RenderingIntent enum");
+            }
         } else {
-            tf = ColorFlags.TF_SRGB;
-            renderingIntent = ColorFlags.RI_RELATIVE;
+            this.tf = ColorFlags.TF_SRGB;
+            this.renderingIntent = ColorFlags.RI_RELATIVE;
         }
     }
 
@@ -85,7 +96,8 @@ public class ColorEncodingBundle
     {
         return String.format(
             "ColorEncodingBundle [useIccProfile=%s, colorEncoding=%s, whitePoint=%s, white=%s, primaries=%s, prim=%s, tf=%s, renderingIntent=%s]",
-            useIccProfile, colorEncoding, whitePoint, white, primaries, prim, tf, renderingIntent);
+            this.useIccProfile, this.colorEncoding, this.whitePoint, this.white, this.primaries, this.prim, this.tf,
+            this.renderingIntent);
     }
 
 }

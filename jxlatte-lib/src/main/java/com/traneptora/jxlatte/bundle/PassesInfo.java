@@ -16,38 +16,43 @@ public class PassesInfo
 
     public PassesInfo()
     {
-        numPasses = 1;
-        numDS = 0;
-        shift = new int[1];
-        downSample = new int[] {1};
-        lastPass = new int[0];
+        this.numPasses = 1;
+        this.numDS = 0;
+        this.shift = new int[1];
+        this.downSample = new int[] {1};
+        this.lastPass = new int[0];
     }
 
     public PassesInfo(Bitreader reader)
         throws IOException
     {
-        numPasses = reader.readU32(1, 0, 2, 0, 3, 0, 4, 3);
-        numDS = numPasses != 1 ? reader.readU32(0, 0, 1, 0, 2, 0, 3, 1) : 0;
-        if (numDS >= numPasses)
+        this.numPasses = reader.readU32(1, 0, 2, 0, 3, 0, 4, 3);
+        this.numDS = this.numPasses != 1 ? reader.readU32(0, 0, 1, 0, 2, 0, 3, 1) : 0;
+        if (this.numDS >= this.numPasses) {
             throw new InvalidBitstreamException("num_ds < num_passes violated");
-        shift = new int[numPasses];
-        for (int i = 0; i < numPasses - 1; i++)
-            shift[i] = reader.readBits(2);
-        shift[numPasses - 1] = 0;
-        downSample = new int[numDS + 1];
-        for (int i = 0; i < numDS; i++)
-            downSample[i] = 1 << reader.readBits(2);
-        lastPass = new int[numDS + 1];
-        for (int i = 0; i < numDS; i++)
-            lastPass[i] = reader.readU32(0, 0, 1, 0, 2, 0, 0, 3);
-        downSample[numDS] = 1;
-        lastPass[numDS] = numPasses - 1;
+        }
+        this.shift = new int[this.numPasses];
+        for (int i = 0; i < this.numPasses - 1; i++) {
+            this.shift[i] = reader.readBits(2);
+        }
+        this.shift[this.numPasses - 1] = 0;
+        this.downSample = new int[this.numDS + 1];
+        for (int i = 0; i < this.numDS; i++) {
+            this.downSample[i] = 1 << reader.readBits(2);
+        }
+        this.lastPass = new int[this.numDS + 1];
+        for (int i = 0; i < this.numDS; i++) {
+            this.lastPass[i] = reader.readU32(0, 0, 1, 0, 2, 0, 0, 3);
+        }
+        this.downSample[this.numDS] = 1;
+        this.lastPass[this.numDS] = this.numPasses - 1;
     }
 
     @Override
     public String toString()
     {
-        return String.format("PassesInfo [numPasses=%s, numDS=%s, shift=%s, downSample=%s, lastPass=%s]", numPasses,
-            numDS, Arrays.toString(shift), Arrays.toString(downSample), Arrays.toString(lastPass));
+        return String.format("PassesInfo [numPasses=%s, numDS=%s, shift=%s, downSample=%s, lastPass=%s]",
+            this.numPasses,
+            this.numDS, Arrays.toString(this.shift), Arrays.toString(this.downSample), Arrays.toString(this.lastPass));
     }
 }

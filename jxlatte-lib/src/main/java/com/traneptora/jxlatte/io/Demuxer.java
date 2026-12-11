@@ -22,8 +22,9 @@ public class Demuxer
     public static long makeTag(byte[] tagArray, int offset, int length)
     {
         long tag = 0;
-        for (int i = offset; i < offset + length; i++)
-            tag = (tag << 8) | ((int)tagArray[i] & 0xFF);
+        for (int i = offset; i < offset + length; i++) {
+            tag = (tag << 8) | (tagArray[i] & 0xFF);
+        }
         return tag;
     }
 
@@ -48,20 +49,20 @@ public class Demuxer
 
     public int getLevel()
     {
-        return level;
+        return this.level;
     }
 
     public void reset()
     {
-        level = 5;
-        foundSignature = false;
-        posInBox = 0;
-        unbounded = false;
+        this.level = 5;
+        this.foundSignature = false;
+        this.posInBox = 0;
+        this.unbounded = false;
     }
 
     public void pushBack(byte[] buffer)
     {
-        in.pushBack(buffer);
+        this.in.pushBack(buffer);
     }
 
     private byte[] containerDemux()
@@ -70,61 +71,71 @@ public class Demuxer
         byte[] boxSizeArray = new byte[8];
         byte[] boxTag = new byte[4];
         while (true) {
-            int c = IOHelper.readFully(in, boxSizeArray, 0, 4);
+            int c = IOHelper.readFully(this.in, boxSizeArray, 0, 4);
             if (c != 0) {
-                if (c < 4)
+                if (c < 4) {
                     throw new InvalidBitstreamException("Truncated box size");
+                }
 
                 return new byte[0];
             }
             long rawSize = makeTag(boxSizeArray, 0, 4);
             int headerSize = 8;
             if (rawSize == 1) {
-                if (IOHelper.readFully(in, boxSizeArray, 0, 8) != 0)
+                if (IOHelper.readFully(this.in, boxSizeArray, 0, 8) != 0) {
                     throw new InvalidBitstreamException("Truncated extended size");
+                }
                 rawSize = makeTag(boxSizeArray, 0, 8);
                 headerSize = 16;
             }
             // box size includes the header; 0 means the box extends to EOF
-            unbounded = rawSize == 0;
-            if (!unbounded && rawSize < headerSize)
+            this.unbounded = rawSize == 0;
+            if (!this.unbounded && rawSize < headerSize) {
                 throw new InvalidBitstreamException("Illegal box size");
-            boxSize = unbounded ? 0 : rawSize - headerSize;
-            if (IOHelper.readFully(in, boxTag) != 0)
+            }
+            this.boxSize = this.unbounded ? 0 : rawSize - headerSize;
+            if (IOHelper.readFully(this.in, boxTag) != 0) {
                 throw new InvalidBitstreamException("Truncated box tag");
+            }
             int tag = (int)makeTag(boxTag);
             if (tag == JXLL) {
-                if (unbounded || boxSize != 1L)
+                if (this.unbounded || this.boxSize != 1L) {
                     throw new InvalidBitstreamException("jxll box must be size == 1");
-                int l = in.read();
-                if (l != 5 && l != 10)
-                    throw new InvalidBitstreamException(String.format("Invalid level: %d", level));
-                level = l;
+                }
+                int l = this.in.read();
+                if (l != 5 && l != 10) {
+                    throw new InvalidBitstreamException(String.format("Invalid level: %d", this.level));
+                }
+                this.level = l;
                 continue;
             }
             if (tag == JXLP) {
-                if (IOHelper.readFully(in, boxTag) != 0)
+                if (IOHelper.readFully(this.in, boxTag) != 0) {
                     throw new InvalidBitstreamException("Truncated sequence number");
-                if (!unbounded) {
-                    if (boxSize < 4)
+                }
+                if (!this.unbounded) {
+                    if (this.boxSize < 4) {
                         throw new InvalidBitstreamException("Illegal jxlp box size");
-                    boxSize -= 4;
+                    }
+                    this.boxSize -= 4;
                 }
             }
             if (tag == JXLP || tag == JXLC) {
-                posInBox = 0;
-                return supplyExceptionally();
+                this.posInBox = 0;
+                return this.supplyExceptionally();
             }
-            if (unbounded) {
+            if (this.unbounded) {
                 // a non-codestream box that extends to EOF: discard the rest of the file
                 byte[] discard = new byte[4096];
-                while (in.read(discard) >= 0)
-                    ;
+                while (this.in.read(discard) >= 0) {
+
+                }
                 return new byte[0];
             }
-            long s = IOHelper.skipFully(in, boxSize);
-            if (s != 0)
+            long s = IOHelper.skipFully(this.in, this.boxSize);
+            if (s != 0) {
                 throw new InvalidBitstreamException("Truncated extra box");
+            }
         }
     }
 
@@ -132,11 +143,11 @@ public class Demuxer
     public byte[] supplyExceptionally()
         throws IOException
     {
-        if (!foundSignature) {
+        if (!this.foundSignature) {
             byte[] signature = new byte[12];
-            int remaining = IOHelper.readFully(in, signature);
-            foundSignature = true;
-            unbounded = false;
+            int remaining = IOHelper.readFully(this.in, signature);
+            this.foundSignature = true;
+            this.unbounded = false;
             if (!Arrays.equals(signature, CONTAINER_SIGNATURE)) {
                 if (remaining != 0) {
                     // shorter than 12 bytes, kinda sus
@@ -144,27 +155,29 @@ public class Demuxer
                     System.arraycopy(signature, 0, buf, 0, buf.length);
                     signature = buf;
                 }
-                boxSize = 0;
-                posInBox = signature.length;
-                container = false;
+                this.boxSize = 0;
+                this.posInBox = signature.length;
+                this.container = false;
                 return signature;
             } else {
-                boxSize = 12;
-                posInBox = 12;
-                container = true;
+                this.boxSize = 12;
+                this.posInBox = 12;
+                this.container = true;
             }
         }
 
-        if (!container || unbounded || posInBox < boxSize) {
+        if (!this.container || this.unbounded || this.posInBox < this.boxSize) {
             int len = 4096;
-            if (boxSize > 0 && boxSize - posInBox < len)
-                len = (int)(Math.min(Integer.MAX_VALUE, boxSize - posInBox));
+            if (this.boxSize > 0 && this.boxSize - this.posInBox < len) {
+                len = (int)(Math.min(Integer.MAX_VALUE, this.boxSize - this.posInBox));
+            }
             byte[] buf = new byte[len];
-            int remaining = IOHelper.readFully(in, buf);
-            posInBox += len - remaining;
+            int remaining = IOHelper.readFully(this.in, buf);
+            this.posInBox += len - remaining;
             if (remaining > 0) {
-                if (remaining == len)
+                if (remaining == len) {
                     return new byte[0];
+                }
                 byte[] b2 = new byte[len - remaining];
                 System.arraycopy(buf, 0, b2, 0, b2.length);
                 buf = b2;
@@ -172,13 +185,13 @@ public class Demuxer
             return buf;
         }
 
-        return containerDemux();
+        return this.containerDemux();
     }
 
     @Override
     public void close()
         throws IOException
     {
-        in.close();
+        this.in.close();
     }
 }

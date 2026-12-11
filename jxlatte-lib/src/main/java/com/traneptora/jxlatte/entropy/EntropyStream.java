@@ -52,26 +52,31 @@ public class EntropyStream
         } else if (reader.readBool()) {
             // simple clustering
             int nbits = reader.readBits(2);
-            for (int i = 0; i < numDists; i++)
+            for (int i = 0; i < numDists; i++) {
                 clusterMap[i] = reader.readBits(nbits);
+            }
         } else {
             boolean useMtf = reader.readBool();
             EntropyStream nested = new EntropyStream(loggers, reader, 1, numDists <= 2);
-            for (int i = 0; i < numDists; i++)
+            for (int i = 0; i < numDists; i++) {
                 clusterMap[i] = nested.readSymbol(reader, 0);
-            if (!nested.validateFinalState())
+            }
+            if (!nested.validateFinalState()) {
                 throw new InvalidBitstreamException("Nested distribution");
+            }
             if (useMtf) {
                 int[] mtf = new int[256];
-                for (int i = 0; i < 256; i++)
+                for (int i = 0; i < 256; i++) {
                     mtf[i] = i;
+                }
                 for (int i = 0; i < numDists; i++) {
                     int index = clusterMap[i];
                     clusterMap[i] = mtf[index];
                     if (index != 0) {
                         int value = mtf[index];
-                        for (int j = index; j > 0; j--)
+                        for (int j = index; j > 0; j--) {
                             mtf[j] = mtf[j - 1];
+                        }
                         mtf[0] = value;
                     }
                 }
@@ -80,11 +85,13 @@ public class EntropyStream
 
         int numClusters = 0;
         for (int i = 0; i < numDists; i++) {
-            if (clusterMap[i] >= numClusters)
+            if (clusterMap[i] >= numClusters) {
                 numClusters = clusterMap[i] + 1;
+            }
         }
-        if (numClusters > maxClusters)
+        if (numClusters > maxClusters) {
             throw new InvalidBitstreamException("Too many clusters");
+        }
 
         return numClusters;
     }
@@ -98,8 +105,9 @@ public class EntropyStream
         this.clusterMap = stream.clusterMap;
         this.logAlphabetSize = stream.logAlphabetSize;
         this.dists = stream.dists;
-        if (this.usesLZ77)
-            window = new int[1 << 20];
+        if (this.usesLZ77) {
+            this.window = new int[1 << 20];
+        }
         this.loggers = stream.loggers;
     }
 
@@ -112,40 +120,43 @@ public class EntropyStream
     private EntropyStream(Loggers loggers, Bitreader reader, int numDists, boolean disallowLZ77)
         throws IOException
     {
-        if (numDists <= 0)
+        if (numDists <= 0) {
             throw new IllegalArgumentException("Num Dists must be positive");
+        }
 
         this.loggers = loggers;
 
-        usesLZ77 = reader.readBool();
-        if (usesLZ77) {
-            if (disallowLZ77)
+        this.usesLZ77 = reader.readBool();
+        if (this.usesLZ77) {
+            if (disallowLZ77) {
                 throw new InvalidBitstreamException("Nested distributions cannot use LZ77");
-            lz77MinSymbol = reader.readU32(224, 0, 512, 0, 4096, 0, 8, 15);
-            lz77MinLength = reader.readU32(3, 0, 4, 0, 5, 2, 9, 8);
+            }
+            this.lz77MinSymbol = reader.readU32(224, 0, 512, 0, 4096, 0, 8, 15);
+            this.lz77MinLength = reader.readU32(3, 0, 4, 0, 5, 2, 9, 8);
             numDists++;
-            lzLengthConfig = new HybridIntegerConfig(reader, 8);
-            window = new int[1 << 20];
+            this.lzLengthConfig = new HybridIntegerConfig(reader, 8);
+            this.window = new int[1 << 20];
         }
 
-        clusterMap = new int[numDists];
-        int numClusters = readClusterMap(loggers, reader, clusterMap, numDists);
-        dists = new SymbolDistribution[numClusters];
+        this.clusterMap = new int[numDists];
+        int numClusters = readClusterMap(loggers, reader, this.clusterMap, numDists);
+        this.dists = new SymbolDistribution[numClusters];
 
         loggers.log(Loggers.LOG_TRACE, "clusters: %d", numClusters);
 
         boolean prefixCodes = reader.readBool();
-        logAlphabetSize = prefixCodes ? 15 : 5 + reader.readBits(2);
-        HybridIntegerConfig[] configs = new HybridIntegerConfig[dists.length];
+        this.logAlphabetSize = prefixCodes ? 15 : 5 + reader.readBits(2);
+        HybridIntegerConfig[] configs = new HybridIntegerConfig[this.dists.length];
 
-        for (int i = 0; i < configs.length; i++)
-            configs[i] = new HybridIntegerConfig(reader, logAlphabetSize);
+        for (int i = 0; i < configs.length; i++) {
+            configs[i] = new HybridIntegerConfig(reader, this.logAlphabetSize);
+        }
 
         loggers.log(Loggers.LOG_TRACE, "Configs: %s", (Object)configs);
 
         if (prefixCodes) {
-            int[] alphabetSizes = new int[dists.length];
-            for (int i = 0; i < dists.length; i++) {
+            int[] alphabetSizes = new int[this.dists.length];
+            for (int i = 0; i < this.dists.length; i++) {
                 if (reader.readBool()) {
                     int n = reader.readBits(4);
                     alphabetSizes[i] = 1 + (1 << n) + reader.readBits(n);
@@ -153,100 +164,108 @@ public class EntropyStream
                     alphabetSizes[i] = 1;
                 }
             }
-            for (int i = 0; i < dists.length; i++)
-                dists[i] = new PrefixSymbolDistribution(reader, alphabetSizes[i]);
+            for (int i = 0; i < this.dists.length; i++) {
+                this.dists[i] = new PrefixSymbolDistribution(reader, alphabetSizes[i]);
+            }
         } else {
-            for (int i = 0; i < dists.length; i++)
-                dists[i] = new ANSSymbolDistribution(reader, logAlphabetSize);
+            for (int i = 0; i < this.dists.length; i++) {
+                this.dists[i] = new ANSSymbolDistribution(reader, this.logAlphabetSize);
+            }
         }
-        for (int i = 0; i < dists.length; i++)
-            dists[i].config = configs[i];
+        for (int i = 0; i < this.dists.length; i++) {
+            this.dists[i].config = configs[i];
+        }
     }
 
     public void reset()
     {
         this.numToCopy77 = 0;
-        ansState.reset();
+        this.ansState.reset();
     }
 
     public boolean validateFinalState()
     {
-        if (!ansState.hasState())
+        if (!this.ansState.hasState() || (this.ansState.getState() == 0x130000)
+            || (this.ansState.getState() == (0x13 << 16))) {
             return true;
-        if (ansState.getState() == 0x130000)
-            return true;
-        if (ansState.getState() == (0x13 << 16))
-            return true;
+        }
         return false;
     }
 
     public int readSymbol(Bitreader reader, int context)
         throws IOException
     {
-        return readSymbol(reader, context, 0);
+        return this.readSymbol(reader, context, 0);
     }
 
     public int readSymbol(Bitreader reader, int context, int distanceMultiplier)
         throws IOException
     {
-        if (numToCopy77 > 0) {
-            int hybridInt = window[copyPos77++ & 0xFFFFF];
-            numToCopy77--;
-            window[numDecoded77++ & 0xFFFFF] = hybridInt;
-            symbolCount++;
+        if (this.numToCopy77 > 0) {
+            int hybridInt = this.window[this.copyPos77++ & 0xFFFFF];
+            this.numToCopy77--;
+            this.window[this.numDecoded77++ & 0xFFFFF] = hybridInt;
+            this.symbolCount++;
             return hybridInt;
         }
 
-        if (context >= clusterMap.length)
+        if (context >= this.clusterMap.length) {
             throw new IllegalArgumentException("Context cannot be bigger than bundle length");
-        if (clusterMap[context] >= dists.length)
+        }
+        if (this.clusterMap[context] >= this.dists.length) {
             throw new InvalidBitstreamException("Cluster Map points to nonexisted distribution");
+        }
 
-        SymbolDistribution dist = dists[clusterMap[context]];
+        SymbolDistribution dist = this.dists[this.clusterMap[context]];
         int token;
         try {
-            token = dist.readSymbol(reader, ansState);
+            token = dist.readSymbol(reader, this.ansState);
         } catch (IOException ioe) {
-            loggers.log(Loggers.LOG_TRACE, "context, dist: %d, %d", context, clusterMap[context]);
-            loggers.log(Loggers.LOG_TRACE, "Symbol count: %d", symbolCount);
-            loggers.log(Loggers.LOG_TRACE, "Entropy Stream: %s", this);
+            this.loggers.log(Loggers.LOG_TRACE, "context, dist: %d, %d", context, this.clusterMap[context]);
+            this.loggers.log(Loggers.LOG_TRACE, "Symbol count: %d", this.symbolCount);
+            this.loggers.log(Loggers.LOG_TRACE, "Entropy Stream: %s", this);
             throw ioe;
         }
-        if (usesLZ77 && token >= lz77MinSymbol) {
-            SymbolDistribution lz77dist = dists[clusterMap[clusterMap.length - 1]];
-            numToCopy77 = lz77MinLength + readHybridInteger(reader, lzLengthConfig, token - lz77MinSymbol);
-            token = lz77dist.readSymbol(reader, ansState);
-            int distance = readHybridInteger(reader, lz77dist.config, token);
+        if (this.usesLZ77 && token >= this.lz77MinSymbol) {
+            SymbolDistribution lz77dist = this.dists[this.clusterMap[this.clusterMap.length - 1]];
+            this.numToCopy77 =
+                this.lz77MinLength + this.readHybridInteger(reader, this.lzLengthConfig, token - this.lz77MinSymbol);
+            token = lz77dist.readSymbol(reader, this.ansState);
+            int distance = this.readHybridInteger(reader, lz77dist.config, token);
             if (distanceMultiplier == 0) {
                 distance++;
             } else if (distance < 120) {
                 distance = SPECIAL_DISTANCES[distance][0] + distanceMultiplier * SPECIAL_DISTANCES[distance][1];
-                if (distance < 1)
+                if (distance < 1) {
                     distance = 1;
+                }
             } else {
                 distance -= 119;
             }
-            if (distance > (1 << 20))
+            if (distance > (1 << 20)) {
                 distance = 1 << 20;
-            if (distance > numDecoded77)
-                distance = numDecoded77;
-            copyPos77 = numDecoded77 - distance;
-            return readSymbol(reader, context, distanceMultiplier);
+            }
+            if (distance > this.numDecoded77) {
+                distance = this.numDecoded77;
+            }
+            this.copyPos77 = this.numDecoded77 - distance;
+            return this.readSymbol(reader, context, distanceMultiplier);
         }
 
         int hybridInt;
         try {
-            hybridInt = readHybridInteger(reader, dist.config, token);
+            hybridInt = this.readHybridInteger(reader, dist.config, token);
         } catch (IOException ioe) {
-            loggers.log(Loggers.LOG_TRACE, "context, dist: %d, %d", context, clusterMap[context]);
-            loggers.log(Loggers.LOG_TRACE, "Symbol count: %d", symbolCount);
-            loggers.log(Loggers.LOG_TRACE, "Entropy Stream: %s", this);
+            this.loggers.log(Loggers.LOG_TRACE, "context, dist: %d, %d", context, this.clusterMap[context]);
+            this.loggers.log(Loggers.LOG_TRACE, "Symbol count: %d", this.symbolCount);
+            this.loggers.log(Loggers.LOG_TRACE, "Entropy Stream: %s", this);
             throw ioe;
         }
-        if (usesLZ77)
-            window[numDecoded77++ & 0xFFFFF] = hybridInt;
+        if (this.usesLZ77) {
+            this.window[this.numDecoded77++ & 0xFFFFF] = hybridInt;
+        }
 
-        symbolCount++;
+        this.symbolCount++;
         return hybridInt;
     }
 
@@ -254,12 +273,14 @@ public class EntropyStream
         throws IOException
     {
         int split = 1 << config.splitExponent;
-        if (token < split)
+        if (token < split) {
             return token;
+        }
         int n = config.splitExponent - config.lsbInToken - config.msbInToken
             + ((token - split) >>> (config.msbInToken + config.lsbInToken));
-        if (n > 32)
+        if (n > 32) {
             throw new InvalidBitstreamException("n is too large");
+        }
         int low = token & ((1 << config.lsbInToken) - 1);
         token >>>= config.lsbInToken;
         token &= (1 << config.msbInToken) - 1;
@@ -272,8 +293,9 @@ public class EntropyStream
     {
         return String.format(
             "EntropyStream [usesLZ77=%s, lz77MinSymbol=%s, lz77MinLength=%s, lzLengthConfig=%s, clusterMap=%s, dists=%s, logAlphabetSize=%s, numToCopy77=%s, copyPos77=%s, numDecoded77=%s, ansState=%s, loggers=%s, symbolCount=%s]",
-            usesLZ77, lz77MinSymbol, lz77MinLength, lzLengthConfig, Arrays.toString(clusterMap),
-            Arrays.toString(dists), logAlphabetSize, numToCopy77, copyPos77, numDecoded77,
-            ansState, loggers, symbolCount);
+            this.usesLZ77, this.lz77MinSymbol, this.lz77MinLength, this.lzLengthConfig,
+            Arrays.toString(this.clusterMap),
+            Arrays.toString(this.dists), this.logAlphabetSize, this.numToCopy77, this.copyPos77, this.numDecoded77,
+            this.ansState, this.loggers, this.symbolCount);
     }
 }

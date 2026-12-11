@@ -30,8 +30,9 @@ public class LFCoefficients
             (FrameFlags.SKIP_ADAPTIVE_LF_SMOOTHING | FrameFlags.USE_LF_FRAME)) == 0;
         ModularChannel[] info = new ModularChannel[3];
         float[][][] dequantLFCoeff = new float[3][][];
-        if (adaptiveSmoothing && header.isSubsampled)
+        if (adaptiveSmoothing && header.isSubsampled) {
             throw new InvalidBitstreamException("Adaptive Smoothing is incompatible with subsampling");
+        }
 
         for (int i = 0; i < 3; i++) {
             int sizeY = parentSize.height >> header.jpegUpsamplingY[i];
@@ -69,8 +70,9 @@ public class LFCoefficients
             for (int y = 0; y < lfQuant[c].length; y++) {
                 final float[] dq = dequantLFCoeff[i][y];
                 final int[] q = lfQuant[c][y];
-                for (int x = 0; x < lfQuant[c][y].length; x++)
+                for (int x = 0; x < lfQuant[c][y].length; x++) {
                     dq[x] = q[x] * sd;
+                }
             }
         }
 
@@ -78,8 +80,8 @@ public class LFCoefficients
         if (!header.isSubsampled) {
             final LFChannelCorrelation lfc = frame.getLFGlobal().lfChanCorr;
             // SPEC: -128, not -127
-            final float kX = lfc.baseCorrelationX + (lfc.xFactorLF - 128f) / (float)lfc.colorFactor;
-            final float kB = lfc.baseCorrelationB + (lfc.bFactorLF - 128f) / (float)lfc.colorFactor;
+            final float kX = lfc.baseCorrelationX + (lfc.xFactorLF - 128f) / lfc.colorFactor;
+            final float kB = lfc.baseCorrelationB + (lfc.bFactorLF - 128f) / lfc.colorFactor;
             final float[][] dqLFY = dequantLFCoeff[1];
             final float[][] dqLFX = dequantLFCoeff[0];
             final float[][] dqLFB = dequantLFCoeff[2];
@@ -94,20 +96,22 @@ public class LFCoefficients
             }
         }
 
-        if (adaptiveSmoothing)
+        if (adaptiveSmoothing) {
             this.dequantLFCoeff = adaptiveSmooth(dequantLFCoeff, scaledDequant);
-        else
+        } else {
             this.dequantLFCoeff = dequantLFCoeff;
+        }
 
-        populateLFIndex(parentSize, lfQuant);
+        this.populateLFIndex(parentSize, lfQuant);
     }
 
     private void populateLFIndex(Dimension parentSize, int[][][] lfQuant)
     {
-        HFBlockContext hfctx = frame.getLFGlobal().hfBlockCtx;
+        HFBlockContext hfctx = this.frame.getLFGlobal().hfBlockCtx;
         for (int y = 0; y < parentSize.height; y++) {
-            for (int x = 0; x < parentSize.width; x++)
-                lfIndex[y][x] = getLFIndex(lfQuant, hfctx, y, x);
+            for (int x = 0; x < parentSize.width; x++) {
+                this.lfIndex[y][x] = this.getLFIndex(lfQuant, hfctx, y, x);
+            }
         }
     }
 
@@ -141,17 +145,20 @@ public class LFCoefficients
                     wy[x] = 0.05226273532324128f * sample + 0.20345139757231578f * adjacent
                         + 0.0334829185968739f * diag;
                     final float g = Math.abs(sample - wy[x]) * sd;
-                    if (g > gy[x])
+                    if (g > gy[x]) {
                         gy[x] = g;
+                    }
                 }
             }
         }
-        for (int y = 0; y < gap.length; y++) {
-            if (gap[y] == null)
+        for (float[] element : gap) {
+            if (element == null) {
                 continue;
-            final float[] gy = gap[y];
-            for (int x = 0; x < gy.length; x++)
+            }
+            final float[] gy = element;
+            for (int x = 0; x < gy.length; x++) {
                 gy[x] = Math.max(0f, 3f - 4f * gy[x]);
+            }
         }
         for (int i = 0; i < 3; i++) {
             final float[][] co = coeff[i];
@@ -184,14 +191,15 @@ public class LFCoefficients
     private int getLFIndex(int[][][] lfQuant, HFBlockContext hfctx, int y, int x)
     {
         int[] index = new int[3];
-        FrameHeader header = frame.getFrameHeader();
+        FrameHeader header = this.frame.getFrameHeader();
         for (int i = 0; i < 3; i++) {
             int sy = y >> header.jpegUpsamplingY[i];
             int sx = x >> header.jpegUpsamplingX[i];
             final int[] hft = hfctx.lfThresholds[i];
-            for (int j = 0; j < hft.length; j++) {
-                if (lfQuant[Frame.cMap[i]][sy][sx] > hft[j])
+            for (int element : hft) {
+                if (lfQuant[Frame.cMap[i]][sy][sx] > element) {
                     index[i]++;
+                }
             }
         }
 

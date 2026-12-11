@@ -30,10 +30,11 @@ public final class FunctionalHelper
         Throwable ex = e;
         while (ex instanceof CompletionException || ex instanceof InvocationTargetException) {
             Throwable cause = ex.getCause();
-            if (cause != null)
+            if (cause != null) {
                 ex = cause;
-            else
+            } else {
                 break;
+            }
         }
         FunctionalHelper.<RuntimeException> sneakyThrow0(ex);
         return null;
@@ -64,8 +65,9 @@ public final class FunctionalHelper
             CompletableFuture<?> future = futures.next();
             results.add(join(future));
         }
-        if (generator != null)
+        if (generator != null) {
             return results.stream().toArray(generator);
+        }
 
         return null;
     }

@@ -23,30 +23,33 @@ public class TransformInfo
     public TransformInfo(Bitreader reader)
         throws IOException
     {
-        tr = reader.readBits(2);
-        if (tr != SQUEEZE)
-            beginC = reader.readU32(0, 3, 8, 6, 72, 10, 1096, 13);
-        else
-            beginC = 0;
-        if (tr == RCT)
-            rctType = reader.readU32(6, 0, 0, 2, 2, 4, 10, 6);
-        else
-            rctType = 0;
-        if (tr == PALETTE) {
-            numC = reader.readU32(1, 0, 3, 0, 4, 0, 1, 13);
-            nbColors = reader.readU32(0, 8, 256, 10, 1280, 12, 5376, 16);
-            nbDeltas = reader.readU32(0, 0, 1, 8, 257, 10, 1281, 16);
-            dPred = reader.readBits(4);
+        this.tr = reader.readBits(2);
+        if (this.tr != SQUEEZE) {
+            this.beginC = reader.readU32(0, 3, 8, 6, 72, 10, 1096, 13);
         } else {
-            numC = nbColors = nbDeltas = dPred = 0;
+            this.beginC = 0;
         }
-        if (tr == SQUEEZE) {
-            int numSq = reader.readU32(0, 0, 1, 4, 9, 6, 41, 8);
-            sp = new SqueezeParam[numSq];
-            for (int i = 0; i < numSq; i++)
-                sp[i] = new SqueezeParam(reader);
+        if (this.tr == RCT) {
+            this.rctType = reader.readU32(6, 0, 0, 2, 2, 4, 10, 6);
         } else {
-            sp = null;
+            this.rctType = 0;
+        }
+        if (this.tr == PALETTE) {
+            this.numC = reader.readU32(1, 0, 3, 0, 4, 0, 1, 13);
+            this.nbColors = reader.readU32(0, 8, 256, 10, 1280, 12, 5376, 16);
+            this.nbDeltas = reader.readU32(0, 0, 1, 8, 257, 10, 1281, 16);
+            this.dPred = reader.readBits(4);
+        } else {
+            this.numC = this.nbColors = this.nbDeltas = this.dPred = 0;
+        }
+        if (this.tr == SQUEEZE) {
+            int numSq = reader.readU32(0, 0, 1, 4, 9, 6, 41, 8);
+            this.sp = new SqueezeParam[numSq];
+            for (int i = 0; i < numSq; i++) {
+                this.sp[i] = new SqueezeParam(reader);
+            }
+        } else {
+            this.sp = null;
         }
     }
 
@@ -54,7 +57,7 @@ public class TransformInfo
     public String toString()
     {
         String trtype;
-        switch (tr) {
+        switch (this.tr) {
             case RCT:
                 trtype = "RCT";
                 break;
@@ -72,6 +75,7 @@ public class TransformInfo
         }
         return String.format(
             "TransformInfo [tr=%s, beginC=%s, rctType=%s, numC=%s, nbColors=%s, nbDeltas=%s, dPred=%s, sp=%s]",
-            trtype, beginC, rctType, numC, nbColors, nbDeltas, dPred, Arrays.toString(sp));
+            trtype, this.beginC, this.rctType, this.numC, this.nbColors, this.nbDeltas, this.dPred,
+            Arrays.toString(this.sp));
     }
 }

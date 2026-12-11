@@ -65,8 +65,9 @@ public final class MathHelper
             final float u = t * (t * (t * 0.7478556f - 0.0958798f) + 0.3480242f);
             absErf = 1.0f - u * (float)Math.exp(-z * z);
         }
-        if (z < 0)
+        if (z < 0) {
             return -absErf;
+        }
         return absErf;
     }
 
@@ -78,8 +79,9 @@ public final class MathHelper
         for (int n = 1; n < xLength; n++) {
             final float[] lut = lutX[n - 1];
             final float s2 = src[xStartIn + n];
-            for (int k = 0; k < xLength; k++)
+            for (int k = 0; k < xLength; k++) {
                 dest[xStartOut + k] += s2 * lut[k];
+            }
         }
     }
 
@@ -88,14 +90,16 @@ public final class MathHelper
     {
         final float invLength = 1f / xLength;
         float d2 = src[xStartIn];
-        for (int x = 1; x < xLength; ++x)
+        for (int x = 1; x < xLength; ++x) {
             d2 += src[xStartIn + x];
+        }
         dest[xStartOut] = d2 * invLength;
         for (int k = 1; k < xLength; ++k) {
             final float[] lut = cosineLut[xLogLength][k - 1];
             d2 = src[xStartIn] * lut[0];
-            for (int n = 1; n < xLength; ++n)
+            for (int n = 1; n < xLength; ++n) {
                 d2 += src[xStartIn + n] * lut[n];
+            }
             dest[xStartOut + k] = d2 * invLength;
         }
     }
@@ -134,13 +138,15 @@ public final class MathHelper
     {
         final int yLogLength = ceilLog2(length.height);
         final int xLogLength = ceilLog2(length.width);
-        for (int y = 0; y < length.height; y++)
+        for (int y = 0; y < length.height; y++) {
             forwardDCTHorizontal(src[y + startIn.y], scratchSpace0[y],
                 startIn.x, 0, xLogLength, length.width);
+        }
         transposeMatrixInto(scratchSpace0, scratchSpace1, ZERO, ZERO, length.height, length.width);
-        for (int x = 0; x < length.width; x++)
+        for (int x = 0; x < length.width; x++) {
             forwardDCTHorizontal(scratchSpace1[x], scratchSpace0[x],
                 0, 0, yLogLength, length.height);
+        }
         transposeMatrixInto(scratchSpace0, dest, ZERO, startOut, length.width, length.height);
     }
 
@@ -149,8 +155,9 @@ public final class MathHelper
     {
         for (int y = 0; y < srcHeight; y++) {
             final float[] srcy = src[srcStart.y + y];
-            for (int x = 0; x < srcWidth; x++)
+            for (int x = 0; x < srcWidth; x++) {
                 dest[destStart.y + x][destStart.x + y] = srcy[srcStart.x + x];
+            }
         }
     }
 
@@ -186,8 +193,9 @@ public final class MathHelper
     {
         int c = ceilLog1p(x);
         // if x + 1 is not a power of 2
-        if (((x + 1) & x) != 0)
+        if (((x + 1) & x) != 0) {
             return c - 1;
+        }
         return c;
     }
 
@@ -317,19 +325,23 @@ public final class MathHelper
      */
     public static float[] matrixMutliply(final float[][] matrix, final float[] columnVector)
     {
-        if (matrix == null)
+        if (matrix == null) {
             return columnVector;
-        if (matrix[0].length > columnVector.length || columnVector.length == 0)
+        }
+        if (matrix[0].length > columnVector.length || columnVector.length == 0) {
             throw new IllegalArgumentException();
+        }
         int extra = columnVector.length - matrix[0].length;
         float[] total = new float[matrix.length + extra];
         for (int y = 0; y < matrix.length; y++) {
             final float[] row = matrix[y];
-            for (int x = 0; x < row.length; x++)
+            for (int x = 0; x < row.length; x++) {
                 total[y] += row[x] * columnVector[x];
+            }
         }
-        if (extra != 0)
+        if (extra != 0) {
             System.arraycopy(columnVector, columnVector.length - extra, total, total.length - extra, extra);
+        }
         return total;
     }
 
@@ -355,38 +367,46 @@ public final class MathHelper
 
     public static float[] matrixMutliply(final float[] rowVector, final float[][] matrix)
     {
-        if (matrix == null)
+        if (matrix == null) {
             return rowVector;
-        if (matrix.length != rowVector.length || rowVector.length == 0)
+        }
+        if (matrix.length != rowVector.length || rowVector.length == 0) {
             throw new IllegalArgumentException();
+        }
         float[] total = new float[matrix[0].length];
         for (int y = 0; y < rowVector.length; y++) {
             final float[] row = matrix[y];
-            for (int x = 0; x < total.length; x++)
+            for (int x = 0; x < total.length; x++) {
                 total[x] += rowVector[y] * row[x];
+            }
         }
         return total;
     }
 
     public static float[][] matrixMultiply(final float[][] left, final float[][] right)
     {
-        if (left == null)
+        if (left == null) {
             return right;
-        if (right == null)
+        }
+        if (right == null) {
             return left;
-        if (left.length == 0 || left[0].length == 0 || right.length == 0 || left.length != right[0].length)
+        }
+        if (left.length == 0 || left[0].length == 0 || right.length == 0 || left.length != right[0].length) {
             throw new IllegalArgumentException();
+        }
         float[][] result = new float[left.length][right[0].length];
-        for (int y = 0; y < right.length; y++)
+        for (int y = 0; y < right.length; y++) {
             result[y] = matrixMutliply(left[y], right);
+        }
         return result;
     }
 
     public static float[][] matrixIdentity(int n)
     {
         float[][] identity = new float[n][n];
-        for (int i = 0; i < n; i++)
+        for (int i = 0; i < n; i++) {
             identity[i][i] = 1.0f;
+        }
         return identity;
     }
 
@@ -402,20 +422,24 @@ public final class MathHelper
      */
     public static float[][] invertMatrix3x3(float[][] matrix)
     {
-        if (matrix == null)
+        if (matrix == null) {
             return null;
-        if (matrix.length != 3)
+        }
+        if (matrix.length != 3) {
             throw new IllegalArgumentException();
+        }
         float det = 0f;
         for (int c = 0; c < 3; c++) {
-            if (matrix[c].length != 3)
+            if (matrix[c].length != 3) {
                 throw new IllegalArgumentException();
+            }
             int c1 = (c + 1) % 3;
             int c2 = (c + 2) % 3;
             det += matrix[c][0] * matrix[c1][1] * matrix[c2][2] - matrix[c][0] * matrix[c1][2] * matrix[c2][1];
         }
-        if (Math.abs(det) < 1e-7f)
+        if (Math.abs(det) < 1e-7f) {
             return null;
+        }
         float invDet = 1f / det;
         float[][] inverse = new float[3][3];
         for (int x = 0; x < 3; x++) {
@@ -446,10 +470,12 @@ public final class MathHelper
         int mantissa = bits16 & 0x3FF;
         int biased_exp = (bits16 >>> 10) & 0x1F;
         int sign = (bits16 >>> 15) & 1;
-        if (biased_exp == 31)
+        if (biased_exp == 31) {
             return Float.NaN;
-        if (biased_exp == 0)
+        }
+        if (biased_exp == 0) {
             return (1 - 2 * sign) * mantissa / 16777216f;
+        }
         biased_exp += 127 - 15;
         mantissa <<= 13;
         sign <<= 31;
@@ -463,13 +489,15 @@ public final class MathHelper
      */
     public static float floatFromBits(int value, int bits, int expBits)
     {
-        if (bits == 32 && expBits == 8)
+        if (bits == 32 && expBits == 8) {
             return Float.intBitsToFloat(value);
+        }
         int mantBits = bits - expBits - 1;
         int signBit = (value >>> (bits - 1)) & 1;
         int f = value & ((1 << (bits - 1)) - 1);
-        if (f == 0)
+        if (f == 0) {
             return signBit != 0 ? -0f : 0f;
+        }
         int exp = f >>> mantBits;
         int mantissa = (f & ((1 << mantBits) - 1)) << (23 - mantBits);
         if (exp == 0 && expBits < 8) {
@@ -487,16 +515,19 @@ public final class MathHelper
 
     public static float[][][] deepCopyOf(float[][][] array)
     {
-        if (array == null)
+        if (array == null) {
             return null;
+        }
         float[][][] copy = new float[array.length][][];
         for (int i = 0; i < array.length; i++) {
-            if (array[i] == null)
+            if (array[i] == null) {
                 continue;
+            }
             copy[i] = new float[array[i].length][];
             for (int j = 0; j < array[i].length; j++) {
-                if (array[i][j] == null)
+                if (array[i][j] == null) {
                     continue;
+                }
                 copy[i][j] = Arrays.copyOf(array[i][j], array[i][j].length);
             }
         }

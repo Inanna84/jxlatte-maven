@@ -15,18 +15,20 @@ public class Extensions
 
     public Extensions()
     {
-        extensionsKey = 0;
-        payloads = new byte[64][];
+        this.extensionsKey = 0;
+        this.payloads = new byte[64][];
     }
 
     public Extensions(long extensionsKey, byte[][] payloads)
     {
-        if (payloads == null || payloads.length != 64)
+        if (payloads == null || payloads.length != 64) {
             throw new IllegalArgumentException();
+        }
         for (int i = 0; i < 64; i++) {
             boolean nze = ((1L << i) & extensionsKey) != 0;
-            if (nze != (payloads[i] != null))
+            if (nze != (payloads[i] != null)) {
                 throw new IllegalArgumentException();
+            }
         }
         this.extensionsKey = extensionsKey;
         this.payloads = payloads;
@@ -40,16 +42,18 @@ public class Extensions
         for (int i = 0; i < 64; i++) {
             if (((1L << i) & extensionsKey) != 0) {
                 long length = reader.readU64();
-                if (length > Integer.MAX_VALUE)
+                if (length > Integer.MAX_VALUE) {
                     throw new UnsupportedOperationException("Large extensions unsupported");
+                }
                 payloads[i] = new byte[(int)length];
             }
         }
         for (int i = 0; i < 64; i++) {
             if (payloads[i] != null) {
                 int remaining = IOHelper.readFully(reader, payloads[i]);
-                if (remaining != 0)
+                if (remaining != 0) {
                     throw new EOFException();
+                }
             }
         }
         return new Extensions(extensionsKey, payloads);
@@ -57,7 +61,7 @@ public class Extensions
 
     public byte[] getExtension(int extId)
     {
-        return payloads[extId];
+        return this.payloads[extId];
     }
 
     @Override
@@ -65,27 +69,27 @@ public class Extensions
     {
         final int prime = 31;
         int result = 1;
-        result = prime * result + Arrays.deepHashCode(payloads);
-        result = prime * result + Objects.hash(extensionsKey);
+        result = prime * result + Arrays.deepHashCode(this.payloads);
+        result = prime * result + Objects.hash(this.extensionsKey);
         return result;
     }
 
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if ((obj == null) || (this.getClass() != obj.getClass())) {
             return false;
-        if (getClass() != obj.getClass())
-            return false;
+        }
         Extensions other = (Extensions)obj;
-        return extensionsKey == other.extensionsKey && Arrays.deepEquals(payloads, other.payloads);
+        return this.extensionsKey == other.extensionsKey && Arrays.deepEquals(this.payloads, other.payloads);
     }
 
     @Override
     public String toString()
     {
-        return "Extensions [extensionsKey=" + extensionsKey + "]";
+        return "Extensions [extensionsKey=" + this.extensionsKey + "]";
     }
 }

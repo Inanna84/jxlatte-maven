@@ -37,17 +37,19 @@ public class JXLCodestreamDecoder
     {
         Object[] canvasB = canvas.getBackingBuffer();
         Object[] frameB = frameBuffer.getBackingBuffer();
-        for (int y = 0; y < size.height; y++)
+        for (int y = 0; y < size.height; y++) {
             System.arraycopy(frameB[y + frameOffset.y], frameOffset.x,
                 canvasB[y + patchStart.y], patchStart.x, size.width);
+        }
     }
 
     private static float[][] transposeBufferFloat(float[][] src, int orientation)
     {
         int srcHeight = src.length;
         int srcWidth = srcHeight == 0 ? 0 : src[0].length;
-        if (srcHeight == 0 || srcWidth == 0)
+        if (srcHeight == 0 || srcWidth == 0) {
             return src;
+        }
         int srcH1 = srcHeight - 1;
         int srcW1 = srcWidth - 1;
         float[][] dest = orientation > 4 ? new float[srcWidth][srcHeight]
@@ -126,8 +128,9 @@ public class JXLCodestreamDecoder
     {
         int srcHeight = src.length;
         int srcWidth = srcHeight == 0 ? 0 : src[0].length;
-        if (srcHeight == 0 || srcWidth == 0)
+        if (srcHeight == 0 || srcWidth == 0) {
             return src;
+        }
         int srcH1 = srcHeight - 1;
         int srcW1 = srcWidth - 1;
         int[][] dest = orientation > 4 ? new int[srcWidth][srcHeight]
@@ -204,10 +207,11 @@ public class JXLCodestreamDecoder
 
     private static ImageBuffer transposeBuffer(ImageBuffer src, int orientation)
     {
-        if (src.isInt())
+        if (src.isInt()) {
             return new ImageBuffer(transposeBufferInt(src.getIntBuffer(), orientation));
-        else
+        } else {
             return new ImageBuffer(transposeBufferFloat(src.getFloatBuffer(), orientation));
+        }
     }
 
     private Bitreader bitreader;
@@ -236,40 +240,42 @@ public class JXLCodestreamDecoder
     {
         FrameHeader header = frame.getFrameHeader();
         ImageBuffer[] frameBuffer = frame.getBuffer();
-        int colorChannels = imageHeader.getColorChannelCount();
-        int extraChannels = imageHeader.getExtraChannelCount();
+        int colorChannels = this.imageHeader.getColorChannelCount();
+        int extraChannels = this.imageHeader.getExtraChannelCount();
         Patch[] patches = frame.getLFGlobal().patches;
-        for (int i = 0; i < patches.length; i++) {
-            Patch patch = patches[i];
-            if (patch.ref > 3)
+        for (Patch patch : patches) {
+            if (patch.ref > 3) {
                 throw new InvalidBitstreamException("Patch out of range");
-            ImageBuffer[] refBuffer = reference[patch.ref];
+            }
+            ImageBuffer[] refBuffer = this.reference[patch.ref];
             // technically you can reference a nonexistent frame
             // you wouldn't but it's not against the rules
-            if (refBuffer == null)
+            if (refBuffer == null) {
                 continue;
+            }
             Point lowerCorner = patch.bounds.computeLowerCorner();
-            if (lowerCorner.y > refBuffer[0].height || lowerCorner.x > refBuffer[0].width)
+            if (lowerCorner.y > refBuffer[0].height || lowerCorner.x > refBuffer[0].width) {
                 throw new InvalidBitstreamException("Patch too large");
+            }
             for (int j = 0; j < patch.positions.length; j++) {
                 int y0 = patch.positions[j].y;
                 int x0 = patch.positions[j].x;
-                if (y0 < 0 || x0 < 0)
+                if (y0 < 0 || x0 < 0 || patch.bounds.size.height + y0 > header.bounds.size.height ||
+                    patch.bounds.size.width + x0 > header.bounds.size.width) {
                     throw new InvalidBitstreamException("Patch size out of bounds");
-                if (patch.bounds.size.height + y0 > header.bounds.size.height ||
-                    patch.bounds.size.width + x0 > header.bounds.size.width)
-                    throw new InvalidBitstreamException("Patch size out of bounds");
+                }
                 for (int d = 0; d < colorChannels + extraChannels; d++) {
                     int c = d < colorChannels ? 0 : d - colorChannels + 1;
                     BlendingInfo info = patch.blendingInfos[j][c];
-                    if (info.mode == 0)
+                    if (info.mode == 0) {
                         continue;
+                    }
                     if (info.mode > 3 && header.upsampling > 1 && c > 0 &&
-                        header.ecUpsampling[c - 1] << imageHeader
+                        header.ecUpsampling[c - 1] << this.imageHeader
                             .getExtraChannelInfo(c - 1).dimShift != header.upsampling) {
                         throw new InvalidBitstreamException("Alpha channel upsampling mismatch during patches");
                     }
-                    blendBuffers(frameBuffer[d], frameBuffer, refBuffer, patch.positions[j],
+                    this.blendBuffers(frameBuffer[d], frameBuffer, refBuffer, patch.positions[j],
                         patch.positions[j], patch.bounds.origin, patch.bounds.size, d,
                         frame, info, true);
                 }
@@ -279,18 +285,20 @@ public class JXLCodestreamDecoder
 
     public void performColorTransforms(OpsinInverseMatrix matrix, Frame frame)
     {
-        if (matrix == null && !frame.getFrameHeader().doYCbCr)
+        if (matrix == null && !frame.getFrameHeader().doYCbCr) {
             return;
+        }
         ImageBuffer[] buffer = frame.getBuffer();
         float[][][] buffers = new float[3][][];
-        int depth = imageHeader.getBitDepthHeader().bitsPerSample;
+        int depth = this.imageHeader.getBitDepthHeader().bitsPerSample;
         for (int c = 0; c < 3; c++) {
             buffer[c].castToFloat(depth);
             buffers[c] = buffer[c].getFloatBuffer();
         }
 
-        if (matrix != null)
-            matrix.invertXYB(buffers, imageHeader.getToneMapping().intensityTarget);
+        if (matrix != null) {
+            matrix.invertXYB(buffers, this.imageHeader.getToneMapping().intensityTarget);
+        }
 
         if (frame.getFrameHeader().doYCbCr) {
             Dimension paddedSize = frame.getPaddedFrameSize();
@@ -358,8 +366,9 @@ public class JXLCodestreamDecoder
                 int fx = x + frameOffset.x;
                 int rx = x + refOffset.x;
                 float newSample = ff[fy][fx];
-                if (clamp)
+                if (clamp) {
                     newSample = MathHelper.clampAsc(newSample, 0.0f, 1.0f);
+                }
                 cf[cy][cx] = newSample * rf[ry][rx];
             }
         }
@@ -392,8 +401,9 @@ public class JXLCodestreamDecoder
                 float newSample = ff[fy][fx];
                 float oldAlpha = isAlpha ? oldSample : oaf[ry][rx];
                 float newAlpha = isAlpha ? newSample : naf[fy][fx];
-                if (clamp)
+                if (clamp) {
                     newAlpha = MathHelper.clampAsc(newAlpha, 0.0f, 1.0f);
+                }
                 if (isAlpha) {
                     cf[cy][cx] = oldAlpha + newAlpha * (1.0f - oldAlpha);
                 } else if (premult) {
@@ -434,8 +444,9 @@ public class JXLCodestreamDecoder
                 float oldSample = rf[ry][rx];
                 float newSample = ff[fy][fx];
                 float newAlpha = naf[fy][fx];
-                if (clamp)
+                if (clamp) {
                     newAlpha = MathHelper.clampAsc(newAlpha, 0.0f, 1.0f);
+                }
                 cf[cy][cx] = oldSample + newAlpha * newSample;
             }
         }
@@ -446,19 +457,19 @@ public class JXLCodestreamDecoder
         Frame src, BlendingInfo info, boolean patch)
         throws InvalidBitstreamException
     {
-        int colors = imageHeader.getColorChannelCount();
+        int colors = this.imageHeader.getColorChannelCount();
         int frameColors = src.getColorChannelCount();
         ImageBuffer frameBuffer = frameBuffers[colors != frameColors ? (idx == 0 ? 1 : idx + 2) : idx];
         int exIdx = idx - colors;
         boolean isExtra = exIdx >= 0;
-        boolean hasExtra = imageHeader.getExtraChannelCount() > 0;
-        ExtraChannelInfo extraInfo = isExtra ? imageHeader.getExtraChannelInfo(exIdx) : null;
+        boolean hasExtra = this.imageHeader.getExtraChannelCount() > 0;
+        ExtraChannelInfo extraInfo = isExtra ? this.imageHeader.getExtraChannelInfo(exIdx) : null;
         /* is this channel an alpha channel */
         boolean isAlpha = isExtra && extraInfo.type == ExtraChannelType.ALPHA;
         /* the alpha channel associated with this channel */
-        ExtraChannelInfo alphaInfo = hasExtra ? imageHeader.getExtraChannelInfo(info.alphaChannel) : null;
+        ExtraChannelInfo alphaInfo = hasExtra ? this.imageHeader.getExtraChannelInfo(info.alphaChannel) : null;
         /* the BitDepthHeader for this channel */
-        BitDepthHeader bitDepth = isExtra ? extraInfo.bitDepth : imageHeader.getBitDepthHeader();
+        BitDepthHeader bitDepth = isExtra ? extraInfo.bitDepth : this.imageHeader.getBitDepthHeader();
         boolean premult = hasExtra && alphaInfo.alphaAssociated;
         /* If one of these is already float cast the other one to float too */
         if (canvas.getType() != frameBuffer.getType()) {
@@ -469,8 +480,9 @@ public class JXLCodestreamDecoder
             copyToCanvas(canvas, patchStart, frameOffset, blendSize, frameBuffer);
             return;
         }
-        if (refBuffers[idx] == null)
+        if (refBuffers[idx] == null) {
             refBuffers[idx] = new ImageBuffer(canvas.getType(), canvas.height, canvas.width);
+        }
         ImageBuffer refBuffer = refBuffers[idx];
         ImageBuffer refAlpha = hasExtra ? refBuffers[colors + info.alphaChannel] : null;
         ImageBuffer frameAlpha = hasExtra ? frameBuffers[frameColors + info.alphaChannel] : null;
@@ -497,8 +509,9 @@ public class JXLCodestreamDecoder
         int mode = info.mode;
         boolean below = false;
         if (patch) {
-            if (info.mode == 0)
+            if (info.mode == 0) {
                 return;
+            }
             switch (info.mode) {
                 case 5:
                     mode = FrameFlags.BLEND_BLEND;
@@ -553,7 +566,7 @@ public class JXLCodestreamDecoder
     public void blendFrame(ImageBuffer[] canvas, Frame frame)
         throws InvalidBitstreamException
     {
-        Dimension imageSize = imageHeader.getSize();
+        Dimension imageSize = this.imageHeader.getSize();
         Rectangle canvasBounds = new Rectangle(imageSize);
         FrameHeader header = frame.getFrameHeader();
         /* patchStart is where to lay onto the canvas */
@@ -565,12 +578,12 @@ public class JXLCodestreamDecoder
         int blendWidth = Math.min(lowerCorner.x, imageSize.width) - patchStart.x;
         Dimension blendSize = new Dimension(blendHeight, blendWidth);
         ImageBuffer[] frameBuffers = frame.getBuffer();
-        int colors = imageHeader.getColorChannelCount();
+        int colors = this.imageHeader.getColorChannelCount();
         for (int c = 0; c < canvas.length; c++) {
             ImageBuffer canvasBuffer = canvas[c];
             BlendingInfo info = c >= colors ? header.ecBlendingInfo[c - colors] : header.blendingInfo;
-            ImageBuffer[] refBuffers = reference[info.source];
-            blendBuffers(canvasBuffer, frameBuffers, refBuffers, patchStart, frameOffset, patchStart, blendSize,
+            ImageBuffer[] refBuffers = this.reference[info.source];
+            this.blendBuffers(canvasBuffer, frameBuffers, refBuffers, patchStart, frameOffset, patchStart, blendSize,
                 c, frame, info, false);
         }
     }
@@ -578,19 +591,19 @@ public class JXLCodestreamDecoder
     public boolean atEnd()
         throws IOException
     {
-        return bitreader != null && bitreader.atEnd();
+        return this.bitreader != null && this.bitreader.atEnd();
     }
 
     public JXLImage decode()
         throws IOException
     {
-        return decode(new PrintWriter(new OutputStreamWriter(System.err, StandardCharsets.UTF_8)));
+        return this.decode(new PrintWriter(new OutputStreamWriter(System.err, StandardCharsets.UTF_8)));
     }
 
     public ImageHeader readHeader()
         throws IOException
     {
-        return readHeader(new PrintWriter(new OutputStreamWriter(System.err, StandardCharsets.UTF_8)));
+        return this.readHeader(new PrintWriter(new OutputStreamWriter(System.err, StandardCharsets.UTF_8)));
     }
 
     /**
@@ -603,141 +616,156 @@ public class JXLCodestreamDecoder
     public ImageHeader readHeader(PrintWriter err)
         throws IOException
     {
-        if (this.imageHeader != null)
+        if (this.imageHeader != null) {
             return this.imageHeader;
-        Loggers loggers = new Loggers(options, err);
-        bitreader.showBits(16); // force the level to be populated
-        int level = demuxer.getLevel();
-        this.imageHeader = ImageHeader.read(loggers, bitreader, level);
-        loggers.log(Loggers.LOG_INFO, "Image: %s", options.input != null ? options.input : "<stdin>");
+        }
+        Loggers loggers = new Loggers(this.options, err);
+        this.bitreader.showBits(16); // force the level to be populated
+        int level = this.demuxer.getLevel();
+        this.imageHeader = ImageHeader.read(loggers, this.bitreader, level);
+        loggers.log(Loggers.LOG_INFO, "Image: %s", this.options.input != null ? this.options.input : "<stdin>");
         loggers.log(Loggers.LOG_INFO, "    Level: %d", level);
-        Dimension size = imageHeader.getSize();
+        Dimension size = this.imageHeader.getSize();
         loggers.log(Loggers.LOG_INFO, "    Size: %dx%d", size.width, size.height);
-        boolean gray = imageHeader.getColorChannelCount() < 3;
-        boolean alpha = imageHeader.hasAlpha();
+        boolean gray = this.imageHeader.getColorChannelCount() < 3;
+        boolean alpha = this.imageHeader.hasAlpha();
         loggers.log(Loggers.LOG_INFO, "    Pixel Format: %s",
             gray ? (alpha ? "Gray + Alpha" : "Grayscale") : (alpha ? "RGBA" : "RGB"));
-        loggers.log(Loggers.LOG_INFO, "    Bit Depth: %d", imageHeader.getBitDepthHeader().bitsPerSample);
-        loggers.log(Loggers.LOG_VERBOSE, "    Extra Channels: %d", imageHeader.getExtraChannelCount());
-        loggers.log(Loggers.LOG_VERBOSE, "    XYB Encoded: %b", imageHeader.isXYBEncoded());
-        ColorEncodingBundle ce = imageHeader.getColorEncoding();
+        loggers.log(Loggers.LOG_INFO, "    Bit Depth: %d", this.imageHeader.getBitDepthHeader().bitsPerSample);
+        loggers.log(Loggers.LOG_VERBOSE, "    Extra Channels: %d", this.imageHeader.getExtraChannelCount());
+        loggers.log(Loggers.LOG_VERBOSE, "    XYB Encoded: %b", this.imageHeader.isXYBEncoded());
+        ColorEncodingBundle ce = this.imageHeader.getColorEncoding();
         if (!gray) {
             loggers.log(Loggers.LOG_VERBOSE, "    Primaries: %s",
                 ColorFlags.primariesToString(ce.primaries));
         }
         loggers.log(Loggers.LOG_VERBOSE, "    White Point: %s", ColorFlags.whitePointToString(ce.whitePoint));
         loggers.log(Loggers.LOG_VERBOSE, "    Transfer Function: %s", ColorFlags.transferToString(ce.tf));
-        if (imageHeader.getAnimationHeader() != null)
+        if (this.imageHeader.getAnimationHeader() != null) {
             loggers.log(Loggers.LOG_INFO, "    Animated: true");
-        canvas = new ImageBuffer[imageHeader.getColorChannelCount() + imageHeader.getExtraChannelCount()];
+        }
+        this.canvas =
+            new ImageBuffer[this.imageHeader.getColorChannelCount() + this.imageHeader.getExtraChannelCount()];
         return this.imageHeader;
     }
 
     public JXLImage decode(PrintWriter err)
         throws IOException
     {
-        if (atEnd())
+        if (this.atEnd()) {
             return null;
-        Loggers loggers = new Loggers(options, err);
-        bitreader.showBits(16); // force the level to be populated
-        readHeader(err);
-        Dimension size = imageHeader.getSize();
+        }
+        Loggers loggers = new Loggers(this.options, err);
+        this.bitreader.showBits(16); // force the level to be populated
+        this.readHeader(err);
+        Dimension size = this.imageHeader.getSize();
 
-        if (imageHeader.getPreviewSize() != null && !skippedPreview) {
-            JXLOptions previewOptions = new JXLOptions(options);
+        if (this.imageHeader.getPreviewSize() != null && !this.skippedPreview) {
+            JXLOptions previewOptions = new JXLOptions(this.options);
             previewOptions.parseOnly = true;
-            Frame frame = new Frame(bitreader, imageHeader, loggers, previewOptions);
+            Frame frame = new Frame(this.bitreader, this.imageHeader, loggers, previewOptions);
             frame.readFrameHeader();
             frame.readTOC();
             frame.skipFrameData();
-            skippedPreview = true;
+            this.skippedPreview = true;
         }
 
         OpsinInverseMatrix matrix = null;
-        if (imageHeader.isXYBEncoded()) {
-            ColorEncodingBundle bundle = imageHeader.getColorEncoding();
-            matrix = imageHeader.getOpsinInverseMatrix().getMatrix(bundle.prim, bundle.white);
+        if (this.imageHeader.isXYBEncoded()) {
+            ColorEncodingBundle bundle = this.imageHeader.getColorEncoding();
+            matrix = this.imageHeader.getOpsinInverseMatrix().getMatrix(bundle.prim, bundle.white);
         }
 
         FrameHeader header;
 
         do {
-            Frame frame = new Frame(bitreader, imageHeader, loggers, options);
+            Frame frame = new Frame(this.bitreader, this.imageHeader, loggers, this.options);
             header = frame.readFrameHeader();
-            if (totalFrames++ == 0) {
+            if (this.totalFrames++ == 0) {
                 loggers.log(Loggers.LOG_INFO, "    Lossless: %s",
-                    header.encoding == FrameFlags.VARDCT || imageHeader.isXYBEncoded() ? "No" : "Possibly");
+                    header.encoding == FrameFlags.VARDCT || this.imageHeader.isXYBEncoded() ? "No" : "Possibly");
             }
             frame.printDebugInfo();
             loggers.log(Loggers.LOG_TRACE, "%s", header);
             frame.readTOC();
-            if (options.parseOnly) {
+            if (this.options.parseOnly) {
                 frame.skipFrameData();
                 continue;
             }
-            if (lfBuffer[header.lfLevel] == null && (header.flags & FrameFlags.USE_LF_FRAME) != 0)
+            if (this.lfBuffer[header.lfLevel] == null && (header.flags & FrameFlags.USE_LF_FRAME) != 0) {
                 throw new InvalidBitstreamException("LF Level too large");
-            frame.decodeFrame(lfBuffer[header.lfLevel]);
-            if (header.lfLevel > 0)
-                lfBuffer[header.lfLevel - 1] = frame.getBuffer();
-            if (header.type == FrameFlags.LF_FRAME)
+            }
+            frame.decodeFrame(this.lfBuffer[header.lfLevel]);
+            if (header.lfLevel > 0) {
+                this.lfBuffer[header.lfLevel - 1] = frame.getBuffer();
+            }
+            if (header.type == FrameFlags.LF_FRAME) {
                 continue;
+            }
             boolean save = (header.saveAsReference != 0 || header.duration == 0)
                 && !header.isLast && header.type != FrameFlags.LF_FRAME;
             if (frame.isVisible()) {
-                visibleFrames++;
-                invisibleFrames = 0;
+                this.visibleFrames++;
+                this.invisibleFrames = 0;
             } else {
-                invisibleFrames++;
+                this.invisibleFrames++;
             }
             frame.upsample();
-            frame.initializeNoise((visibleFrames << 32) | invisibleFrames);
+            frame.initializeNoise((this.visibleFrames << 32) | this.invisibleFrames);
             if (save && header.saveBeforeCT) {
-                reference[header.saveAsReference] = Stream.of(frame.getBuffer()).map(
+                this.reference[header.saveAsReference] = Stream.of(frame.getBuffer()).map(
                     b -> new ImageBuffer(b)).toArray(ImageBuffer[]::new);
             }
-            computePatches(frame);
+            this.computePatches(frame);
             frame.renderSplines();
             frame.synthesizeNoise();
-            performColorTransforms(matrix, frame);
-            if (header.encoding == FrameFlags.VARDCT && options.renderVarblocks)
+            this.performColorTransforms(matrix, frame);
+            if (header.encoding == FrameFlags.VARDCT && this.options.renderVarblocks) {
                 frame.drawVarblocks();
-            if (canvas[0] == null) {
-                for (int c = 0; c < canvas.length; c++)
-                    canvas[c] = new ImageBuffer(frame.getBuffer()[0].getType(), size.height, size.width);
+            }
+            if (this.canvas[0] == null) {
+                for (int c = 0; c < this.canvas.length; c++) {
+                    this.canvas[c] = new ImageBuffer(frame.getBuffer()[0].getType(), size.height, size.width);
+                }
             }
             if (header.type == FrameFlags.REGULAR_FRAME || header.type == FrameFlags.SKIP_PROGRESSIVE) {
                 boolean found = false;
                 for (int i = 0; i < 4; i++) {
-                    if (reference[i] == canvas && i != header.saveAsReference) {
+                    if (this.reference[i] == this.canvas && i != header.saveAsReference) {
                         found = true;
                         break;
                     }
                 }
-                if (found)
-                    canvas = Stream.of(canvas).map(b -> new ImageBuffer(b)).toArray(ImageBuffer[]::new);
-                blendFrame(canvas, frame);
+                if (found) {
+                    this.canvas = Stream.of(this.canvas).map(b -> new ImageBuffer(b)).toArray(ImageBuffer[]::new);
+                }
+                this.blendFrame(this.canvas, frame);
             }
-            if (save && !header.saveBeforeCT)
-                reference[header.saveAsReference] = canvas;
+            if (save && !header.saveBeforeCT) {
+                this.reference[header.saveAsReference] = this.canvas;
+            }
         } while (!header.isLast && header.duration == 0);
 
-        bitreader.zeroPadToByte();
-        byte[] drain = bitreader.drainCache();
-        if (drain != null)
-            demuxer.pushBack(drain);
-        while ((drain = in.drain()) != null)
-            demuxer.pushBack(drain);
+        this.bitreader.zeroPadToByte();
+        byte[] drain = this.bitreader.drainCache();
+        if (drain != null) {
+            this.demuxer.pushBack(drain);
+        }
+        while ((drain = this.in.drain()) != null) {
+            this.demuxer.pushBack(drain);
+        }
 
-        if (options.parseOnly)
+        if (this.options.parseOnly) {
             return null;
+        }
 
-        int orientation = imageHeader.getOrientation();
+        int orientation = this.imageHeader.getOrientation();
 
-        ImageBuffer[] orientedCanvas = new ImageBuffer[canvas.length];
-        for (int i = 0; i < orientedCanvas.length; i++)
-            orientedCanvas[i] = transposeBuffer(canvas[i], orientation);
+        ImageBuffer[] orientedCanvas = new ImageBuffer[this.canvas.length];
+        for (int i = 0; i < orientedCanvas.length; i++) {
+            orientedCanvas[i] = transposeBuffer(this.canvas[i], orientation);
+        }
 
-        return new JXLImage(orientedCanvas, imageHeader);
+        return new JXLImage(orientedCanvas, this.imageHeader);
     }
 }

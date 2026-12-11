@@ -13,7 +13,7 @@ public interface ExceptionalConsumer<T>
     public default void accept(T t)
     {
         try {
-            consumeExceptionally(t);
+            this.consumeExceptionally(t);
         } catch (Throwable ex) {
             FunctionalHelper.sneakyThrow(ex);
         }

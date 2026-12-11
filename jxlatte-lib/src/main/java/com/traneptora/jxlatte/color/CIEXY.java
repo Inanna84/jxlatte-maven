@@ -25,10 +25,12 @@ public class CIEXY
 
     public static boolean matches(CIEXY a, CIEXY b)
     {
-        if (a == b)
+        if (a == b) {
             return true;
-        if (a == null || b == null)
+        }
+        if (a == null || b == null) {
             return false;
+        }
         return a.matches(b);
     }
 
@@ -48,27 +50,29 @@ public class CIEXY
 
     public boolean matches(CIEXY xy)
     {
-        return Math.abs(x - xy.x) + Math.abs(y - xy.y) < 1e-4f;
+        return Math.abs(this.x - xy.x) + Math.abs(this.y - xy.y) < 1e-4f;
     }
 
     @Override
     public String toString()
     {
-        return String.format("CIEXY [x=%s, y=%s]", x, y);
+        return String.format("CIEXY [x=%s, y=%s]", this.x, this.y);
     }
 
+    @Override
     public boolean equals(Object another)
     {
-        if (another == null || !another.getClass().equals(this.getClass()))
+        if (another == null || !another.getClass().equals(this.getClass())) {
             return false;
+        }
         CIEXY other = (CIEXY)another;
-        return Float.floatToRawIntBits(x) == Float.floatToRawIntBits(other.x)
-            && Float.floatToRawIntBits(y) == Float.floatToRawIntBits(other.y);
+        return Float.floatToRawIntBits(this.x) == Float.floatToRawIntBits(other.x)
+            && Float.floatToRawIntBits(this.y) == Float.floatToRawIntBits(other.y);
     }
 
     @Override
     public int hashCode()
     {
-        return Objects.hash(Float.hashCode(x), Float.hashCode(y));
+        return Objects.hash(Float.hashCode(this.x), Float.hashCode(this.y));
     }
 }

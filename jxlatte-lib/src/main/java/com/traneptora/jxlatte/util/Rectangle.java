@@ -35,31 +35,31 @@ public class Rectangle
 
     public Point computeLowerCorner()
     {
-        return new Point(origin.y + size.height, origin.x + size.width);
+        return new Point(this.origin.y + this.size.height, this.origin.x + this.size.width);
     }
 
     @Override
     public int hashCode()
     {
-        return Objects.hash(origin, size);
+        return Objects.hash(this.origin, this.size);
     }
 
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if ((obj == null) || (this.getClass() != obj.getClass())) {
             return false;
-        if (getClass() != obj.getClass())
-            return false;
+        }
         Rectangle other = (Rectangle)obj;
-        return Objects.equals(origin, other.origin) && Objects.equals(size, other.size);
+        return Objects.equals(this.origin, other.origin) && Objects.equals(this.size, other.size);
     }
 
     @Override
     public String toString()
     {
-        return String.format("Rect(origin=%s, size=%s)", origin, size);
+        return String.format("Rect(origin=%s, size=%s)", this.origin, this.size);
     }
 }

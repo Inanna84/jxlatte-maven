@@ -26,10 +26,12 @@ public class ModularChannel
             int x = (4 * a - 3 * c - b + 6) / 12;
             int d = 2 * (a - b);
             int e = 2 * (b - c);
-            if ((x - (x & 1)) > d)
+            if ((x - (x & 1)) > d) {
                 x = d + 1;
-            if ((x + (x & 1)) > e)
+            }
+            if ((x + (x & 1)) > e) {
                 x = e;
+            }
             return x;
         }
 
@@ -37,10 +39,12 @@ public class ModularChannel
             int x = (4 * a - 3 * c - b - 6) / 12;
             int d = 2 * (a - b);
             int e = 2 * (b - c);
-            if ((x + (x & 1)) < d)
+            if ((x + (x & 1)) < d) {
                 x = d - 1;
-            if ((x - (x & 1)) < e)
+            }
+            if ((x - (x & 1)) < e) {
                 x = e;
+            }
             return x;
         }
 
@@ -56,8 +60,9 @@ public class ModularChannel
         ret.decoded = channel.decoded;
         if (channel.buffer != null) {
             ret.allocate();
-            for (int y = 0; y < ret.size.height; y++)
+            for (int y = 0; y < ret.size.height; y++) {
                 System.arraycopy(channel.buffer[y], 0, ret.buffer[y], 0, ret.size.width);
+            }
         }
 
         return ret;
@@ -92,12 +97,13 @@ public class ModularChannel
 
     public void allocate()
     {
-        if (buffer != null)
+        if (this.buffer != null) {
             return;
-        if (size.height == 0 || size.width == 0) {
-            buffer = new int[0][];
+        }
+        if (this.size.height == 0 || this.size.width == 0) {
+            this.buffer = new int[0][];
         } else {
-            buffer = new int[size.height][size.width];
+            this.buffer = new int[this.size.height][this.size.width];
         }
     }
 
@@ -191,54 +197,54 @@ public class ModularChannel
                 return 0;
 
             case 1:
-                return west(buffer, y, x);
+                return west(this.buffer, y, x);
 
             case 2:
-                return north(buffer, y, x);
+                return north(this.buffer, y, x);
 
             case 3:
-                return (west(buffer, y, x) + north(buffer, y, x)) / 2L;
+                return (west(this.buffer, y, x) + north(this.buffer, y, x)) / 2L;
 
             case 4:
-                w = west(buffer, y, x);
-                n = north(buffer, y, x);
-                nw = northWest(buffer, y, x);
+                w = west(this.buffer, y, x);
+                n = north(this.buffer, y, x);
+                nw = northWest(this.buffer, y, x);
                 return Math.abs(n - nw) < Math.abs(w - nw) ? w : n;
 
             case 5:
-                w = west(buffer, y, x);
-                n = north(buffer, y, x);
-                v = w + n - northWest(buffer, y, x);
+                w = west(this.buffer, y, x);
+                n = north(this.buffer, y, x);
+                v = w + n - northWest(this.buffer, y, x);
                 return MathHelper.clamp(v, n, w);
 
             case 6:
-                return (pred[y][x] + 3L) >> 3;
+                return (this.pred[y][x] + 3L) >> 3;
 
             case 7:
-                return northEast(buffer, y, x);
+                return northEast(this.buffer, y, x);
 
             case 8:
-                return northWest(buffer, y, x);
+                return northWest(this.buffer, y, x);
 
             case 9:
-                return westWest(buffer, y, x);
+                return westWest(this.buffer, y, x);
 
             case 10:
-                return (west(buffer, y, x) + northWest(buffer, y, x)) / 2L;
+                return (west(this.buffer, y, x) + northWest(this.buffer, y, x)) / 2L;
 
             case 11:
-                return (north(buffer, y, x) + northWest(buffer, y, x)) / 2L;
+                return (north(this.buffer, y, x) + northWest(this.buffer, y, x)) / 2L;
 
             case 12:
-                return (north(buffer, y, x) + northEast(buffer, y, x)) / 2L;
+                return (north(this.buffer, y, x) + northEast(this.buffer, y, x)) / 2L;
 
             case 13:
-                return (6L * north(buffer, y, x)
-                    - 2L * northNorth(buffer, y, x)
-                    + 7L * west(buffer, y, x)
-                    + westWest(buffer, y, x)
-                    + northEastEast(buffer, y, x)
-                    + 3L * northEast(buffer, y, x)
+                return (6L * north(this.buffer, y, x)
+                    - 2L * northNorth(this.buffer, y, x)
+                    + 7L * west(this.buffer, y, x)
+                    + westWest(this.buffer, y, x)
+                    + northEastEast(this.buffer, y, x)
+                    + 3L * northEast(this.buffer, y, x)
                     + 8L) / 16L;
 
             default:
@@ -248,55 +254,63 @@ public class ModularChannel
 
     private int prePredictWP(WPParams wpParams, int y, int x)
     {
-        long n3 = north(buffer, y, x) << 3;
-        long nw3 = northWest(buffer, y, x) << 3;
-        long ne3 = northEast(buffer, y, x) << 3;
-        long w3 = west(buffer, y, x) << 3;
-        long nn3 = northNorth(buffer, y, x) << 3;
-        long tN = errorNorth(trueError, y, x);
-        long tW = errorWest(trueError, y, x);
-        long tNE = errorNorthEast(trueError, y, x);
-        long tNW = errorNorthWest(trueError, y, x);
-        subpred[0] = w3 + ne3 - n3;
-        subpred[1] = n3 - (((tW + tN + tNE) * wpParams.param1) >> 5);
-        subpred[2] = w3 - (((tW + tN + tNW) * wpParams.param2) >> 5);
-        subpred[3] = n3 - ((tNW * wpParams.param3a
+        long n3 = north(this.buffer, y, x) << 3;
+        long nw3 = northWest(this.buffer, y, x) << 3;
+        long ne3 = northEast(this.buffer, y, x) << 3;
+        long w3 = west(this.buffer, y, x) << 3;
+        long nn3 = northNorth(this.buffer, y, x) << 3;
+        long tN = errorNorth(this.trueError, y, x);
+        long tW = errorWest(this.trueError, y, x);
+        long tNE = errorNorthEast(this.trueError, y, x);
+        long tNW = errorNorthWest(this.trueError, y, x);
+        this.subpred[0] = w3 + ne3 - n3;
+        this.subpred[1] = n3 - (((tW + tN + tNE) * wpParams.param1) >> 5);
+        this.subpred[2] = w3 - (((tW + tN + tNW) * wpParams.param2) >> 5);
+        this.subpred[3] = n3 - ((tNW * wpParams.param3a
             + tN * wpParams.param3b
             + tNE * wpParams.param3c
             + (nn3 - n3) * wpParams.param3d
             + (nw3 - w3) * wpParams.param3e) >> 5);
         int wSum = 0;
         for (int e = 0; e < 4; e++) {
-            long eSum = errorNorth(error[e], y, x) + errorWest(error[e], y, x) + errorNorthWest(error[e], y, x)
-                + errorWestWest(error[e], y, x) + errorNorthEast(error[e], y, x);
-            if (x + 1 == size.width)
-                eSum += errorWest(error[e], y, x);
+            long eSum =
+                errorNorth(this.error[e], y, x) + errorWest(this.error[e], y, x) + errorNorthWest(this.error[e], y, x)
+                    + errorWestWest(this.error[e], y, x) + errorNorthEast(this.error[e], y, x);
+            if (x + 1 == this.size.width) {
+                eSum += errorWest(this.error[e], y, x);
+            }
             eSum &= 0xffffffffL;
             int shift = MathHelper.floorLog1p(eSum) - 5;
-            if (shift < 0)
+            if (shift < 0) {
                 shift = 0;
-            weight[e] = 4 + ((wpParams.weight[e] * oneL24OverKP1[(int)(eSum >>> shift)]) >>> shift);
-            wSum += weight[e];
+            }
+            this.weight[e] = 4 + ((wpParams.weight[e] * oneL24OverKP1[(int)(eSum >>> shift)]) >>> shift);
+            wSum += this.weight[e];
         }
         int logWeight = MathHelper.floorLog1p(wSum - 1) - 4;
         wSum = 0;
         for (int e = 0; e < 4; e++) {
-            weight[e] >>>= logWeight;
-            wSum += weight[e];
+            this.weight[e] >>>= logWeight;
+            wSum += this.weight[e];
         }
         long s = (wSum >>> 1) - 1L;
-        for (int e = 0; e < 4; e++)
-            s += subpred[e] * weight[e];
-        pred[y][x] = (s * oneL24OverKP1[wSum - 1]) >> 24;
-        if (((tN ^ tW) | (tN ^ tNW)) <= 0)
-            pred[y][x] = MathHelper.clamp(pred[y][x], w3, n3, ne3);
+        for (int e = 0; e < 4; e++) {
+            s += this.subpred[e] * this.weight[e];
+        }
+        this.pred[y][x] = (s * oneL24OverKP1[wSum - 1]) >> 24;
+        if (((tN ^ tW) | (tN ^ tNW)) <= 0) {
+            this.pred[y][x] = MathHelper.clamp(this.pred[y][x], w3, n3, ne3);
+        }
         long maxError = tW;
-        if (Math.abs(tN) > Math.abs(maxError))
+        if (Math.abs(tN) > Math.abs(maxError)) {
             maxError = tN;
-        if (Math.abs(tNW) > Math.abs(maxError))
+        }
+        if (Math.abs(tNW) > Math.abs(maxError)) {
             maxError = tNW;
-        if (Math.abs(tNE) > Math.abs(maxError))
+        }
+        if (Math.abs(tNE) > Math.abs(maxError)) {
             maxError = tNE;
+        }
         return (int)maxError;
     }
 
@@ -317,69 +331,77 @@ public class ModularChannel
                 return x;
 
             case 4:
-                return (int)Math.abs(north(buffer, y, x));
+                return (int)Math.abs(north(this.buffer, y, x));
 
             case 5:
-                return (int)Math.abs(west(buffer, y, x));
+                return (int)Math.abs(west(this.buffer, y, x));
 
             case 6:
-                return (int)north(buffer, y, x);
+                return (int)north(this.buffer, y, x);
 
             case 7:
-                return (int)west(buffer, y, x);
+                return (int)west(this.buffer, y, x);
 
             case 8:
                 return (int)(x > 0
-                    ? west(buffer, y, x)
-                        - (west(buffer, y, x - 1) + north(buffer, y, x - 1) - northWest(buffer, y, x - 1))
-                    : west(buffer, y, x));
+                    ? west(this.buffer, y, x)
+                        - (west(this.buffer, y, x - 1) + north(this.buffer, y, x - 1)
+                            - northWest(this.buffer, y, x - 1))
+                    : west(this.buffer, y, x));
 
             case 9:
-                return (int)(west(buffer, y, x) + north(buffer, y, x) - northWest(buffer, y, x));
+                return (int)(west(this.buffer, y, x) + north(this.buffer, y, x) - northWest(this.buffer, y, x));
 
             case 10:
-                return (int)(west(buffer, y, x) - northWest(buffer, y, x));
+                return (int)(west(this.buffer, y, x) - northWest(this.buffer, y, x));
 
             case 11:
-                return (int)(northWest(buffer, y, x) - north(buffer, y, x));
+                return (int)(northWest(this.buffer, y, x) - north(this.buffer, y, x));
 
             case 12:
-                return (int)(north(buffer, y, x) - northEast(buffer, y, x));
+                return (int)(north(this.buffer, y, x) - northEast(this.buffer, y, x));
 
             case 13:
-                return (int)(north(buffer, y, x) - northNorth(buffer, y, x));
+                return (int)(north(this.buffer, y, x) - northNorth(this.buffer, y, x));
 
             case 14:
-                return (int)(west(buffer, y, x) - westWest(buffer, y, x));
+                return (int)(west(this.buffer, y, x) - westWest(this.buffer, y, x));
 
             case 15:
                 return maxError;
 
             default:
-                if (k - 16 >= 4 * channelIndex)
+                if (k - 16 >= 4 * channelIndex) {
                     return 0;
+                }
                 int k2 = 16;
                 for (int j = channelIndex - 1; j >= 0; j--) {
                     ModularChannel channel = parent.getChannel(j);
-                    if (!size.equals(channel.size) || vshift != channel.vshift || hshift != channel.hshift)
+                    if (!this.size.equals(channel.size) || this.vshift != channel.vshift
+                        || this.hshift != channel.hshift) {
                         continue;
+                    }
                     if (k2 + 4 <= k) {
                         k2 += 4;
                         continue;
                     }
                     long rC = channel.buffer[y][x];
-                    if (k2++ == k)
+                    if (k2++ == k) {
                         return (int)Math.abs(rC);
-                    if (k2++ == k)
+                    }
+                    if (k2++ == k) {
                         return (int)rC;
+                    }
                     long rW = x > 0 ? channel.buffer[y][x - 1] : 0;
                     long rN = y > 0 ? channel.buffer[y - 1][x] : rW;
                     long rNW = x > 0 && y > 0 ? channel.buffer[y - 1][x - 1] : rW;
                     long rG = rC - MathHelper.clamp(rW + rN - rNW, rN, rW);
-                    if (k2++ == k)
+                    if (k2++ == k) {
                         return (int)Math.abs(rG);
-                    if (k2++ == k)
+                    }
+                    if (k2++ == k) {
                         return (int)rG;
+                    }
                 }
 
                 return 0;
@@ -390,53 +412,57 @@ public class ModularChannel
         int streamIndex, WPParams wpParams, int y, int x)
     {
         int maxError;
-        if (wpParams != null)
-            maxError = prePredictWP(wpParams, y, x);
-        else
+        if (wpParams != null) {
+            maxError = this.prePredictWP(wpParams, y, x);
+        } else {
             maxError = 0;
-        return k -> propertyExpand(parent, channelIndex, streamIndex, wpParams, k, maxError, y, x);
+        }
+        return k -> this.propertyExpand(parent, channelIndex, streamIndex, wpParams, k, maxError, y, x);
     }
 
     public boolean decode(Bitreader reader, EntropyStream stream, WPParams wpParams, MATree tree,
         ModularStream parent, int channelIndex, int streamIndex, int distMultiplier, Loggers loggers)
         throws IOException
     {
-        if (decoded)
+        if (this.decoded) {
             throw new IllegalStateException("Channel decoded twice");
-        decoded = true;
-        allocate();
-        boolean useWP = forceWP || tree.usesWeightedPredictor();
-        if (useWP) {
-            error = new long[4][2][size.width];
-            trueError = new int[2][size.width];
-            pred = new long[size.height][size.width];
-            subpred = new long[4];
-            weight = new int[4];
         }
-        if (!useWP)
+        this.decoded = true;
+        this.allocate();
+        boolean useWP = this.forceWP || tree.usesWeightedPredictor();
+        if (useWP) {
+            this.error = new long[4][2][this.size.width];
+            this.trueError = new int[2][this.size.width];
+            this.pred = new long[this.size.height][this.size.width];
+            this.subpred = new long[4];
+            this.weight = new int[4];
+        }
+        if (!useWP) {
             wpParams = null;
-        for (int y = 0; y < size.height; y++) {
+        }
+        for (int y = 0; y < this.size.height; y++) {
             MATree refinedTree = tree.compactify(channelIndex, streamIndex, y);
-            for (int x = 0; x < size.width; x++) {
-                MATree leafNode = refinedTree.walk(getWalkFunction(parent, channelIndex, streamIndex, wpParams, y, x));
+            for (int x = 0; x < this.size.width; x++) {
+                MATree leafNode =
+                    refinedTree.walk(this.getWalkFunction(parent, channelIndex, streamIndex, wpParams, y, x));
                 int packedDiff;
                 try {
                     int context = leafNode.getContext();
                     packedDiff = stream.readSymbol(reader, context, distMultiplier);
                 } catch (IOException ioe) {
                     loggers.log(Loggers.LOG_VERBOSE, "Error at y=%d, x=%d, h=%d, w=%d, c=%d, s=%d%n", y, x,
-                        size.height, size.width, channelIndex, streamIndex);
+                        this.size.height, this.size.width, channelIndex, streamIndex);
                     throw ioe;
                 }
                 int diff = MathHelper.unpackSigned(packedDiff) * leafNode.getMultiplier() + leafNode.getOffset();
-                int trueValue = diff + (int)prediction(y, x, leafNode.getPredictor());
-                buffer[y][x] = trueValue;
+                int trueValue = diff + (int)this.prediction(y, x, leafNode.getPredictor());
+                this.buffer[y][x] = trueValue;
                 if (useWP) {
                     long v3 = ((long)trueValue) << 3;
                     for (int e = 0; e < 4; e++) {
-                        error[e][y & 1][x] = (Math.abs(subpred[e] - v3) + 3L) >> 3;
+                        this.error[e][y & 1][x] = (Math.abs(this.subpred[e] - v3) + 3L) >> 3;
                     }
-                    trueError[y & 1][x] = (int)(pred[y][x] - v3);
+                    this.trueError[y & 1][x] = (int)(this.pred[y][x] - v3);
                 }
             }
         }
@@ -445,7 +471,7 @@ public class ModularChannel
 
     public boolean isDecoded()
     {
-        return decoded;
+        return this.decoded;
     }
 
     public static ModularChannel inverseHorizontalSqueeze(ModularChannel channel,
@@ -453,8 +479,9 @@ public class ModularChannel
     {
         if (channel.size.width != orig.size.width + res.size.width
             || (orig.size.width != res.size.width && orig.size.width != 1 + res.size.width)
-            || channel.size.height != orig.size.height || res.size.height != orig.size.height)
+            || channel.size.height != orig.size.height || res.size.height != orig.size.height) {
             throw new IllegalArgumentException("Corrupted squeeze transform");
+        }
         channel.allocate();
         for (int y = 0; y < channel.size.height; y++) {
             for (int x = 0; x < res.size.width; x++) {
@@ -470,8 +497,9 @@ public class ModularChannel
         }
         if (orig.size.width > res.size.width) {
             final int xs = 2 * res.size.width;
-            for (int y = 0; y < channel.size.height; y++)
+            for (int y = 0; y < channel.size.height; y++) {
                 channel.buffer[y][xs] = orig.buffer[y][res.size.width];
+            }
         }
 
         return channel;
@@ -482,8 +510,9 @@ public class ModularChannel
     {
         if (channel.size.height != orig.size.height + res.size.height
             || (orig.size.height != res.size.height && orig.size.height != 1 + res.size.height)
-            || channel.size.width != orig.size.width || res.size.width != orig.size.width)
+            || channel.size.width != orig.size.width || res.size.width != orig.size.width) {
             throw new IllegalStateException("Corrupted squeeze transform");
+        }
 
         channel.allocate();
         for (int y = 0; y < res.size.height; y++) {
@@ -498,9 +527,10 @@ public class ModularChannel
                 channel.buffer[2 * y + 1][x] = first - diff;
             }
         }
-        if (orig.size.height > res.size.height)
+        if (orig.size.height > res.size.height) {
             System.arraycopy(orig.buffer[res.size.height], 0, channel.buffer[2 * res.size.height],
                 0, channel.size.width);
+        }
 
         return channel;
     }
@@ -509,6 +539,6 @@ public class ModularChannel
     public String toString()
     {
         return String.format("%s [decoded=%s, size=%s, vshift=%s, hshift=%s, origin=%s, forceWP=%s]",
-            "ModularChannel", decoded, size, vshift, hshift, origin, forceWP);
+            "ModularChannel", this.decoded, this.size, this.vshift, this.hshift, this.origin, this.forceWP);
     }
 }

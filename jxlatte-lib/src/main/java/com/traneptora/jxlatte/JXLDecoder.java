@@ -37,8 +37,8 @@ public class JXLDecoder
 
     public JXLDecoder(InputStream in, JXLOptions options)
     {
-        demuxer = new Demuxer(in);
-        decoder = new JXLCodestreamDecoder(new PushbackInputStream(demuxer), options, demuxer);
+        this.demuxer = new Demuxer(in);
+        this.decoder = new JXLCodestreamDecoder(new PushbackInputStream(this.demuxer), options, this.demuxer);
     }
 
     /**
@@ -50,33 +50,34 @@ public class JXLDecoder
     public ImageHeader readHeader()
         throws IOException
     {
-        if (!headerRead) {
-            demuxer.reset();
-            headerRead = true;
+        if (!this.headerRead) {
+            this.demuxer.reset();
+            this.headerRead = true;
         }
-        return decoder.readHeader();
+        return this.decoder.readHeader();
     }
 
     public JXLImage decode()
         throws IOException
     {
         // don't reset the demuxer if the header was already read, as decoding continues after the header
-        if (!headerRead)
-            demuxer.reset();
-        headerRead = false;
-        return decoder.decode();
+        if (!this.headerRead) {
+            this.demuxer.reset();
+        }
+        this.headerRead = false;
+        return this.decoder.decode();
     }
 
     public boolean atEnd()
         throws IOException
     {
-        return decoder.atEnd();
+        return this.decoder.atEnd();
     }
 
     @Override
     public void close()
         throws IOException
     {
-        demuxer.close();
+        this.demuxer.close();
     }
 }

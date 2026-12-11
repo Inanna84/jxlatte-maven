@@ -19,24 +19,24 @@ public class WPParams
         throws IOException
     {
         if (reader.readBool()) {
-            param1 = 16;
-            param2 = 10;
-            param3a = param3b = param3c = 7;
-            param3d = param3e = 0;
-            weight[0] = 13;
-            weight[1] = weight[2] = weight[3] = 12;
+            this.param1 = 16;
+            this.param2 = 10;
+            this.param3a = this.param3b = this.param3c = 7;
+            this.param3d = this.param3e = 0;
+            this.weight[0] = 13;
+            this.weight[1] = this.weight[2] = this.weight[3] = 12;
         } else {
-            param1 = reader.readBits(5);
-            param2 = reader.readBits(5);
-            param3a = reader.readBits(5);
-            param3b = reader.readBits(5);
-            param3c = reader.readBits(5);
-            param3d = reader.readBits(5);
-            param3e = reader.readBits(5);
-            weight[0] = reader.readBits(4);
-            weight[1] = reader.readBits(4);
-            weight[2] = reader.readBits(4);
-            weight[3] = reader.readBits(4);
+            this.param1 = reader.readBits(5);
+            this.param2 = reader.readBits(5);
+            this.param3a = reader.readBits(5);
+            this.param3b = reader.readBits(5);
+            this.param3c = reader.readBits(5);
+            this.param3d = reader.readBits(5);
+            this.param3e = reader.readBits(5);
+            this.weight[0] = reader.readBits(4);
+            this.weight[1] = reader.readBits(4);
+            this.weight[2] = reader.readBits(4);
+            this.weight[3] = reader.readBits(4);
         }
     }
 }

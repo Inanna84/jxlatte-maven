@@ -26,8 +26,9 @@ public class Loggers
 
     private static Object deepToThing(Object arg)
     {
-        if (arg == null)
+        if (arg == null) {
             return "null";
+        }
         if (arg.getClass().isArray()) {
             Class<?> argClass = arg.getClass();
             Class<?> componentType = argClass.getComponentType();
@@ -53,15 +54,16 @@ public class Loggers
 
     public void log(int logLevel, String format, Object... args)
     {
-        if (logLevel > options.verbosity)
+        if (logLevel > this.options.verbosity) {
             return;
+        }
         Object[] things = Stream.of(args).map(Loggers::deepToThing).toArray();
-        err.println(String.format(format, things));
-        err.flush();
+        this.err.println(String.format(format, things));
+        this.err.flush();
     }
 
     public void log(int logLevel, Object arg)
     {
-        log(logLevel, "%s", arg);
+        this.log(logLevel, "%s", arg);
     }
 }

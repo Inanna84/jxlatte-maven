@@ -98,36 +98,39 @@ public class ImageHeader
 
     private static int getICCContext(byte[] buffer, int index)
     {
-        if (index <= 128)
+        if (index <= 128) {
             return 0;
-        int b1 = (int)buffer[index - 1] & 0xFF;
-        int b2 = (int)buffer[index - 2] & 0xFF;
+        }
+        int b1 = buffer[index - 1] & 0xFF;
+        int b2 = buffer[index - 2] & 0xFF;
         int p1, p2;
-        if (b1 >= 'a' && b1 <= 'z' || b1 >= 'A' && b1 <= 'Z')
+        if (b1 >= 'a' && b1 <= 'z' || b1 >= 'A' && b1 <= 'Z') {
             p1 = 0;
-        else if (b1 >= '0' && b1 <= '9' || b1 == '.' || b1 == ',')
+        } else if (b1 >= '0' && b1 <= '9' || b1 == '.' || b1 == ',') {
             p1 = 1;
-        else if (b1 <= 1)
+        } else if (b1 <= 1) {
             p1 = 2 + b1;
-        else if (b1 > 1 && b1 < 16)
+        } else if (b1 > 1 && b1 < 16) {
             p1 = 4;
-        else if (b1 > 240 && b1 < 255)
+        } else if (b1 > 240 && b1 < 255) {
             p1 = 5;
-        else if (b1 == 255)
+        } else if (b1 == 255) {
             p1 = 6;
-        else
+        } else {
             p1 = 7;
+        }
 
-        if (b2 >= 'a' && b2 <= 'z' || b2 >= 'A' && b2 <= 'Z')
+        if (b2 >= 'a' && b2 <= 'z' || b2 >= 'A' && b2 <= 'Z') {
             p2 = 0;
-        else if (b2 >= '0' && b2 <= '9' || b2 == '.' || b2 == ',')
+        } else if (b2 >= '0' && b2 <= '9' || b2 == '.' || b2 == ',') {
             p2 = 1;
-        else if (b2 < 16)
+        } else if (b2 < 16) {
             p2 = 2;
-        else if (b2 > 240)
+        } else if (b2 > 240) {
             p2 = 3;
-        else
+        } else {
             p2 = 4;
+        }
 
         return 1 + p1 + 8 * p2;
     }
@@ -166,27 +169,31 @@ public class ImageHeader
     {
         int height, width;
         boolean div8 = reader.readBool();
-        if (div8)
+        if (div8) {
             height = (1 + reader.readBits(5)) << 3;
-        else
+        } else {
             height = reader.readU32(1, 9, 1, 13, 1, 18, 1, 30);
+        }
         int ratio = reader.readBits(3);
         if (ratio != 0) {
             width = getWidthFromRatio(ratio, height);
         } else {
-            if (div8)
+            if (div8) {
                 width = (1 + reader.readBits(5)) << 3;
-            else
+            } else {
                 width = reader.readU32(1, 9, 1, 13, 1, 18, 1, 30);
+            }
         }
 
         long maxDim = level <= 5 ? 1L << 18 : 1L << 28;
         long maxTimes = level <= 5 ? 1L << 30 : 1L << 40;
 
-        if (width > maxDim || height > maxDim)
+        if (width > maxDim || height > maxDim) {
             throw new InvalidBitstreamException(String.format("Width or height too large: %d, %d", width, height));
-        if ((long)width * (long)height > maxTimes)
+        }
+        if ((long)width * (long)height > maxTimes) {
             throw new InvalidBitstreamException(String.format("Width times height too large: %d, %d", width, height));
+        }
 
         return new Dimension(height, width);
     }
@@ -196,23 +203,26 @@ public class ImageHeader
     {
         int height, width;
         boolean div8 = reader.readBool();
-        if (div8)
+        if (div8) {
             height = reader.readU32(16, 0, 32, 0, 1, 5, 33, 9);
-        else
+        } else {
             height = reader.readU32(1, 6, 65, 8, 321, 10, 1345, 12);
+        }
         int ratio = reader.readBits(3);
         if (ratio != 0) {
             width = getWidthFromRatio(ratio, height);
         } else {
-            if (div8)
+            if (div8) {
                 width = reader.readU32(16, 0, 32, 0, 1, 5, 33, 9);
-            else
+            } else {
                 width = reader.readU32(1, 6, 65, 8, 321, 10, 1345, 12);
+            }
         }
 
-        if (width > 4096 || height > 4096)
+        if (width > 4096 || height > 4096) {
             throw new InvalidBitstreamException(String.format("preview width or preview height too large: %d, %d",
                 width, height));
+        }
 
         return new Dimension(height, width);
     }
@@ -221,8 +231,9 @@ public class ImageHeader
         throws IOException
     {
         ImageHeader header = new ImageHeader();
-        if (reader.readBits(16) != CODESTREAM_HEADER)
+        if (reader.readBits(16) != CODESTREAM_HEADER) {
             throw new InvalidBitstreamException(String.format("Not a JXL Codestream: 0xFF0A magic mismatch"));
+        }
         header.setLevel(level);
         header.encodedSize = readSizeHeader(reader, level);
 
@@ -232,22 +243,26 @@ public class ImageHeader
         if (extraFields) {
             header.orientation = 1 + reader.readBits(3);
             // have intrinsic size
-            if (reader.readBool())
+            if (reader.readBool()) {
                 header.intrinsicSize = readSizeHeader(reader, level);
+            }
             // have preview header
-            if (reader.readBool())
+            if (reader.readBool()) {
                 header.previewSize = readPreviewHeader(reader);
+            }
             // have animation header
-            if (reader.readBool())
+            if (reader.readBool()) {
                 header.animationHeader = AnimationHeader.read(reader);
+            }
         } else {
             header.orientation = 1;
         }
 
-        if (header.orientation > 4)
+        if (header.orientation > 4) {
             header.orientedSize = header.encodedSize.asTransposed();
-        else
+        } else {
             header.orientedSize = header.encodedSize;
+        }
 
         if (allDefault) {
             header.bitDepth = new BitDepthHeader();
@@ -263,8 +278,9 @@ public class ImageHeader
             List<Integer> alphaIndices = new ArrayList<>(extraChannelCount);
             for (int i = 0; i < extraChannelCount; i++) {
                 header.extraChannelInfo[i] = new ExtraChannelInfo(reader);
-                if (header.extraChannelInfo[i].type == ExtraChannelType.ALPHA)
+                if (header.extraChannelInfo[i].type == ExtraChannelType.ALPHA) {
                     alphaIndices.add(i);
+                }
             }
             header.alphaIndices = alphaIndices.stream().mapToInt(Integer::intValue).toArray();
             header.xybEncoded = reader.readBool();
@@ -317,10 +333,12 @@ public class ImageHeader
             }
             header.encodedICC = new byte[encodedSize];
             EntropyStream iccDistribution = new EntropyStream(loggers, reader, 41);
-            for (int i = 0; i < encodedSize; i++)
+            for (int i = 0; i < encodedSize; i++) {
                 header.encodedICC[i] = (byte)iccDistribution.readSymbol(reader, getICCContext(header.encodedICC, i));
-            if (!iccDistribution.validateFinalState())
+            }
+            if (!iccDistribution.validateFinalState()) {
                 throw new InvalidBitstreamException("ICC Stream");
+            }
         }
         reader.zeroPadToByte();
 
@@ -357,148 +375,152 @@ public class ImageHeader
 
     public int getLevel()
     {
-        return level;
+        return this.level;
     }
 
     public Dimension getSize()
     {
-        return encodedSize;
+        return this.encodedSize;
     }
 
     public Dimension getIntrinsticSize()
     {
-        return intrinsicSize;
+        return this.intrinsicSize;
     }
 
     public Dimension getPreviewSize()
     {
-        return previewSize;
+        return this.previewSize;
     }
 
     public AnimationHeader getAnimationHeader()
     {
-        return animationHeader;
+        return this.animationHeader;
     }
 
     public int getOrientation()
     {
-        return orientation;
+        return this.orientation;
     }
 
     public BitDepthHeader getBitDepthHeader()
     {
-        return bitDepth;
+        return this.bitDepth;
     }
 
     public BitDepthHeader getBitDepthHeader(int channel)
     {
-        int color = getColorChannelCount();
-        if (channel < color)
-            return getBitDepthHeader();
-        return getExtraChannelInfo(channel - color).bitDepth;
+        int color = this.getColorChannelCount();
+        if (channel < color) {
+            return this.getBitDepthHeader();
+        }
+        return this.getExtraChannelInfo(channel - color).bitDepth;
     }
 
     public boolean modularUses16BitBuffers()
     {
-        return modular16bitBuffers;
+        return this.modular16bitBuffers;
     }
 
     public int getExtraChannelCount()
     {
-        return extraChannelInfo.length;
+        return this.extraChannelInfo.length;
     }
 
     public int getNumAlphaChannels()
     {
-        return alphaIndices != null ? alphaIndices.length : 0;
+        return this.alphaIndices != null ? this.alphaIndices.length : 0;
     }
 
     public boolean hasAlpha()
     {
-        return getNumAlphaChannels() > 0;
+        return this.getNumAlphaChannels() > 0;
     }
 
     public int getAlphaIndex(int alphaChannel)
     {
-        return alphaIndices[alphaChannel];
+        return this.alphaIndices[alphaChannel];
     }
 
     public int getColorChannelCount()
     {
-        return getColorEncoding().colorEncoding == ColorFlags.CE_GRAY ? 1 : 3;
+        return this.getColorEncoding().colorEncoding == ColorFlags.CE_GRAY ? 1 : 3;
     }
 
     public int getTotalChannelCount()
     {
-        return getExtraChannelCount() + getColorChannelCount();
+        return this.getExtraChannelCount() + this.getColorChannelCount();
     }
 
     public ExtraChannelInfo getExtraChannelInfo(int index)
     {
-        return extraChannelInfo[index];
+        return this.extraChannelInfo[index];
     }
 
     public ExtraChannelInfo getAlphaChannel(int alphaIndex)
     {
-        return getExtraChannelInfo(getAlphaIndex(alphaIndex));
+        return this.getExtraChannelInfo(this.getAlphaIndex(alphaIndex));
     }
 
     public boolean isXYBEncoded()
     {
-        return xybEncoded;
+        return this.xybEncoded;
     }
 
     public ColorEncodingBundle getColorEncoding()
     {
-        return colorEncoding;
+        return this.colorEncoding;
     }
 
     public ToneMapping getToneMapping()
     {
-        return toneMapping;
+        return this.toneMapping;
     }
 
     public Dimension getOrientedSize()
     {
-        return orientedSize;
+        return this.orientedSize;
     }
 
     public Extensions getExtensions()
     {
-        return extensions;
+        return this.extensions;
     }
 
     public OpsinInverseMatrix getOpsinInverseMatrix()
     {
-        return opsinInverseMatrix;
+        return this.opsinInverseMatrix;
     }
 
     public float[] getUp2Weights()
     {
-        return up2weights;
+        return this.up2weights;
     }
 
     public float[] getUp4Weights()
     {
-        return up4weights;
+        return this.up4weights;
     }
 
     public float[] getUp8Weights()
     {
-        return up8weights;
+        return this.up8weights;
     }
 
     public float[][][][][] getUpWeights()
     {
-        if (upWeights != null)
-            return upWeights;
-        upWeights = new float[3][][][][];
+        if (this.upWeights != null) {
+            return this.upWeights;
+        }
+        this.upWeights = new float[3][][][][];
         for (int l = 0; l < 3; l++) {
             int k = 1 << (l + 1);
-            float[] upKWeights = k == 8 ? getUp8Weights() : k == 4 ? getUp4Weights() : k == 2 ? getUp2Weights() : null;
-            if (upKWeights == null)
+            float[] upKWeights =
+                k == 8 ? this.getUp8Weights() : k == 4 ? this.getUp4Weights() : k == 2 ? this.getUp2Weights() : null;
+            if (upKWeights == null) {
                 throw new Error("Challenge Complete how did we get here");
-            upWeights[l] = new float[k][k][5][5];
+            }
+            this.upWeights[l] = new float[k][k][5][5];
             for (int ky = 0; ky < k; ky++) {
                 for (int kx = 0; kx < k; kx++) {
                     for (int iy = 0; iy < 5; iy++) {
@@ -508,70 +530,90 @@ public class ImageHeader
                             int x = i < j ? j : i;
                             int y = x ^ j ^ i;
                             int index = 5 * k * y / 2 - y * (y - 1) / 2 + x - y;
-                            upWeights[l][ky][kx][iy][ix] = upKWeights[index];
+                            this.upWeights[l][ky][kx][iy][ix] = upKWeights[index];
                         }
                     }
                 }
             }
         }
-        return upWeights;
+        return this.upWeights;
     }
 
     public void setLevel(int level)
         throws InvalidBitstreamException
     {
-        if (level != 5 && level != 10)
+        if (level != 5 && level != 10) {
             throw new InvalidBitstreamException();
+        }
         this.level = level;
     }
 
     private int getICCPrediction(byte[] buffer, int i)
     {
-        if (i <= 3)
+        if (i <= 3) {
             return buffer.length >>> (8 * (3 - i));
-        if (i == 8)
+        }
+        if (i == 8) {
             return 4;
-        if (i >= 12 && i <= 23)
+        }
+        if (i >= 12 && i <= 23) {
             return MNTRGB[i - 12];
-        if (i >= 36 && i <= 39)
+        }
+        if (i >= 36 && i <= 39) {
             return ACSP[i - 36];
+        }
         if (buffer[40] == 'A') {
-            if (i == 41 || i == 42)
+            if (i == 41 || i == 42) {
                 return 'P';
-            if (i == 43)
+            }
+            if (i == 43) {
                 return 'L';
+            }
         } else if (buffer[40] == 'M') {
-            if (i == 41)
+            if (i == 41) {
                 return 'S';
-            if (i == 42)
+            }
+            if (i == 42) {
                 return 'F';
-            if (i == 43)
+            }
+            if (i == 43) {
                 return 'T';
+            }
         } else if (buffer[40] == 'S') {
             if (buffer[41] == 'G') {
-                if (i == 42)
+                if (i == 42) {
                     return 'I';
-                if (i == 43)
+                }
+                if (i == 43) {
                     return 32;
+                }
             } else if (buffer[41] == 'U') {
-                if (i == 42)
+                if (i == 42) {
                     return 'N';
-                if (i == 43)
+                }
+                if (i == 43) {
                     return 'W';
+                }
             }
         }
-        if (i == 70)
+        if (i == 70) {
             return 246;
-        if (i == 71)
+        }
+        if (i == 71) {
             return 214;
-        if (i == 73)
+        }
+        if (i == 73) {
             return 1;
-        if (i == 78)
+        }
+        if (i == 78) {
             return 211;
-        if (i == 79)
+        }
+        if (i == 79) {
             return 45;
-        if (i >= 80 && i < 84)
+        }
+        if (i >= 80 && i < 84) {
             return buffer[i - 76];
+        }
 
         return 0;
     }
@@ -580,8 +622,9 @@ public class ImageHeader
     {
         final int height = MathHelper.ceilDiv(buffer.length, width);
         byte[] result = new byte[buffer.length];
-        for (int i = 0; i < buffer.length; i++)
+        for (int i = 0; i < buffer.length; i++) {
             result[(i % height) * width + (i / height)] = buffer[i];
+        }
         return result;
     }
 
@@ -589,49 +632,55 @@ public class ImageHeader
     public synchronized byte[] getDecodedICC()
         throws IOException
     {
-        if (decodedICC != null)
-            return decodedICC;
-        if (encodedICC == null)
+        if (this.decodedICC != null) {
+            return this.decodedICC;
+        }
+        if (this.encodedICC == null) {
             return null;
-        Bitreader commandReader = new Bitreader(new ByteArrayInputStream(encodedICC));
+        }
+        Bitreader commandReader = new Bitreader(new ByteArrayInputStream(this.encodedICC));
         int outputSize = commandReader.readICCVarint();
         int commandSize = commandReader.readICCVarint();
         // readICCVarint is always a multiple of bytes
         int commandStart = (int)(commandReader.getBitsCount() >> 3);
         int dataStart = commandStart + commandSize;
         Bitreader dataReader = new Bitreader(new ByteArrayInputStream(
-            encodedICC, dataStart, encodedICC.length - dataStart));
+            this.encodedICC, dataStart, this.encodedICC.length - dataStart));
         int headerSize = Math.min(128, outputSize);
-        decodedICC = new byte[outputSize];
+        this.decodedICC = new byte[outputSize];
         int resultPos = 0;
 
         // header section
         for (int i = 0; i < headerSize; i++) {
             int e = dataReader.readBits(8);
-            int p = getICCPrediction(decodedICC, i);
-            decodedICC[resultPos++] = (byte)((p + e) & 0xFF);
+            int p = this.getICCPrediction(this.decodedICC, i);
+            this.decodedICC[resultPos++] = (byte)((p + e) & 0xFF);
         }
-        if (resultPos == outputSize)
-            return decodedICC;
+        if (resultPos == outputSize) {
+            return this.decodedICC;
+        }
 
         // taglist section
         int tagCount = commandReader.readICCVarint() - 1;
         if (tagCount >= 0) {
-            for (int i = 24; i >= 0; i -= 8)
-                decodedICC[resultPos++] = (byte)((tagCount >>> i) & 0xFF);
+            for (int i = 24; i >= 0; i -= 8) {
+                this.decodedICC[resultPos++] = (byte)((tagCount >>> i) & 0xFF);
+            }
             int prevTagStart = 128 + tagCount * 12;
             int prevTagSize = 0;
             while (!commandReader.atEnd() && (commandReader.getBitsCount() >> 3) < dataStart) {
                 int command = commandReader.readBits(8);
                 int tagCode = command & 0x3F;
-                if (tagCode == 0)
+                if (tagCode == 0) {
                     break;
+                }
                 String tag;
                 byte[] tcr;
                 if (tagCode == 1) {
                     tcr = new byte[4];
-                    for (int i = 0; i < 4; i++)
+                    for (int i = 0; i < 4; i++) {
                         tcr[i] = (byte)dataReader.readBits(8);
+                    }
                     tag = new String(tcr, StandardCharsets.US_ASCII);
                 } else if (tagCode == 2) {
                     tag = "rTRC";
@@ -655,14 +704,18 @@ public class ImageHeader
                     : tagCode == 3 ? new String[] {"rXYZ", "gXYZ", "bXYZ"} : new String[] {tag};
                 for (String wTag : tags) {
                     tcr = wTag.getBytes(StandardCharsets.US_ASCII);
-                    for (int i = 0; i < 4; i++)
-                        decodedICC[resultPos++] = (byte)(tcr[i] & 0xFF);
-                    for (int i = 24; i >= 0; i -= 8)
-                        decodedICC[resultPos++] = (byte)((tagStart >>> i) & 0xFF);
-                    for (int i = 24; i >= 0; i -= 8)
-                        decodedICC[resultPos++] = (byte)((tagSize >>> i) & 0xFF);
-                    if (tagCode == 3)
+                    for (int i = 0; i < 4; i++) {
+                        this.decodedICC[resultPos++] = (byte)(tcr[i] & 0xFF);
+                    }
+                    for (int i = 24; i >= 0; i -= 8) {
+                        this.decodedICC[resultPos++] = (byte)((tagStart >>> i) & 0xFF);
+                    }
+                    for (int i = 24; i >= 0; i -= 8) {
+                        this.decodedICC[resultPos++] = (byte)((tagSize >>> i) & 0xFF);
+                    }
+                    if (tagCode == 3) {
                         tagStart += tagSize;
+                    }
                 }
             }
         }
@@ -672,69 +725,80 @@ public class ImageHeader
             int command = commandReader.readBits(8);
             if (command == 1) {
                 int num = commandReader.readICCVarint();
-                for (int i = 0; i < num; i++)
-                    decodedICC[resultPos++] = (byte)dataReader.readBits(8);
+                for (int i = 0; i < num; i++) {
+                    this.decodedICC[resultPos++] = (byte)dataReader.readBits(8);
+                }
             } else if (command == 2 || command == 3) {
                 int num = commandReader.readICCVarint();
                 byte[] b = new byte[num];
-                for (int p = 0; p < num; p++)
+                for (int p = 0; p < num; p++) {
                     b[p] = (byte)dataReader.readBits(8);
+                }
                 int width = command == 2 ? 2 : 4;
                 b = shuffle(b, width);
-                System.arraycopy(b, 0, decodedICC, resultPos, b.length);
+                System.arraycopy(b, 0, this.decodedICC, resultPos, b.length);
                 resultPos += b.length;
             } else if (command == 4) {
                 int flags = commandReader.readBits(8);
                 int width = (flags & 3) + 1;
-                if (width == 3)
+                if (width == 3) {
                     throw new InvalidBitstreamException("Illegal width=3");
+                }
                 int order = (flags & 12) >>> 2;
-                if (order == 3)
+                if (order == 3) {
                     throw new InvalidBitstreamException("Illegal order=3");
+                }
                 int stride = (flags & 0x10) > 0 ? commandReader.readICCVarint() : width;
-                if (stride * 4 >= resultPos)
+                if (stride * 4 >= resultPos) {
                     throw new InvalidBitstreamException("Stride too large");
-                if (stride < width)
+                }
+                if (stride < width) {
                     throw new InvalidBitstreamException("Stride too small");
+                }
                 int num = commandReader.readICCVarint();
                 byte[] b = new byte[num];
-                for (int p = 0; p < num; p++)
+                for (int p = 0; p < num; p++) {
                     b[p] = (byte)dataReader.readBits(8);
-                if (width == 2 || width == 4)
+                }
+                if (width == 2 || width == 4) {
                     b = shuffle(b, width);
+                }
                 for (int i = 0; i < num; i += width) {
                     int n = order + 1;
                     int[] prev = new int[n];
                     for (int j = 0; j < n; j++) {
                         for (int k = 0; k < width; k++) {
                             prev[j] <<= 8;
-                            prev[j] |= decodedICC[resultPos - stride * (j + 1) + k] & 0xFF;
+                            prev[j] |= this.decodedICC[resultPos - stride * (j + 1) + k] & 0xFF;
                         }
                     }
                     int p = order == 0 ? prev[0] : order == 1 ? 2 * prev[0] - prev[1]
                         : 3 * prev[0] - 3 * prev[1] + prev[2];
-                    for (int j = 0; j < width && i + j < num; j++)
-                        decodedICC[resultPos++] = (byte)((b[i + j] + (p >>> (8 * (width - 1 - j)))) & 0xFF);
+                    for (int j = 0; j < width && i + j < num; j++) {
+                        this.decodedICC[resultPos++] = (byte)((b[i + j] + (p >>> (8 * (width - 1 - j)))) & 0xFF);
+                    }
                 }
             } else if (command == 10) {
-                decodedICC[resultPos++] = (byte)'X';
-                decodedICC[resultPos++] = (byte)'Y';
-                decodedICC[resultPos++] = (byte)'Z';
-                decodedICC[resultPos++] = (byte)' ';
+                this.decodedICC[resultPos++] = (byte)'X';
+                this.decodedICC[resultPos++] = (byte)'Y';
+                this.decodedICC[resultPos++] = (byte)'Z';
+                this.decodedICC[resultPos++] = (byte)' ';
                 resultPos += 4;
-                for (int i = 0; i < 12; i++)
-                    decodedICC[resultPos++] = (byte)dataReader.readBits(8);
+                for (int i = 0; i < 12; i++) {
+                    this.decodedICC[resultPos++] = (byte)dataReader.readBits(8);
+                }
             } else if (command >= 16 && command < 24) {
                 String[] s = {"XYZ ", "desc", "text", "mluc", "para", "curv", "sf32", "gbd "};
                 char[] trc = s[command - 16].toCharArray();
-                for (int i = 0; i < 4; i++)
-                    decodedICC[resultPos++] = (byte)trc[i];
+                for (int i = 0; i < 4; i++) {
+                    this.decodedICC[resultPos++] = (byte)trc[i];
+                }
                 resultPos += 4;
             } else {
                 throw new InvalidBitstreamException("Illegal Data Command");
             }
         }
 
-        return decodedICC;
+        return this.decodedICC;
     }
 }

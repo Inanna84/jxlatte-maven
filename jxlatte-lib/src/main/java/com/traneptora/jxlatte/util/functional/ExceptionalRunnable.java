@@ -11,7 +11,7 @@ public interface ExceptionalRunnable
     public default void run()
     {
         try {
-            runExceptionally();
+            this.runExceptionally();
         } catch (Throwable ex) {
             FunctionalHelper.sneakyThrow(ex);
         }
@@ -25,7 +25,7 @@ public interface ExceptionalRunnable
     public default <T> ExceptionalSupplier<T> supply()
     {
         return () -> {
-            run();
+            this.run();
             return null;
         };
     }

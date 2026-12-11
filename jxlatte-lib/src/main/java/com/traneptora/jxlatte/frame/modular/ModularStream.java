@@ -74,52 +74,56 @@ public class ModularStream
         throws IOException
     {
         this.frame = frame;
-        loggers = frame.getLoggers();
+        this.loggers = frame.getLoggers();
         this.streamIndex = streamIndex;
         if (channelCount == 0) {
-            tree = null;
-            wpParams = null;
-            transforms = new TransformInfo[0];
-            distMultiplier = 1;
+            this.tree = null;
+            this.wpParams = null;
+            this.transforms = new TransformInfo[0];
+            this.distMultiplier = 1;
             return;
         }
         boolean useGlobalTree = reader.readBool();
-        wpParams = new WPParams(reader);
+        this.wpParams = new WPParams(reader);
         int nbTransforms = reader.readU32(0, 0, 1, 0, 2, 4, 18, 8);
-        transforms = new TransformInfo[nbTransforms];
-        for (int i = 0; i < nbTransforms; i++)
-            transforms[i] = new TransformInfo(reader);
+        this.transforms = new TransformInfo[nbTransforms];
+        for (int i = 0; i < nbTransforms; i++) {
+            this.transforms[i] = new TransformInfo(reader);
+        }
 
         if (channelArray == null) {
             Dimension size = frame.getModularFrameSize();
             for (int i = 0; i < channelCount; i++) {
                 int dimShift = i < ecStart ? 0 : frame.globalMetadata.getExtraChannelInfo(i - ecStart).dimShift;
-                channels.add(new ModularChannel(size.height, size.width, dimShift, dimShift));
+                this.channels.add(new ModularChannel(size.height, size.width, dimShift, dimShift));
             }
         } else {
-            channels.addAll(Arrays.asList(channelArray));
+            this.channels.addAll(Arrays.asList(channelArray));
         }
 
-        loggers.log(Loggers.LOG_TRACE, "Transforms: %s", (Object)transforms);
+        this.loggers.log(Loggers.LOG_TRACE, "Transforms: %s", (Object)this.transforms);
         for (int i = 0; i < nbTransforms; i++) {
-            if (transforms[i].tr == TransformInfo.PALETTE) {
-                if (transforms[i].beginC < nbMetaChannels)
-                    nbMetaChannels += 2 - transforms[i].numC;
-                else
-                    nbMetaChannels++;
-                int start = transforms[i].beginC + 1;
-                for (int j = start; j < transforms[i].beginC + transforms[i].numC; j++)
-                    channels.remove(start);
-                if (transforms[i].nbDeltas > 0 && transforms[i].dPred == 6)
-                    channels.get(transforms[i].beginC).forceWP = true;
-                channels.add(0, new ModularChannel(transforms[i].numC, transforms[i].nbColors, -1, -1));
-            } else if (transforms[i].tr == TransformInfo.SQUEEZE) {
+            if (this.transforms[i].tr == TransformInfo.PALETTE) {
+                if (this.transforms[i].beginC < this.nbMetaChannels) {
+                    this.nbMetaChannels += 2 - this.transforms[i].numC;
+                } else {
+                    this.nbMetaChannels++;
+                }
+                int start = this.transforms[i].beginC + 1;
+                for (int j = start; j < this.transforms[i].beginC + this.transforms[i].numC; j++) {
+                    this.channels.remove(start);
+                }
+                if (this.transforms[i].nbDeltas > 0 && this.transforms[i].dPred == 6) {
+                    this.channels.get(this.transforms[i].beginC).forceWP = true;
+                }
+                this.channels.add(0, new ModularChannel(this.transforms[i].numC, this.transforms[i].nbColors, -1, -1));
+            } else if (this.transforms[i].tr == TransformInfo.SQUEEZE) {
                 List<SqueezeParam> squeezeList = new ArrayList<>();
-                if (transforms[i].sp.length == 0) {
-                    int first = nbMetaChannels;
-                    int count = channels.size() - first;
-                    Dimension size = new Dimension(channels.get(0).size);
-                    if (count > 2 && size.equals(channels.get(first + 1).size)) {
+                if (this.transforms[i].sp.length == 0) {
+                    int first = this.nbMetaChannels;
+                    int count = this.channels.size() - first;
+                    Dimension size = new Dimension(this.channels.get(0).size);
+                    if (count > 2 && size.equals(this.channels.get(first + 1).size)) {
                         squeezeList.add(new SqueezeParam(true, false, first + 1, 2));
                         squeezeList.add(new SqueezeParam(false, false, first + 1, 2));
                     }
@@ -138,26 +142,28 @@ public class ModularStream
                         }
                     }
                 } else {
-                    squeezeList.addAll(Arrays.asList(transforms[i].sp));
+                    squeezeList.addAll(Arrays.asList(this.transforms[i].sp));
                 }
                 SqueezeParam[] spa = squeezeList.stream().toArray(SqueezeParam[]::new);
-                squeezeMap.put(i, spa);
-                for (int j = 0; j < spa.length; j++) {
-                    int begin = spa[j].beginC;
-                    int end = begin + spa[j].numC - 1;
-                    int offset = spa[j].inPlace ? end + 1 : channels.size();
-                    if (begin < nbMetaChannels) {
-                        if (!spa[j].inPlace)
+                this.squeezeMap.put(i, spa);
+                for (SqueezeParam element : spa) {
+                    int begin = element.beginC;
+                    int end = begin + element.numC - 1;
+                    int offset = element.inPlace ? end + 1 : this.channels.size();
+                    if (begin < this.nbMetaChannels) {
+                        if (!element.inPlace) {
                             throw new InvalidBitstreamException("squeeze meta must be in place");
-                        if (end >= nbMetaChannels)
+                        }
+                        if (end >= this.nbMetaChannels) {
                             throw new InvalidBitstreamException("squeeze meta must end in meta");
-                        nbMetaChannels += spa[j].numC;
+                        }
+                        this.nbMetaChannels += element.numC;
                     }
                     for (int k = begin; k <= end; k++) {
                         ModularChannel residu;
-                        ModularChannel chan = channels.get(k);
+                        ModularChannel chan = this.channels.get(k);
                         int r = offset + k - begin;
-                        if (spa[j].horizontal) {
+                        if (element.horizontal) {
                             int w = chan.size.width;
                             chan.size.width = (w + 1) / 2;
                             chan.hshift++;
@@ -170,92 +176,98 @@ public class ModularStream
                             residu = ModularChannel.copyOf(chan);
                             residu.size.height = h / 2;
                         }
-                        channels.add(r, residu);
+                        this.channels.add(r, residu);
                     }
                 }
-            } else if (transforms[i].tr == TransformInfo.RCT) {
+            } else if (this.transforms[i].tr == TransformInfo.RCT) {
                 // RCT doesn't modify the channel list
                 continue;
             } else {
-                throw new InvalidBitstreamException("Illegal Transform " + i + ": " + transforms[i].tr);
+                throw new InvalidBitstreamException("Illegal Transform " + i + ": " + this.transforms[i].tr);
             }
         }
         if (!useGlobalTree) {
-            tree = MATree.readTree(loggers, reader);
-            loggers.log(Loggers.LOG_TRACE, "tree: %s", tree);
+            this.tree = MATree.readTree(this.loggers, reader);
+            this.loggers.log(Loggers.LOG_TRACE, "tree: %s", this.tree);
         } else {
-            tree = frame.getGlobalTree();
+            this.tree = frame.getGlobalTree();
         }
-        stream = new EntropyStream(tree.getStream());
+        this.stream = new EntropyStream(this.tree.getStream());
 
-        distMultiplier = channels.stream().mapToInt(c -> c.size.width).reduce(0, Math::max);
-        loggers.log(Loggers.LOG_TRACE, "channels: %s", channels);
+        this.distMultiplier = this.channels.stream().mapToInt(c -> c.size.width).reduce(0, Math::max);
+        this.loggers.log(Loggers.LOG_TRACE, "channels: %s", this.channels);
     }
 
     public void decodeChannels(Bitreader reader)
         throws IOException
     {
-        decodeChannels(reader, false);
+        this.decodeChannels(reader, false);
     }
 
     public void decodeChannels(Bitreader reader, boolean partial)
         throws IOException
     {
-        int groupDim = frame.getFrameHeader().groupDim;
+        int groupDim = this.frame.getFrameHeader().groupDim;
         int channelIndex = 0;
-        for (int i = 0; i < channels.size(); i++) {
-            ModularChannel channel = getChannel(i);
-            if (partial && i >= nbMetaChannels && (channel.size.height > groupDim || channel.size.width > groupDim))
+        for (int i = 0; i < this.channels.size(); i++) {
+            ModularChannel channel = this.getChannel(i);
+            if (partial && i >= this.nbMetaChannels
+                && (channel.size.height > groupDim || channel.size.width > groupDim)) {
                 break;
+            }
             if (channel.size.width == 0 || channel.size.height == 0) {
                 channel.allocate();
             } else {
-                channel.decode(reader, stream, wpParams, tree, this, channelIndex, streamIndex, distMultiplier,
-                    loggers);
+                channel.decode(reader, this.stream, this.wpParams, this.tree, this, channelIndex, this.streamIndex,
+                    this.distMultiplier,
+                    this.loggers);
                 channelIndex++;
             }
         }
-        if (stream != null && !stream.validateFinalState())
+        if (this.stream != null && !this.stream.validateFinalState()) {
             throw new InvalidBitstreamException(String.format(
-                "Illegal final modular state at stream index: %d", streamIndex));
-        if (!partial)
-            applyTransforms();
+                "Illegal final modular state at stream index: %d", this.streamIndex));
+        }
+        if (!partial) {
+            this.applyTransforms();
+        }
     }
 
     public int getEncodedChannelCount()
     {
-        return channels.size();
+        return this.channels.size();
     }
 
     public ModularChannel getChannel(int index)
     {
-        return channels.get(index);
+        return this.channels.get(index);
     }
 
     @Override
     public Iterator<ModularChannel> iterator()
     {
-        return channels.iterator();
+        return this.channels.iterator();
     }
 
     public void applyTransforms()
         throws InvalidBitstreamException
     {
-        if (transformed)
+        if (this.transformed) {
             return;
-        transformed = true;
-        for (int i = transforms.length - 1; i >= 0; i--) {
-            if (transforms[i].tr == TransformInfo.SQUEEZE) {
-                SqueezeParam[] spa = squeezeMap.get(i);
+        }
+        this.transformed = true;
+        for (int i = this.transforms.length - 1; i >= 0; i--) {
+            if (this.transforms[i].tr == TransformInfo.SQUEEZE) {
+                SqueezeParam[] spa = this.squeezeMap.get(i);
                 for (int j = spa.length - 1; j >= 0; j--) {
                     SqueezeParam sp = spa[j];
                     int begin = sp.beginC;
                     int end = begin + sp.numC - 1;
-                    int offset = sp.inPlace ? end + 1 : channels.size() + begin - end - 1;
+                    int offset = sp.inPlace ? end + 1 : this.channels.size() + begin - end - 1;
                     for (int c = begin; c <= end; c++) {
                         int r = offset + c - begin;
-                        ModularChannel chan = getChannel(c);
-                        ModularChannel residu = getChannel(r);
+                        ModularChannel chan = this.getChannel(c);
+                        ModularChannel residu = this.getChannel(r);
                         ModularChannel output;
                         if (sp.horizontal) {
                             ModularChannel outputInfo = new ModularChannel(chan.size.height,
@@ -266,22 +278,25 @@ public class ModularStream
                                 chan.size.width, chan.vshift - 1, chan.hshift);
                             output = ModularChannel.inverseVerticalSqueeze(outputInfo, chan, residu);
                         }
-                        channels.set(c, output);
+                        this.channels.set(c, output);
                     }
-                    for (int c = 0; c < end - begin + 1; c++)
-                        channels.remove(offset);
+                    for (int c = 0; c < end - begin + 1; c++) {
+                        this.channels.remove(offset);
+                    }
                 }
-            } else if (transforms[i].tr == TransformInfo.RCT) {
-                int permutation = transforms[i].rctType / 7;
-                int type = transforms[i].rctType % 7;
+            } else if (this.transforms[i].tr == TransformInfo.RCT) {
+                int permutation = this.transforms[i].rctType / 7;
+                int type = this.transforms[i].rctType % 7;
                 ModularChannel[] v = new ModularChannel[3];
-                int start = transforms[i].beginC;
-                for (int j = 0; j < 3; j++)
-                    v[j] = getChannel(start + j);
+                int start = this.transforms[i].beginC;
+                for (int j = 0; j < 3; j++) {
+                    v[j] = this.getChannel(start + j);
+                }
                 int height = v[0].size.height;
                 int width = v[0].size.width;
-                if (!v[1].size.equals(v[0].size) || !v[2].size.equals(v[1].size))
+                if (!v[1].size.equals(v[0].size) || !v[2].size.equals(v[1].size)) {
                     throw new InvalidBitstreamException("RCT must be performed on three equal size channels");
+                }
                 switch (type) {
                     case 0:
                         break;
@@ -348,73 +363,80 @@ public class ModularStream
                     default:
                         throw new IllegalStateException("Challenge complete how did we get here");
                 }
-                for (int j = 0; j < 3; j++)
-                    channels.set(start + permutationLut[permutation][j], v[j]);
-            } else if (transforms[i].tr == TransformInfo.PALETTE) {
-                int first = transforms[i].beginC + 1;
-                int endC = transforms[i].beginC + transforms[i].numC - 1;
-                int last = endC + 1;
-                int bitDepth = frame.globalMetadata.getBitDepthHeader().bitsPerSample;
-                ModularChannel firstChannel = getChannel(first);
-                ModularChannel c0 = getChannel(0);
-                for (int j = first + 1; j <= last; j++) {
-                    channels.add(j, ModularChannel.copyOf(firstChannel));
+                for (int j = 0; j < 3; j++) {
+                    this.channels.set(start + permutationLut[permutation][j], v[j]);
                 }
-                for (int c = 0; c < transforms[i].numC; c++) {
-                    ModularChannel chan = getChannel(first + c);
+            } else if (this.transforms[i].tr == TransformInfo.PALETTE) {
+                int first = this.transforms[i].beginC + 1;
+                int endC = this.transforms[i].beginC + this.transforms[i].numC - 1;
+                int last = endC + 1;
+                int bitDepth = this.frame.globalMetadata.getBitDepthHeader().bitsPerSample;
+                ModularChannel firstChannel = this.getChannel(first);
+                ModularChannel c0 = this.getChannel(0);
+                for (int j = first + 1; j <= last; j++) {
+                    this.channels.add(j, ModularChannel.copyOf(firstChannel));
+                }
+                for (int c = 0; c < this.transforms[i].numC; c++) {
+                    ModularChannel chan = this.getChannel(first + c);
                     for (int y = 0; y < firstChannel.size.height; y++) {
                         for (int x = 0; x < firstChannel.size.width; x++) {
                             int index = chan.buffer[y][x];
-                            boolean isDelta = index < transforms[i].nbDeltas;
+                            boolean isDelta = index < this.transforms[i].nbDeltas;
                             int value;
-                            if (index >= 0 && index < transforms[i].nbColors) {
+                            if (index >= 0 && index < this.transforms[i].nbColors) {
                                 value = c0.buffer[c][index];
-                            } else if (index >= transforms[i].nbColors) {
-                                index -= transforms[i].nbColors;
+                            } else if (index >= this.transforms[i].nbColors) {
+                                index -= this.transforms[i].nbColors;
                                 if (index < 64) {
                                     value = ((index >> (2 * c)) % 4) * ((1 << bitDepth) - 1) / 4
                                         + (1 << Math.max(0, bitDepth - 3));
                                 } else {
                                     index -= 64;
-                                    for (int k = 0; k < c; k++)
+                                    for (int k = 0; k < c; k++) {
                                         index /= 5;
+                                    }
                                     value = (index % 5) * ((1 << bitDepth) - 1) / 4;
                                 }
                             } else if (c < 3) {
                                 index = (-index - 1) % 143;
                                 value = kDeltaPalette[(index + 1) >> 1][c];
-                                if ((index & 1) == 0)
+                                if ((index & 1) == 0) {
                                     value = -value;
-                                if (bitDepth > 8)
+                                }
+                                if (bitDepth > 8) {
                                     value <<= Math.min(bitDepth, 24) - 8;
+                                }
                             } else {
                                 value = 0;
                             }
                             chan.buffer[y][x] = value;
-                            if (isDelta)
-                                chan.buffer[y][x] += (int)chan.prediction(y, x, transforms[i].dPred);
+                            if (isDelta) {
+                                chan.buffer[y][x] += (int)chan.prediction(y, x, this.transforms[i].dPred);
+                            }
                         }
                     }
                 }
-                channels.remove(0);
-                if (transforms[i].beginC < nbMetaChannels)
-                    nbMetaChannels -= 2 - transforms[i].numC;
-                else
-                    nbMetaChannels--;
+                this.channels.remove(0);
+                if (this.transforms[i].beginC < this.nbMetaChannels) {
+                    this.nbMetaChannels -= 2 - this.transforms[i].numC;
+                } else {
+                    this.nbMetaChannels--;
+                }
             }
         }
     }
 
     public EntropyStream getEntropyStream()
     {
-        return stream;
+        return this.stream;
     }
 
     public int[][][] getDecodedBuffer()
     {
-        int[][][] bands = new int[channels.size()][][];
-        for (int i = 0; i < bands.length; i++)
-            bands[i] = getChannel(i).buffer;
+        int[][][] bands = new int[this.channels.size()][][];
+        for (int i = 0; i < bands.length; i++) {
+            bands[i] = this.getChannel(i).buffer;
+        }
         return bands;
     }
 }

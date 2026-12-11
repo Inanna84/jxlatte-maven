@@ -22,7 +22,7 @@ public class Pass
     public Pass(Bitreader reader, Frame frame, int passIndex, int prevMinshift)
         throws IOException
     {
-        maxShift = passIndex > 0 ? prevMinshift : 3;
+        this.maxShift = passIndex > 0 ? prevMinshift : 3;
         int n = -1;
         PassesInfo passes = frame.getFrameHeader().passes;
         for (int i = 0; i < passes.lastPass.length; i++) {
@@ -31,21 +31,23 @@ public class Pass
                 break;
             }
         }
-        minShift = n >= 0 ? MathHelper.ceilLog1p(passes.downSample[n] - 1) : maxShift;
+        this.minShift = n >= 0 ? MathHelper.ceilLog1p(passes.downSample[n] - 1) : this.maxShift;
         ModularStream stream = frame.getLFGlobal().globalModular;
-        replacedChannels = new ModularChannel[stream.getEncodedChannelCount()];
-        for (int i = 0; i < replacedChannels.length; i++) {
+        this.replacedChannels = new ModularChannel[stream.getEncodedChannelCount()];
+        for (int i = 0; i < this.replacedChannels.length; i++) {
             ModularChannel chan = stream.getChannel(i);
             if (!chan.isDecoded()) {
                 int m = Math.min(chan.vshift, chan.hshift);
-                if (minShift <= m && m < maxShift)
-                    replacedChannels[i] = ModularChannel.copyOf(chan);
+                if (this.minShift <= m && m < this.maxShift) {
+                    this.replacedChannels[i] = ModularChannel.copyOf(chan);
+                }
             }
         }
 
-        if (frame.getFrameHeader().encoding == FrameFlags.VARDCT)
-            hfPass = new HFPass(reader, frame, passIndex);
-        else
-            hfPass = null;
+        if (frame.getFrameHeader().encoding == FrameFlags.VARDCT) {
+            this.hfPass = new HFPass(reader, frame, passIndex);
+        } else {
+            this.hfPass = null;
+        }
     }
 }

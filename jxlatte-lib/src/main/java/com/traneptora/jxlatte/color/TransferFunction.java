@@ -35,37 +35,41 @@ public interface TransferFunction
         @Override
         public double fromLinear(double f)
         {
-            if (f < 0.00313066844250063D)
+            if (f < 0.00313066844250063D) {
                 return f * 12.92D;
-            else
+            } else {
                 return 1.055D * Math.pow(f, 0.4166666666666667D) - 0.055D;
+            }
         }
 
         @Override
         public float fromLinearF(float f)
         {
-            if (f < 0.00313066844250063f)
+            if (f < 0.00313066844250063f) {
                 return f * 12.92f;
-            else
+            } else {
                 return 1.055f * (float)Math.pow(f, 0.4166666666666667D) + -0.055f;
+            }
         }
 
         @Override
         public double toLinear(double f)
         {
-            if (f < 0.0404482362771082D)
+            if (f < 0.0404482362771082D) {
                 return f * 0.07739938080495357D;
-            else
+            } else {
                 return Math.pow((f + 0.055D) * 0.9478672985781991D, 2.4D);
+            }
         }
 
         @Override
         public float toLinearF(float f)
         {
-            if (f < 0.0404482362771082f)
+            if (f < 0.0404482362771082f) {
                 return f * 0.07739938080495357f;
-            else
+            } else {
                 return (float)Math.pow(f * 0.9478672985781991f + 0.052132701f, 2.4D);
+            }
         }
     };
 
@@ -73,19 +77,21 @@ public interface TransferFunction
         @Override
         public double fromLinear(double f)
         {
-            if (f < 0.018053968510807807336D)
+            if (f < 0.018053968510807807336D) {
                 return 4.5D * f;
-            else
+            } else {
                 return 1.0992968268094429403D * Math.pow(f, 0.45D) - 0.0992968268094429403D;
+            }
         }
 
         @Override
         public double toLinear(double f)
         {
-            if (f < 0.081242858298635133011D)
+            if (f < 0.081242858298635133011D) {
                 return f * 0.22222222222222222222D;
-            else
+            } else {
                 return Math.pow((f + 0.0992968268094429403D) * 0.90967241568627260377D, 2.2222222222222222222D);
+            }
         }
     };
 
@@ -97,8 +103,9 @@ public interface TransferFunction
         @Override
         public double fromLinear(double f)
         {
-            if (f == 0D)
+            if (f == 0D) {
                 return 0D;
+            }
             double d = Math.pow(Math.abs(f), 0.1593017578125D);
             double e = Math.pow((0.8359375D + 18.8515625D * d) / (1D + 18.6875D * d), 78.84375D);
             return Math.copySign(e, f);
@@ -107,8 +114,9 @@ public interface TransferFunction
         @Override
         public double toLinear(double f)
         {
-            if (f == 0D)
+            if (f == 0D) {
                 return 0D;
+            }
             double d = Math.pow(Math.abs(f), 0.012683313515655965121D);
             double y = Math.pow(Math.max(d - 0.8359375D, 0D) / (18.8515625D - 18.6875D * d),
                 6.2773946360153256705D);
@@ -124,14 +132,14 @@ public interface TransferFunction
      */
     public static TransferFunction TF_HLG = new TransferFunction() {
         private final double A = 0.17883277D;
-        private final double B = 1D - 4D * A;
-        private final double C = 0.5D - A * Math.log(4D * A);
+        private final double B = 1D - 4D * this.A;
+        private final double C = 0.5D - this.A * Math.log(4D * this.A);
 
         @Override
         public double fromLinear(double f)
         {
             double e = Math.abs(f);
-            double v = e <= 1D / 12D ? Math.sqrt(3D * e) : A * Math.log(12D * e - B) + C;
+            double v = e <= 1D / 12D ? Math.sqrt(3D * e) : this.A * Math.log(12D * e - this.B) + this.C;
             return Math.copySign(v, f);
         }
 
@@ -139,7 +147,7 @@ public interface TransferFunction
         public double toLinear(double f)
         {
             double e = Math.abs(f);
-            double v = e <= 0.5D ? e * e / 3D : (Math.exp((e - C) / A) + B) / 12D;
+            double v = e <= 0.5D ? e * e / 3D : (Math.exp((e - this.C) / this.A) + this.B) / 12D;
             return Math.copySign(v, f);
         }
     };
@@ -150,21 +158,21 @@ public interface TransferFunction
 
     public default float toLinearF(float input)
     {
-        return (float)toLinear(input);
+        return (float)this.toLinear(input);
     }
 
     public default float fromLinearF(float input)
     {
-        return (float)fromLinear(input);
+        return (float)this.fromLinear(input);
     }
 
     public default FloatUnaryOperator toLinearFloatOp()
     {
-        return f -> toLinearF(f);
+        return f -> this.toLinearF(f);
     }
 
     public default FloatUnaryOperator fromLinearFloatOp()
     {
-        return f -> fromLinearF(f);
+        return f -> this.fromLinearF(f);
     }
 }

@@ -19,7 +19,7 @@ import com.traneptora.jxlatte.util.ImageBuffer;
 public class NpyWriter
 {
 
-    private final List<float[][][]> frames = new ArrayList<float[][][]>();
+    private final List<float[][][]> frames = new ArrayList<>();
     private int height = -1;
     private int width = -1;
     private int channels = -1;
@@ -40,7 +40,7 @@ public class NpyWriter
 
     public int getFrameCount()
     {
-        return frames.size();
+        return this.frames.size();
     }
 
     /**
@@ -48,20 +48,21 @@ public class NpyWriter
      */
     public void addFrame(JXLImage image)
     {
-        addPreparedFrame(prepareFrame(image));
+        this.addPreparedFrame(prepareFrame(image));
     }
 
     public void addPreparedFrame(JXLImage image)
     {
         float[][][] plane = extractPlanes(image);
-        if (height < 0) {
-            height = image.getHeight();
-            width = image.getWidth();
-            channels = plane.length;
-        } else if (image.getHeight() != height || image.getWidth() != width || plane.length != channels) {
+        if (this.height < 0) {
+            this.height = image.getHeight();
+            this.width = image.getWidth();
+            this.channels = plane.length;
+        } else if (image.getHeight() != this.height || image.getWidth() != this.width
+            || plane.length != this.channels) {
             throw new IllegalArgumentException("Frame geometry/channels mismatch across animation frames");
         }
-        frames.add(plane);
+        this.frames.add(plane);
     }
 
     /**
@@ -83,9 +84,10 @@ public class NpyWriter
     public void write(OutputStream out)
         throws IOException
     {
-        if (frames.isEmpty())
+        if (this.frames.isEmpty()) {
             throw new IllegalStateException("No frames to write");
-        writeArray(out, framesToDoubles());
+        }
+        writeArray(out, this.framesToDoubles());
     }
 
     /** Writes a C-ordered float64 array of shape {@code (F, H, W, C)}. */
@@ -93,8 +95,9 @@ public class NpyWriter
         throws IOException
     {
         int frames = data.length;
-        if (frames == 0)
+        if (frames == 0) {
             throw new IllegalArgumentException("empty array");
+        }
         int height = data[0].length;
         int width = data[0][0].length;
         int channels = data[0][0][0].length;
@@ -118,13 +121,13 @@ public class NpyWriter
 
     private double[][][][] framesToDoubles()
     {
-        int fCount = frames.size();
-        double[][][][] data = new double[fCount][height][width][channels];
+        int fCount = this.frames.size();
+        double[][][][] data = new double[fCount][this.height][this.width][this.channels];
         for (int f = 0; f < fCount; f++) {
-            float[][][] plane = frames.get(f);
-            for (int c = 0; c < channels; c++) {
-                for (int y = 0; y < height; y++) {
-                    for (int x = 0; x < width; x++) {
+            float[][][] plane = this.frames.get(f);
+            for (int c = 0; c < this.channels; c++) {
+                for (int y = 0; y < this.height; y++) {
+                    for (int x = 0; x < this.width; x++) {
                         data[f][y][x][c] = plane[c][y][x];
                     }
                 }
@@ -139,16 +142,19 @@ public class NpyWriter
         // magic(6) + ver(2) + hlen(2) + header must be multiple of 64
         int prefix = 10;
         int pad = 64 - ((prefix + dict.length() + 1) % 64);
-        if (pad == 64)
+        if (pad == 64) {
             pad = 0;
+        }
         StringBuilder header = new StringBuilder(dict.length() + pad + 1);
         header.append(dict);
-        for (int i = 0; i < pad; i++)
+        for (int i = 0; i < pad; i++) {
             header.append(' ');
+        }
         header.append('\n');
         byte[] headerBytes = header.toString().getBytes(StandardCharsets.US_ASCII);
-        if (headerBytes.length > 65535)
+        if (headerBytes.length > 65535) {
             throw new IllegalArgumentException("npy header too large");
+        }
 
         out.write(0x93);
         out.write(new byte[] {'N', 'U', 'M', 'P', 'Y'});

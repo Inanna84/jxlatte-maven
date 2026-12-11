@@ -31,7 +31,8 @@ public class SqueezeParam
     @Override
     public String toString()
     {
-        return String.format("SqueezeParam [horizontal=%s, inPlace=%s, beginC=%s, numC=%s]", horizontal, inPlace,
-            beginC, numC);
+        return String.format("SqueezeParam [horizontal=%s, inPlace=%s, beginC=%s, numC=%s]", this.horizontal,
+            this.inPlace,
+            this.beginC, this.numC);
     }
 }

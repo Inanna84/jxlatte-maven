@@ -35,14 +35,15 @@ public final class ColorManagement
 
     private static void validateXY(CIEXY xy)
     {
-        if (xy.x < 0 || xy.x > 1 || xy.y <= 0 || xy.y > 1)
+        if (xy.x < 0 || xy.x > 1 || xy.y <= 0 || xy.y > 1) {
             throw new IllegalArgumentException();
+        }
     }
 
     private static void validateLMS(float[] lms)
     {
-        for (int i = 0; i < lms.length; i++) {
-            if (Math.abs(lms[i]) < 1e-8D) {
+        for (float lm : lms) {
+            if (Math.abs(lm) < 1e-8D) {
                 throw new IllegalArgumentException();
             }
         }
@@ -89,8 +90,9 @@ public final class ColorManagement
     {
         int[] wp = new int[] {ColorFlags.WP_D65, ColorFlags.WP_E, ColorFlags.WP_DCI, ColorFlags.WP_D50};
         for (int white : wp) {
-            if (CIEXY.matches(xy, getWhitePoint(white)))
+            if (CIEXY.matches(xy, getWhitePoint(white))) {
                 return white;
+            }
         }
         return ColorFlags.WP_CUSTOM;
     }
@@ -99,37 +101,44 @@ public final class ColorManagement
     {
         int[] pri = new int[] {ColorFlags.PRI_SRGB, ColorFlags.PRI_BT2100, ColorFlags.PRI_P3};
         for (int prim : pri) {
-            if (CIEPrimaries.matches(primaries, getPrimaries(prim)))
+            if (CIEPrimaries.matches(primaries, getPrimaries(prim))) {
                 return prim;
+            }
         }
         return ColorFlags.PRI_CUSTOM;
     }
 
     private static float[][] adaptWhitePoint(CIEXY targetWP, CIEXY currentWP)
     {
-        if (targetWP == null)
+        if (targetWP == null) {
             targetWP = WP_D50;
-        if (currentWP == null)
+        }
+        if (currentWP == null) {
             currentWP = WP_D50;
+        }
         float[] wCurrent = getXYZ(currentWP);
         float[] lmsCurrent = MathHelper.matrixMutliply(BRADFORD, wCurrent);
         float[] wTarget = getXYZ(targetWP);
         float[] lmsTarget = MathHelper.matrixMutliply(BRADFORD, wTarget);
         validateLMS(lmsCurrent);
         float[][] a = new float[3][3];
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 3; i++) {
             a[i][i] = lmsTarget[i] / lmsCurrent[i];
+        }
         return MathHelper.matrixMultiply(BRADFORD_INVERSE, a, BRADFORD);
     }
 
     private static float[][] primariesToXYZ(CIEPrimaries primaries, CIEXY wp)
     {
-        if (primaries == null)
+        if (primaries == null) {
             return null;
-        if (wp == null)
+        }
+        if (wp == null) {
             wp = WP_D50;
-        if (wp.x < 0 || wp.x > 1 || wp.y <= 0 || wp.y > 1)
+        }
+        if (wp.x < 0 || wp.x > 1 || wp.y <= 0 || wp.y > 1) {
             throw new IllegalArgumentException();
+        }
         float[][] primariesTr = new float[][] {
             getXYZ(primaries.red),
             getXYZ(primaries.green),
@@ -156,11 +165,13 @@ public final class ColorManagement
     public static float[][] getConversionMatrix(CIEPrimaries targetPrim, CIEXY targetWP,
         CIEPrimaries currentPrim, CIEXY currentWP)
     {
-        if (CIEPrimaries.matches(targetPrim, currentPrim) && CIEXY.matches(targetWP, currentWP))
+        if (CIEPrimaries.matches(targetPrim, currentPrim) && CIEXY.matches(targetWP, currentWP)) {
             return MathHelper.matrixIdentity(3);
+        }
         float[][] whitePointConv = null;
-        if (!CIEXY.matches(targetWP, currentWP))
+        if (!CIEXY.matches(targetWP, currentWP)) {
             whitePointConv = adaptWhitePoint(targetWP, currentWP);
+        }
         float[][] forward = primariesToXYZ(currentPrim, currentWP);
         float[][] reverse = MathHelper.invertMatrix3x3(primariesToXYZ(targetPrim, targetWP));
         return MathHelper.matrixMultiply(reverse, whitePointConv, forward);

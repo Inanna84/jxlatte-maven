@@ -23,8 +23,9 @@ public class MATree
         int contextId = 0;
         int nodesRemaining = 1;
         while (nodesRemaining-- > 0) {
-            if (nodes.size() > (1 << 20))
+            if (nodes.size() > (1 << 20)) {
                 throw new InvalidBitstreamException("Tree too large");
+            }
             int property = stream.readSymbol(reader, 1) - 1;
             MATree node = nodes.size() == 0 ? ret : new MATree(loggers);
             if (property >= 0) {
@@ -40,15 +41,18 @@ public class MATree
             } else {
                 int context = contextId++;
                 int predictor = stream.readSymbol(reader, 2);
-                if (predictor > 13)
+                if (predictor > 13) {
                     throw new InvalidBitstreamException("Invalid predictor value");
+                }
                 int offset = MathHelper.unpackSigned(stream.readSymbol(reader, 3));
                 int mulLog = stream.readSymbol(reader, 4);
-                if (mulLog > 30)
+                if (mulLog > 30) {
                     throw new InvalidBitstreamException("MulLog too large");
+                }
                 int mulBits = stream.readSymbol(reader, 5);
-                if (mulBits > (1 << (31 - mulLog)) - 2)
+                if (mulBits > (1 << (31 - mulLog)) - 2) {
                     throw new InvalidBitstreamException("MulBits too large");
+                }
                 int multiplier = (mulBits + 1) << mulLog;
                 node.context = context;
                 node.predictor = predictor;
@@ -59,13 +63,14 @@ public class MATree
             }
         }
 
-        if (!stream.validateFinalState())
+        if (!stream.validateFinalState()) {
             throw new InvalidBitstreamException("Illegal MA Tree Entropy Stream");
+        }
 
         ret.stream = new EntropyStream(loggers, reader, (nodes.size() + 1) / 2);
 
-        for (int n = 0; n < nodes.size(); n++) {
-            MATree node = nodes.get(n);
+        for (MATree node2 : nodes) {
+            MATree node = node2;
             node.stream = ret.stream;
             if (!node.isLeafNode()) {
                 node.leftChildNode = nodes.get(node.leftChildIndex);
@@ -99,30 +104,32 @@ public class MATree
 
     public boolean isLeafNode()
     {
-        return property < 0;
+        return this.property < 0;
     }
 
     public boolean usesWeightedPredictor()
     {
-        if (isLeafNode())
-            return predictor == 6; // weighted predictor
-        else
-            return property == 15 // max error
-                || leftChildNode.usesWeightedPredictor()
-                || rightChildNode.usesWeightedPredictor();
+        if (this.isLeafNode()) {
+            return this.predictor == 6; // weighted predictor
+        } else {
+            return this.property == 15 // max error
+                || this.leftChildNode.usesWeightedPredictor()
+                || this.rightChildNode.usesWeightedPredictor();
+        }
     }
 
     public MATree compactify(int channelIndex, int streamIndex)
     {
-        return compactify(channelIndex, streamIndex, -1);
+        return this.compactify(channelIndex, streamIndex, -1);
     }
 
     public MATree compactify(int channelIndex, int streamIndex, int y)
     {
-        if (this.isLeafNode())
+        if (this.isLeafNode()) {
             return this;
+        }
         int prop;
-        switch (property) {
+        switch (this.property) {
             case 0:
                 prop = channelIndex;
                 break;
@@ -140,10 +147,10 @@ public class MATree
                 break;
         }
         if (prop >= 0) {
-            MATree branch = prop > value ? leftChildNode : rightChildNode;
+            MATree branch = prop > this.value ? this.leftChildNode : this.rightChildNode;
             return branch.compactify(channelIndex, streamIndex, y);
         } else {
-            MATree tree = new MATree(loggers);
+            MATree tree = new MATree(this.loggers);
             tree.property = this.property;
             tree.value = this.value;
             tree.leftChildNode = this.leftChildNode.compactify(channelIndex, streamIndex, y);
@@ -154,77 +161,83 @@ public class MATree
 
     public MATree walk(IntUnaryOperator property)
     {
-        return walk(property, false);
+        return this.walk(property, false);
     }
 
     public MATree walk(IntUnaryOperator property, boolean debug)
     {
-        if (isLeafNode()) {
-            if (debug)
-                loggers.log(Loggers.LOG_TRACE, "leaf node: returning self, predictor %d", this.predictor);
+        if (this.isLeafNode()) {
+            if (debug) {
+                this.loggers.log(Loggers.LOG_TRACE, "leaf node: returning self, predictor %d", this.predictor);
+            }
             return this;
         }
         int propertyValue = property.applyAsInt(this.property);
         if (debug) {
-            loggers.log(Loggers.LOG_TRACE, "property, value, evaluated: %d, %d, %d",
+            this.loggers.log(Loggers.LOG_TRACE, "property, value, evaluated: %d, %d, %d",
                 this.property, this.value, propertyValue);
         }
-        MATree branch = propertyValue > this.value ? leftChildNode : rightChildNode;
+        MATree branch = propertyValue > this.value ? this.leftChildNode : this.rightChildNode;
         return branch.walk(property, debug);
     }
 
     public int getSize()
     {
-        if (isLeafNode())
+        if (this.isLeafNode()) {
             return 1;
-        return 1 + leftChildNode.getSize() + rightChildNode.getSize();
+        }
+        return 1 + this.leftChildNode.getSize() + this.rightChildNode.getSize();
     }
 
     private void validateLeaf()
         throws IllegalStateException
     {
-        if (!isLeafNode())
+        if (!this.isLeafNode()) {
             throw new IllegalStateException("Not a leaf node");
+        }
     }
 
     public int getContext()
     {
-        validateLeaf();
-        return context;
+        this.validateLeaf();
+        return this.context;
     }
 
     public int getPredictor()
     {
-        validateLeaf();
-        return predictor;
+        this.validateLeaf();
+        return this.predictor;
     }
 
     public int getMultiplier()
     {
-        validateLeaf();
-        return multiplier;
+        this.validateLeaf();
+        return this.multiplier;
     }
 
     public int getOffset()
     {
-        validateLeaf();
-        return offset;
+        this.validateLeaf();
+        return this.offset;
     }
 
     public EntropyStream getStream()
     {
-        return stream;
+        return this.stream;
     }
 
+    @Override
     public String toString()
     {
-        if (isLeafNode()) {
-            return String.format("{\"context\": %d, \"predictor\": %d, \"offset\": %d, \"multiplier\": %d}", context,
-                predictor,
-                offset, multiplier);
+        if (this.isLeafNode()) {
+            return String.format("{\"context\": %d, \"predictor\": %d, \"offset\": %d, \"multiplier\": %d}",
+                this.context,
+                this.predictor,
+                this.offset, this.multiplier);
         } else {
-            return String.format("{\"property\": %d, \"value\": %d, \"left\": %s, \"right\": %s}", property, value,
-                leftChildNode.toString(), rightChildNode.toString());
+            return String.format("{\"property\": %d, \"value\": %d, \"left\": %s, \"right\": %s}", this.property,
+                this.value,
+                this.leftChildNode.toString(), this.rightChildNode.toString());
         }
     }
 }

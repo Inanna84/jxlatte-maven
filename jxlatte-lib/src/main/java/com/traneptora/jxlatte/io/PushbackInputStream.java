@@ -27,37 +27,39 @@ public class PushbackInputStream
 
     public void pushBack(byte[] array)
     {
-        fifo.add(array);
+        this.fifo.add(array);
     }
 
     /* returns true upon EOF */
     private boolean refillBuffer()
         throws IOException
     {
-        if (buffer == null || bufferPos >= buffer.length) {
-            bufferPos = 0;
-            buffer = fifo.poll();
+        if (this.buffer == null || this.bufferPos >= this.buffer.length) {
+            this.bufferPos = 0;
+            this.buffer = this.fifo.poll();
         }
-        if (buffer == null && in == null)
-            buffer = supplier.get();
-        return buffer != null && buffer.length == 0;
+        if (this.buffer == null && this.in == null) {
+            this.buffer = this.supplier.get();
+        }
+        return this.buffer != null && this.buffer.length == 0;
     }
 
     @Override
     public int available()
         throws IOException
     {
-        return buffer != null ? buffer.length - bufferPos : in != null ? in.available() : 0;
+        return this.buffer != null ? this.buffer.length - this.bufferPos : this.in != null ? this.in.available() : 0;
     }
 
     public byte[] drain()
     {
-        if (buffer == null || bufferPos >= buffer.length)
+        if (this.buffer == null || this.bufferPos >= this.buffer.length) {
             return null;
-        byte[] result = new byte[buffer.length - bufferPos];
-        System.arraycopy(buffer, bufferPos, result, 0, result.length);
-        buffer = fifo.poll();
-        bufferPos = 0;
+        }
+        byte[] result = new byte[this.buffer.length - this.bufferPos];
+        System.arraycopy(this.buffer, this.bufferPos, result, 0, result.length);
+        this.buffer = this.fifo.poll();
+        this.bufferPos = 0;
         return result;
     }
 
@@ -65,37 +67,42 @@ public class PushbackInputStream
     public int read()
         throws IOException
     {
-        if (refillBuffer())
+        if (this.refillBuffer()) {
             return -1;
+        }
 
-        if (buffer == null)
-            return in.read();
+        if (this.buffer == null) {
+            return this.in.read();
+        }
 
-        return 0xFF & buffer[bufferPos++];
+        return 0xFF & this.buffer[this.bufferPos++];
     }
 
     @Override
     public int read(byte[] b)
         throws IOException
     {
-        return read(b, 0, b.length);
+        return this.read(b, 0, b.length);
     }
 
     @Override
     public int read(byte[] b, int offset, int length)
         throws IOException
     {
-        if (refillBuffer())
+        if (this.refillBuffer()) {
             return -1;
+        }
 
-        if (buffer == null)
-            return in.read(b, offset, length);
+        if (this.buffer == null) {
+            return this.in.read(b, offset, length);
+        }
 
-        int count = available();
-        if (count > length)
+        int count = this.available();
+        if (count > length) {
             count = length;
-        System.arraycopy(buffer, bufferPos, b, offset, count);
-        bufferPos += count;
+        }
+        System.arraycopy(this.buffer, this.bufferPos, b, offset, count);
+        this.bufferPos += count;
         return count;
     }
 
@@ -103,25 +110,26 @@ public class PushbackInputStream
     public long skip(long n)
         throws IOException
     {
-        if (n <= 0)
+        if ((n <= 0) || this.refillBuffer()) {
             return 0;
-        if (refillBuffer())
-            return 0;
-        if (buffer == null) {
+        }
+        if (this.buffer == null) {
             try {
-                long count = Math.min(n, in.available());
-                return in.skip(count);
+                long count = Math.min(n, this.in.available());
+                return this.in.skip(count);
             } catch (IOException ioe) {
-                if (ioe.getMessage().equals("Illegal seek"))
+                if (ioe.getMessage().equals("Illegal seek")) {
                     return 0;
+                }
                 throw ioe;
             }
         }
 
-        int count = available();
-        if (count > n)
+        int count = this.available();
+        if (count > n) {
             count = (int)n;
-        bufferPos += count;
+        }
+        this.bufferPos += count;
         return count;
     }
 
@@ -129,7 +137,8 @@ public class PushbackInputStream
     public void close()
         throws IOException
     {
-        if (in != null)
-            in.close();
+        if (this.in != null) {
+            this.in.close();
+        }
     }
 }

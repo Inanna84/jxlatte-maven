@@ -28,8 +28,9 @@ public class VLCTable
     private static VLCTableEntry[] entriesFromPairs(int[][] pairs)
     {
         VLCTableEntry[] entries = new VLCTableEntry[pairs.length];
-        for (int i = 0; i < pairs.length; i++)
+        for (int i = 0; i < pairs.length; i++) {
             entries[i] = new VLCTableEntry(pairs[i][0], pairs[i][1]);
+        }
         return entries;
     }
 
@@ -56,11 +57,13 @@ public class VLCTable
                 continue;
             }
             code += 1L << (32 - len);
-            if (code > (1L << 32))
+            if (code > (1L << 32)) {
                 throw new IllegalArgumentException("Too many VLC codes");
+            }
         }
-        if (code != (1L << 32))
+        if (code != (1L << 32)) {
             throw new IllegalArgumentException("Not enough VLC codes");
+        }
         for (int i = 0; i < count; i++) {
             if (nLengths[i] <= bits) {
                 int index = Integer.reverse(codes[i]);
@@ -70,8 +73,9 @@ public class VLCTable
                     VLCTableEntry oldEntry = table[index] != null ? table[index] : ZERO;
                     int oldSymbol = oldEntry.symbol;
                     int oldLen = oldEntry.length;
-                    if ((oldLen > 0 || oldSymbol > 0) && (oldLen != nLengths[i] || oldSymbol != nSymbols[i]))
+                    if ((oldLen > 0 || oldSymbol > 0) && (oldLen != nLengths[i] || oldSymbol != nSymbols[i])) {
                         throw new InvalidBitstreamException("Illegal VLC codes");
+                    }
                     table[index] = new VLCTableEntry(nSymbols[i], nLengths[i]);
                     index += offset;
                 }
@@ -80,10 +84,11 @@ public class VLCTable
             }
         }
         for (int i = 0; i < table.length; i++) {
-            if (table[i] == null)
+            if (table[i] == null) {
                 table[i] = new VLCTableEntry(-1, 0);
-            else if (table[i].length == 0)
+            } else if (table[i].length == 0) {
                 table[i].symbol = -1;
+            }
         }
         this.table = table;
     }
@@ -91,9 +96,9 @@ public class VLCTable
     public int getVLC(Bitreader reader)
         throws IOException
     {
-        int index = reader.showBits(bits);
-        int symbol = table[index].symbol;
-        int length = table[index].length;
+        int index = reader.showBits(this.bits);
+        int symbol = this.table[index].symbol;
+        int length = this.table[index].length;
         reader.skipBits(length);
         return symbol;
     }
@@ -103,21 +108,21 @@ public class VLCTable
     {
         final int prime = 31;
         int result = 1;
-        result = prime * result + Arrays.deepHashCode(table);
-        result = prime * result + Objects.hash(bits);
+        result = prime * result + Arrays.deepHashCode(this.table);
+        result = prime * result + Objects.hash(this.bits);
         return result;
     }
 
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if ((obj == null) || (this.getClass() != obj.getClass())) {
             return false;
-        if (getClass() != obj.getClass())
-            return false;
+        }
         VLCTable other = (VLCTable)obj;
-        return Arrays.deepEquals(table, other.table) && bits == other.bits;
+        return Arrays.deepEquals(this.table, other.table) && this.bits == other.bits;
     }
 }

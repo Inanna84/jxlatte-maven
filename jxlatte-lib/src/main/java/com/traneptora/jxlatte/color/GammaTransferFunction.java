@@ -13,13 +13,15 @@ public class GammaTransferFunction
         this.inverseGamma = 1e7D / transfer;
     }
 
+    @Override
     public double fromLinear(double f)
     {
-        return Math.pow(f, gamma);
+        return Math.pow(f, this.gamma);
     }
 
+    @Override
     public double toLinear(double f)
     {
-        return Math.pow(f, inverseGamma);
+        return Math.pow(f, this.inverseGamma);
     }
 }

@@ -35,8 +35,9 @@ public class LFChannelCorrelation
     public static LFChannelCorrelation read(Bitreader reader)
         throws IOException
     {
-        if (reader.readBool())
+        if (reader.readBool()) {
             return new LFChannelCorrelation();
+        }
         int colorFactor = reader.readU32(84, 0, 256, 0, 2, 8, 258, 16);
         float baseCorrelationX = reader.readF16();
         float baseCorrelationB = reader.readF16();
@@ -50,29 +51,30 @@ public class LFChannelCorrelation
     {
         return String.format(
             "LFChannelCorrelation [colorFactor=%s, baseCorrelationX=%s, baseCorrelationB=%s, xFactorLF=%s, bFactorLF=%s]",
-            colorFactor, baseCorrelationX, baseCorrelationB, xFactorLF, bFactorLF);
+            this.colorFactor, this.baseCorrelationX, this.baseCorrelationB, this.xFactorLF, this.bFactorLF);
     }
 
     @Override
     public int hashCode()
     {
-        return Objects.hash(colorFactor, baseCorrelationX, baseCorrelationB, xFactorLF, bFactorLF);
+        return Objects.hash(this.colorFactor, this.baseCorrelationX, this.baseCorrelationB, this.xFactorLF,
+            this.bFactorLF);
     }
 
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if ((obj == null) || (this.getClass() != obj.getClass())) {
             return false;
-        if (getClass() != obj.getClass())
-            return false;
+        }
         LFChannelCorrelation other = (LFChannelCorrelation)obj;
-        return colorFactor == other.colorFactor
-            && Float.floatToIntBits(baseCorrelationX) == Float.floatToIntBits(other.baseCorrelationX)
-            && Float.floatToIntBits(baseCorrelationB) == Float.floatToIntBits(other.baseCorrelationB)
-            && xFactorLF == other.xFactorLF && bFactorLF == other.bFactorLF;
+        return this.colorFactor == other.colorFactor
+            && Float.floatToIntBits(this.baseCorrelationX) == Float.floatToIntBits(other.baseCorrelationX)
+            && Float.floatToIntBits(this.baseCorrelationB) == Float.floatToIntBits(other.baseCorrelationB)
+            && this.xFactorLF == other.xFactorLF && this.bFactorLF == other.bFactorLF;
     }
 
 }

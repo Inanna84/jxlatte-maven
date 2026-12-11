@@ -33,33 +33,33 @@ public class BitDepthHeader
 
     public int getMaxValue()
     {
-        return ~(~0 << bitsPerSample);
+        return ~(~0 << this.bitsPerSample);
     }
 
     @Override
     public int hashCode()
     {
-        return Objects.hash(usesFloatSamples, bitsPerSample, expBits);
+        return Objects.hash(this.usesFloatSamples, this.bitsPerSample, this.expBits);
     }
 
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if ((obj == null) || (this.getClass() != obj.getClass())) {
             return false;
-        if (getClass() != obj.getClass())
-            return false;
+        }
         BitDepthHeader other = (BitDepthHeader)obj;
-        return usesFloatSamples == other.usesFloatSamples && bitsPerSample == other.bitsPerSample
-            && expBits == other.expBits;
+        return this.usesFloatSamples == other.usesFloatSamples && this.bitsPerSample == other.bitsPerSample
+            && this.expBits == other.expBits;
     }
 
     @Override
     public String toString()
     {
-        return "BitDepthHeader [usesFloatSamples=" + usesFloatSamples + ", bitsPerSample=" + bitsPerSample
-            + ", expBits=" + expBits + "]";
+        return "BitDepthHeader [usesFloatSamples=" + this.usesFloatSamples + ", bitsPerSample=" + this.bitsPerSample
+            + ", expBits=" + this.expBits + "]";
     }
 }

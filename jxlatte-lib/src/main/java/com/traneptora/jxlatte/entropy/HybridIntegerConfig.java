@@ -23,17 +23,19 @@ public class HybridIntegerConfig
     public HybridIntegerConfig(Bitreader reader, int logAlphabetSize)
         throws IOException
     {
-        splitExponent = reader.readBits(MathHelper.ceilLog1p(logAlphabetSize));
-        if (splitExponent == logAlphabetSize) {
-            msbInToken = lsbInToken = 0;
+        this.splitExponent = reader.readBits(MathHelper.ceilLog1p(logAlphabetSize));
+        if (this.splitExponent == logAlphabetSize) {
+            this.msbInToken = this.lsbInToken = 0;
             return;
         }
-        msbInToken = reader.readBits(MathHelper.ceilLog1p(splitExponent));
-        if (msbInToken > splitExponent)
+        this.msbInToken = reader.readBits(MathHelper.ceilLog1p(this.splitExponent));
+        if (this.msbInToken > this.splitExponent) {
             throw new InvalidBitstreamException("msbInToken is too large");
-        lsbInToken = reader.readBits(MathHelper.ceilLog1p(splitExponent - msbInToken));
-        if (msbInToken + lsbInToken > splitExponent)
+        }
+        this.lsbInToken = reader.readBits(MathHelper.ceilLog1p(this.splitExponent - this.msbInToken));
+        if (this.msbInToken + this.lsbInToken > this.splitExponent) {
             throw new InvalidBitstreamException("msbInToken + lsbInToken is too large");
+        }
     }
 
     @Override
@@ -45,19 +47,20 @@ public class HybridIntegerConfig
     @Override
     public int hashCode()
     {
-        return Objects.hash(splitExponent, msbInToken, lsbInToken);
+        return Objects.hash(this.splitExponent, this.msbInToken, this.lsbInToken);
     }
 
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if ((obj == null) || (this.getClass() != obj.getClass())) {
             return false;
-        if (getClass() != obj.getClass())
-            return false;
+        }
         HybridIntegerConfig other = (HybridIntegerConfig)obj;
-        return splitExponent == other.splitExponent && msbInToken == other.msbInToken && lsbInToken == other.lsbInToken;
+        return this.splitExponent == other.splitExponent && this.msbInToken == other.msbInToken
+            && this.lsbInToken == other.lsbInToken;
     }
 }

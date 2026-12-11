@@ -22,37 +22,41 @@ public class CIEPrimaries
 
     public boolean matches(CIEPrimaries primaries)
     {
-        return red.matches(primaries.red) && green.matches(primaries.green) && blue.matches(primaries.blue);
+        return this.red.matches(primaries.red) && this.green.matches(primaries.green)
+            && this.blue.matches(primaries.blue);
     }
 
     public static boolean matches(CIEPrimaries a, CIEPrimaries b)
     {
-        if (a == b)
+        if (a == b) {
             return true;
-        if (a == null || b == null)
+        }
+        if (a == null || b == null) {
             return false;
+        }
         return a.matches(b);
     }
 
     @Override
     public String toString()
     {
-        return String.format("CIEPrimaries [red=%s, green=%s, blue=%s]", red, green, blue);
+        return String.format("CIEPrimaries [red=%s, green=%s, blue=%s]", this.red, this.green, this.blue);
     }
 
     @Override
     public boolean equals(Object another)
     {
-        if (another == null || !another.getClass().equals(this.getClass()))
+        if (another == null || !another.getClass().equals(this.getClass())) {
             return false;
+        }
         CIEPrimaries other = (CIEPrimaries)another;
-        return Objects.equals(red, other.red) && Objects.equals(green, other.green) &&
-            Objects.equals(blue, other.blue);
+        return Objects.equals(this.red, other.red) && Objects.equals(this.green, other.green) &&
+            Objects.equals(this.blue, other.blue);
     }
 
     @Override
     public int hashCode()
     {
-        return Objects.hash(red, green, blue);
+        return Objects.hash(this.red, this.green, this.blue);
     }
 }

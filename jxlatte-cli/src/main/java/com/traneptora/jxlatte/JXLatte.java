@@ -36,7 +36,7 @@ public class JXLatte
     private static final List<String> noOptions = Arrays.asList("no", "false");
 
     /** Flags that take a required value as the next argv when written without {@code =}. */
-    private static final Set<String> VALUE_NEXT = new HashSet<String>(Arrays.asList(
+    private static final Set<String> VALUE_NEXT = new HashSet<>(Arrays.asList(
         "format", "png-depth", "png-compression", "threads",
         "icc_out", "metadata_out", "orig_icc_out", "preview_out"));
 
@@ -50,8 +50,9 @@ public class JXLatte
             writer.accept(out);
             out.flush();
         } finally {
-            if (!outputFilename.equals("-"))
+            if (!outputFilename.equals("-")) {
                 out.close();
+            }
         }
     }
 
@@ -79,19 +80,22 @@ public class JXLatte
     private static byte[] resolveIccProfile(JXLImage image)
         throws IOException
     {
-        if (image != null && image.hasICCProfile())
+        if (image != null && image.hasICCProfile()) {
             return image.getICCProfile();
+        }
         boolean gray = image != null && image.getColorEncoding() == ColorFlags.CE_GRAY;
         String resource = gray ? "/bt709-d65-srgb-gray.icc.zz" : "/bt709-d65-srgb.icc.zz";
         try (InputStream in = JXLatte.class.getResourceAsStream(resource)) {
-            if (in == null)
+            if (in == null) {
                 return new byte[0];
+            }
             try (InflaterInputStream zin = new InflaterInputStream(in);
                 ByteArrayOutputStream bout = new ByteArrayOutputStream()) {
                 byte[] buf = new byte[4096];
                 int n;
-                while ((n = zin.read(buf)) >= 0)
+                while ((n = zin.read(buf)) >= 0) {
                     bout.write(buf, 0, n);
+                }
                 return bout.toByteArray();
             }
         }
@@ -101,16 +105,19 @@ public class JXLatte
         throws IOException
     {
         byte[] icc = resolveIccProfile(lastImage);
-        if (options.iccOut != null)
+        if (options.iccOut != null) {
             Files.write(Paths.get(options.iccOut), icc);
-        if (options.origIccOut != null)
+        }
+        if (options.origIccOut != null) {
             Files.write(Paths.get(options.origIccOut), icc);
+        }
         if (options.metadataOut != null) {
             StringBuilder meta = new StringBuilder(32 + frameCount * 16);
             meta.append("{\"frames\":[");
             for (int i = 0; i < frameCount; i++) {
-                if (i > 0)
+                if (i > 0) {
                     meta.append(',');
+                }
                 meta.append("{\"name\":\"\"}");
             }
             meta.append("]}");
@@ -209,8 +216,9 @@ public class JXLatte
             System.err.format("jxlatte: Invalid trailing argument: %s%n", arg);
             System.exit(1);
         }
-        if (arg.equals("--"))
+        if (arg.equals("--")) {
             return index + 1;
+        }
 
         int indexEq = arg.indexOf("=");
         String key = indexEq >= 0 ? arg.substring(2, indexEq) : arg.substring(2);
@@ -385,13 +393,15 @@ public class JXLatte
 
     private static CliOptions parseOptions(String... args)
     {
-        if (args.length == 0)
+        if (args.length == 0) {
             usage(false);
+        }
         CliOptions options = new CliOptions();
         boolean foundMM = false;
         for (int i = 0; i < args.length;) {
-            if (args[i].equals("--"))
+            if (args[i].equals("--")) {
                 foundMM = true;
+            }
             i = parseOption(options, args, i, foundMM);
         }
 
@@ -419,8 +429,9 @@ public class JXLatte
             System.exit(1);
         }
 
-        if (options.decoder.verbosity < Loggers.LOG_VERBOSE && options.decoder.parseOnly)
+        if (options.decoder.verbosity < Loggers.LOG_VERBOSE && options.decoder.parseOnly) {
             options.decoder.verbosity = Loggers.LOG_VERBOSE;
+        }
 
         options.decoder.input = options.input.equals("-") ? null : options.input;
 
@@ -433,18 +444,21 @@ public class JXLatte
             return decoder.decode();
         } catch (EOFException | InvalidBitstreamException ex) {
             System.err.println("jxlatte: Invalid input bitstream");
-            if (options.debug)
+            if (options.debug) {
                 ex.printStackTrace();
+            }
             System.exit(3);
         } catch (IOException ioe) {
             System.err.println("jxlatte: I/O error occurred");
-            if (options.debug)
+            if (options.debug) {
                 ioe.printStackTrace();
+            }
             System.exit(2);
         } catch (UnsupportedOperationException uoe) {
             System.err.format("jxlatte: %s%n", uoe.getMessage());
-            if (options.debug)
+            if (options.debug) {
                 uoe.printStackTrace();
+            }
             System.exit(4);
         } catch (Exception re) {
             System.err.println("jxlatte: BUG: " + re.getMessage());
@@ -461,8 +475,9 @@ public class JXLatte
         } else {
             System.err.println("jxlatte: Error writing output file");
         }
-        if (options.debug)
+        if (options.debug) {
             ex.printStackTrace();
+        }
         System.exit(2);
     }
 
@@ -483,8 +498,9 @@ public class JXLatte
                 return;
             }
             if (image == null) {
-                if (!(options.decoder.parseOnly && !atEnd))
+                if (!(options.decoder.parseOnly && !atEnd)) {
                     break;
+                }
                 continue;
             }
             if (options.output != null) {
@@ -521,14 +537,16 @@ public class JXLatte
                 return;
             }
             if (image == null) {
-                if (options.decoder.parseOnly && !atEnd)
+                if (options.decoder.parseOnly && !atEnd) {
                     continue;
+                }
                 break;
             }
             npy.addFrame(image);
             last = image;
-            if (atEnd)
+            if (atEnd) {
                 break;
+            }
         }
         if (npy.getFrameCount() == 0) {
             System.err.println("jxlatte: No frames decoded for NPY output");
@@ -563,8 +581,9 @@ public class JXLatte
         try {
             decoder.close();
         } catch (IOException ioe) {
-            if (options.debug)
+            if (options.debug) {
                 ioe.printStackTrace();
+            }
             System.exit(2);
         }
 

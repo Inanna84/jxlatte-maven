@@ -14,35 +14,40 @@ public class ToneMapping
 
     public ToneMapping()
     {
-        intensityTarget = 255f;
-        minNits = 0f;
-        relativeToMaxDisplay = false;
-        linearBelow = 0f;
+        this.intensityTarget = 255f;
+        this.minNits = 0f;
+        this.relativeToMaxDisplay = false;
+        this.linearBelow = 0f;
     }
 
     public ToneMapping(Bitreader reader)
         throws IOException
     {
         if (reader.readBool()) {
-            intensityTarget = 255f;
-            minNits = 0f;
-            relativeToMaxDisplay = false;
-            linearBelow = 0f;
+            this.intensityTarget = 255f;
+            this.minNits = 0f;
+            this.relativeToMaxDisplay = false;
+            this.linearBelow = 0f;
         } else {
-            intensityTarget = reader.readF16();
-            if (intensityTarget <= 0f)
+            this.intensityTarget = reader.readF16();
+            if (this.intensityTarget <= 0f) {
                 throw new InvalidBitstreamException("Intensity Target must be positive");
-            minNits = reader.readF16();
-            if (minNits < 0f)
+            }
+            this.minNits = reader.readF16();
+            if (this.minNits < 0f) {
                 throw new InvalidBitstreamException("Min Nits must be positive");
-            if (minNits > intensityTarget)
+            }
+            if (this.minNits > this.intensityTarget) {
                 throw new InvalidBitstreamException("Min Nits must be at most the Intensity Target");
-            relativeToMaxDisplay = reader.readBool();
-            linearBelow = reader.readF16();
-            if (relativeToMaxDisplay && (linearBelow < 0f || linearBelow > 1f))
+            }
+            this.relativeToMaxDisplay = reader.readBool();
+            this.linearBelow = reader.readF16();
+            if (this.relativeToMaxDisplay && (this.linearBelow < 0f || this.linearBelow > 1f)) {
                 throw new InvalidBitstreamException("Linear Below out of relative range");
-            if (!relativeToMaxDisplay && linearBelow < 0f)
+            }
+            if (!this.relativeToMaxDisplay && this.linearBelow < 0f) {
                 throw new InvalidBitstreamException("Linear Below must be nonnegative");
+            }
         }
     }
 }

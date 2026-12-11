@@ -105,20 +105,21 @@ public class PassGroup
         this.groupID = group;
         this.passID = pass;
         if (frame.getFrameHeader().encoding == FrameFlags.VARDCT) {
-            hfCoefficients = HFCoefficients.readHfCoefficients(reader, frame, pass, group);
+            this.hfCoefficients = HFCoefficients.readHfCoefficients(reader, frame, pass, group);
         } else {
-            hfCoefficients = null;
+            this.hfCoefficients = null;
         }
-        modularStream = new ModularStream(reader, frame, 18 + 3 * frame.getNumLFGroups() +
+        this.modularStream = new ModularStream(reader, frame, 18 + 3 * frame.getNumLFGroups() +
             frame.getNumGroups() * pass + group, replacedChannels);
-        modularStream.decodeChannels(reader);
-        lfg = frame.getLFGroupForGroup(group);
+        this.modularStream.decodeChannels(reader);
+        this.lfg = frame.getLFGroupForGroup(group);
     }
 
     private void layBlock(final float[][] block, final float[][] buffer, Point inPos, Point outPos, Dimension inSize)
     {
-        for (int y = 0; y < inSize.height; y++)
+        for (int y = 0; y < inSize.height; y++) {
             System.arraycopy(block[y + inPos.y], inPos.x, buffer[y + outPos.y], outPos.x, inSize.width);
+        }
     }
 
     private void invertAFV(float[][] coeffs, float[][] buffer, TransformType tt,
@@ -185,7 +186,7 @@ public class PassGroup
 
     private void auxDCT2(float[][] coeffs, float[][] result, Point p, Point ps, int s)
     {
-        layBlock(coeffs, result, p, ps, new Dimension(8, 8));
+        this.layBlock(coeffs, result, p, ps, new Dimension(8, 8));
         int num = s / 2;
         for (int iy = 0; iy < num; iy++) {
             for (int ix = 0; ix < num; ix++) {
@@ -207,17 +208,17 @@ public class PassGroup
 
     public void invertVarDCT(float[][][] frameBuffer, PassGroup prev)
     {
-        FrameHeader header = frame.getFrameHeader();
+        FrameHeader header = this.frame.getFrameHeader();
         Point zero = new Point();
 
         if (prev != null) {
-            for (int i = 0; i < hfCoefficients.blocks.length; i++) {
-                Point posInLFG = hfCoefficients.blocks[i];
-                if (posInLFG == null)
+            for (Point posInLFG : this.hfCoefficients.blocks) {
+                if (posInLFG == null) {
                     continue;
-                TransformType tt = lfg.hfMetadata.dctSelect[posInLFG.y][posInLFG.x];
-                int groupY = posInLFG.y - hfCoefficients.groupPos.y;
-                int groupX = posInLFG.x - hfCoefficients.groupPos.x;
+                }
+                TransformType tt = this.lfg.hfMetadata.dctSelect[posInLFG.y][posInLFG.x];
+                int groupY = posInLFG.y - this.hfCoefficients.groupPos.y;
+                int groupX = posInLFG.x - this.hfCoefficients.groupPos.x;
                 for (int c = 0; c < 3; c++) {
                     int sGroupY = groupY >> header.jpegUpsamplingY[c];
                     int sGroupX = groupX >> header.jpegUpsamplingX[c];
@@ -230,7 +231,7 @@ public class PassGroup
                     int pixelX = sGroupX << 3;
                     for (int iy = 0; iy < tt.pixelHeight; iy++) {
                         for (int ix = 0; ix < tt.pixelWidth; ix++) {
-                            hfCoefficients.quantizedCoeffs[c][pixelY + iy][pixelX + ix] +=
+                            this.hfCoefficients.quantizedCoeffs[c][pixelY + iy][pixelX + ix] +=
                                 prev.hfCoefficients.quantizedCoeffs[c][pixelY + iy][pixelX + ix];
                         }
                     }
@@ -238,20 +239,20 @@ public class PassGroup
             }
         }
 
-        hfCoefficients.bakeDequantizedCoeffs();
-        Point groupLocation = frame.getGroupLocation(groupID);
+        this.hfCoefficients.bakeDequantizedCoeffs();
+        Point groupLocation = this.frame.getGroupLocation(this.groupID);
         groupLocation.y <<= 8;
         groupLocation.x <<= 8;
 
-        float[][][] coeffs = hfCoefficients.dequantHFCoeff;
+        float[][][] coeffs = this.hfCoefficients.dequantHFCoeff;
         float[][][] scratchBlock = new float[5][256][256];
-        for (int i = 0; i < hfCoefficients.blocks.length; i++) {
-            Point posInLFG = hfCoefficients.blocks[i];
-            if (posInLFG == null)
+        for (Point posInLFG : this.hfCoefficients.blocks) {
+            if (posInLFG == null) {
                 continue;
-            TransformType tt = lfg.hfMetadata.dctSelect[posInLFG.y][posInLFG.x];
-            int groupY = posInLFG.y - hfCoefficients.groupPos.y;
-            int groupX = posInLFG.x - hfCoefficients.groupPos.x;
+            }
+            TransformType tt = this.lfg.hfMetadata.dctSelect[posInLFG.y][posInLFG.x];
+            int groupY = posInLFG.y - this.hfCoefficients.groupPos.y;
+            int groupX = posInLFG.x - this.hfCoefficients.groupPos.x;
             for (int c = 0; c < 3; c++) {
                 int sGroupY = groupY >> header.jpegUpsamplingY[c];
                 int sGroupX = groupX >> header.jpegUpsamplingX[c];
@@ -310,17 +311,17 @@ public class PassGroup
                         break;
 
                     case TransformType.METHOD_AFV:
-                        invertAFV(coeffs[c], frameBuffer[c], tt, ppg, ppf, scratchBlock);
+                        this.invertAFV(coeffs[c], frameBuffer[c], tt, ppg, ppf, scratchBlock);
                         break;
 
                     case TransformType.METHOD_DCT2:
-                        auxDCT2(coeffs[c], scratchBlock[0], ppg, zero, 2);
-                        auxDCT2(scratchBlock[0], scratchBlock[1], zero, zero, 4);
-                        auxDCT2(scratchBlock[1], frameBuffer[c], zero, ppf, 8);
+                        this.auxDCT2(coeffs[c], scratchBlock[0], ppg, zero, 2);
+                        this.auxDCT2(scratchBlock[0], scratchBlock[1], zero, zero, 4);
+                        this.auxDCT2(scratchBlock[1], frameBuffer[c], zero, ppf, 8);
                         break;
 
                     case TransformType.METHOD_HORNUSS:
-                        auxDCT2(coeffs[c], scratchBlock[1], ppg, zero, 2);
+                        this.auxDCT2(coeffs[c], scratchBlock[1], ppg, zero, 2);
                         for (int y = 0; y < 2; y++) {
                             for (int x = 0; x < 2; x++) {
                                 float blockLF = scratchBlock[1][y][x];
@@ -333,8 +334,9 @@ public class PassGroup
                                 scratchBlock[0][4 * y + 1][4 * x + 1] = blockLF - residual * 0.0625f;
                                 for (int iy = 0; iy < 4; iy++) {
                                     for (int ix = 0; ix < 4; ix++) {
-                                        if (ix == 1 && iy == 1)
+                                        if (ix == 1 && iy == 1) {
                                             continue;
+                                        }
                                         scratchBlock[0][y * 4 + iy][x * 4 + ix] =
                                             coeffs[c][ppg.y + y + iy * 2][ppg.x + x + ix * 2]
                                                 + scratchBlock[0][4 * y + 1][4 * x + 1];
@@ -345,17 +347,18 @@ public class PassGroup
                                     + scratchBlock[0][4 * y + 1][4 * x + 1];
                             }
                         }
-                        layBlock(scratchBlock[0], frameBuffer[c], zero, ppf, tt.getPixelSize());
+                        this.layBlock(scratchBlock[0], frameBuffer[c], zero, ppf, tt.getPixelSize());
                         break;
 
                     case TransformType.METHOD_DCT4:
-                        auxDCT2(coeffs[c], scratchBlock[4], ppg, zero, 2);
+                        this.auxDCT2(coeffs[c], scratchBlock[4], ppg, zero, 2);
                         for (int y = 0; y < 2; y++) {
                             for (int x = 0; x < 2; x++) {
                                 scratchBlock[0][0][0] = scratchBlock[4][y][x];
                                 for (int iy = 0; iy < 4; iy++) {
-                                    for (int ix = (iy == 0 ? 1 : 0); ix < 4; ix++)
+                                    for (int ix = (iy == 0 ? 1 : 0); ix < 4; ix++) {
                                         scratchBlock[0][iy][ix] = coeffs[c][ppg.y + y + iy * 2][ppg.x + x + ix * 2];
+                                    }
                                 }
                                 MathHelper.inverseDCT2D(scratchBlock[0], scratchBlock[1], zero, zero,
                                     new Dimension(4, 4), scratchBlock[2],

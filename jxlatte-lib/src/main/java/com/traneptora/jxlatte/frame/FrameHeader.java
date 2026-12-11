@@ -88,29 +88,29 @@ public class FrameHeader
         throws IOException
     {
         boolean allDefault = reader.readBool();
-        type = allDefault ? FrameFlags.REGULAR_FRAME : reader.readBits(2);
-        encoding = allDefault ? FrameFlags.VARDCT : reader.readBits(1);
-        flags = allDefault ? 0 : reader.readU64();
-        doYCbCr = (!allDefault && !parent.isXYBEncoded()) ? reader.readBool() : false;
-        jpegUpsamplingY = new int[3];
-        jpegUpsamplingX = new int[3];
-        if (doYCbCr && (flags & FrameFlags.USE_LF_FRAME) == 0) {
+        this.type = allDefault ? FrameFlags.REGULAR_FRAME : reader.readBits(2);
+        this.encoding = allDefault ? FrameFlags.VARDCT : reader.readBits(1);
+        this.flags = allDefault ? 0 : reader.readU64();
+        this.doYCbCr = (!allDefault && !parent.isXYBEncoded()) ? reader.readBool() : false;
+        this.jpegUpsamplingY = new int[3];
+        this.jpegUpsamplingX = new int[3];
+        if (this.doYCbCr && (this.flags & FrameFlags.USE_LF_FRAME) == 0) {
             for (int i = 0; i < 3; i++) {
                 int mode = reader.readBits(2);
                 switch (mode) {
                     case 1:
-                        jpegUpsamplingY[i] = 1;
-                        jpegUpsamplingX[i] = 1;
+                        this.jpegUpsamplingY[i] = 1;
+                        this.jpegUpsamplingX[i] = 1;
                         break;
 
                     case 2:
-                        jpegUpsamplingY[i] = 0;
-                        jpegUpsamplingX[i] = 1;
+                        this.jpegUpsamplingY[i] = 0;
+                        this.jpegUpsamplingX[i] = 1;
                         break;
 
                     case 3:
-                        jpegUpsamplingY[i] = 1;
-                        jpegUpsamplingX[i] = 0;
+                        this.jpegUpsamplingY[i] = 1;
+                        this.jpegUpsamplingX[i] = 0;
                         break;
 
                     default:
@@ -118,97 +118,103 @@ public class FrameHeader
                 }
             }
         }
-        ecUpsampling = new int[parent.getExtraChannelCount()];
-        if (!allDefault && (flags & FrameFlags.USE_LF_FRAME) == 0) {
-            upsampling = 1 << reader.readBits(2);
-            for (int i = 0; i < ecUpsampling.length; i++)
-                ecUpsampling[i] = 1 << reader.readBits(2);
-        } else {
-            upsampling = 1;
-            Arrays.fill(ecUpsampling, 1);
-        }
-        groupSizeShift = encoding == FrameFlags.MODULAR ? reader.readBits(2) : 1;
-        groupDim = 128 << groupSizeShift;
-        lfGroupDim = groupDim << 3;
-        logGroupDim = MathHelper.ceilLog2(groupDim);
-        logLFGroupDim = MathHelper.ceilLog2(lfGroupDim);
-        if (parent.isXYBEncoded() && encoding == FrameFlags.VARDCT) {
-            if (!allDefault) {
-                xqmScale = reader.readBits(3);
-                bqmScale = reader.readBits(3);
-            } else {
-                xqmScale = 3;
-                bqmScale = 2;
+        this.ecUpsampling = new int[parent.getExtraChannelCount()];
+        if (!allDefault && (this.flags & FrameFlags.USE_LF_FRAME) == 0) {
+            this.upsampling = 1 << reader.readBits(2);
+            for (int i = 0; i < this.ecUpsampling.length; i++) {
+                this.ecUpsampling[i] = 1 << reader.readBits(2);
             }
         } else {
-            xqmScale = 2;
-            bqmScale = 2;
+            this.upsampling = 1;
+            Arrays.fill(this.ecUpsampling, 1);
         }
-        passes = (!allDefault && type != FrameFlags.REFERENCE_ONLY) ? new PassesInfo(reader) : new PassesInfo();
-        lfLevel = type == FrameFlags.LF_FRAME ? 1 + reader.readBits(2) : 0;
-        haveCrop = (!allDefault && type != FrameFlags.LF_FRAME) ? reader.readBool() : false;
-        bounds = new Rectangle();
+        this.groupSizeShift = this.encoding == FrameFlags.MODULAR ? reader.readBits(2) : 1;
+        this.groupDim = 128 << this.groupSizeShift;
+        this.lfGroupDim = this.groupDim << 3;
+        this.logGroupDim = MathHelper.ceilLog2(this.groupDim);
+        this.logLFGroupDim = MathHelper.ceilLog2(this.lfGroupDim);
+        if (parent.isXYBEncoded() && this.encoding == FrameFlags.VARDCT) {
+            if (!allDefault) {
+                this.xqmScale = reader.readBits(3);
+                this.bqmScale = reader.readBits(3);
+            } else {
+                this.xqmScale = 3;
+                this.bqmScale = 2;
+            }
+        } else {
+            this.xqmScale = 2;
+            this.bqmScale = 2;
+        }
+        this.passes =
+            (!allDefault && this.type != FrameFlags.REFERENCE_ONLY) ? new PassesInfo(reader) : new PassesInfo();
+        this.lfLevel = this.type == FrameFlags.LF_FRAME ? 1 + reader.readBits(2) : 0;
+        this.haveCrop = (!allDefault && this.type != FrameFlags.LF_FRAME) ? reader.readBool() : false;
+        this.bounds = new Rectangle();
         Dimension imageSize = parent.getSize();
-        if (haveCrop && type != FrameFlags.REFERENCE_ONLY) {
+        if (this.haveCrop && this.type != FrameFlags.REFERENCE_ONLY) {
             int x0 = reader.readU32(0, 8, 256, 11, 2304, 14, 18688, 30);
             int y0 = reader.readU32(0, 8, 256, 11, 2304, 14, 18688, 30);
-            bounds.origin.x = MathHelper.unpackSigned(x0);
-            bounds.origin.y = MathHelper.unpackSigned(y0);
+            this.bounds.origin.x = MathHelper.unpackSigned(x0);
+            this.bounds.origin.y = MathHelper.unpackSigned(y0);
         }
-        if (haveCrop) {
-            bounds.size.width = reader.readU32(0, 8, 256, 11, 2304, 14, 18688, 30);
-            bounds.size.height = reader.readU32(0, 8, 256, 11, 2304, 14, 18688, 30);
+        if (this.haveCrop) {
+            this.bounds.size.width = reader.readU32(0, 8, 256, 11, 2304, 14, 18688, 30);
+            this.bounds.size.height = reader.readU32(0, 8, 256, 11, 2304, 14, 18688, 30);
         } else {
-            bounds.size = new Dimension(imageSize);
+            this.bounds.size = new Dimension(imageSize);
         }
-        boolean normalFrame = !allDefault && (type == FrameFlags.REGULAR_FRAME || type == FrameFlags.SKIP_PROGRESSIVE);
-        Point lowerCorner = bounds.computeLowerCorner();
-        boolean fullFrame = bounds.origin.y <= 0 && bounds.origin.x <= 0
+        boolean normalFrame =
+            !allDefault && (this.type == FrameFlags.REGULAR_FRAME || this.type == FrameFlags.SKIP_PROGRESSIVE);
+        Point lowerCorner = this.bounds.computeLowerCorner();
+        boolean fullFrame = this.bounds.origin.y <= 0 && this.bounds.origin.x <= 0
             && lowerCorner.y >= imageSize.height
             && lowerCorner.x >= imageSize.width;
         // intentionally computed after fullFrame
-        bounds.size.height = MathHelper.ceilDiv(bounds.size.height, upsampling);
-        bounds.size.width = MathHelper.ceilDiv(bounds.size.width, upsampling);
-        bounds.size.height = MathHelper.ceilDiv(bounds.size.height, 1 << (3 * lfLevel));
-        bounds.size.width = MathHelper.ceilDiv(bounds.size.width, 1 << (3 * lfLevel));
-        ecBlendingInfo = new BlendingInfo[parent.getExtraChannelCount()];
+        this.bounds.size.height = MathHelper.ceilDiv(this.bounds.size.height, this.upsampling);
+        this.bounds.size.width = MathHelper.ceilDiv(this.bounds.size.width, this.upsampling);
+        this.bounds.size.height = MathHelper.ceilDiv(this.bounds.size.height, 1 << (3 * this.lfLevel));
+        this.bounds.size.width = MathHelper.ceilDiv(this.bounds.size.width, 1 << (3 * this.lfLevel));
+        this.ecBlendingInfo = new BlendingInfo[parent.getExtraChannelCount()];
         if (normalFrame) {
-            blendingInfo = new BlendingInfo(reader, ecBlendingInfo.length > 0, fullFrame);
-            for (int i = 0; i < ecBlendingInfo.length; i++)
-                ecBlendingInfo[i] = new BlendingInfo(reader, true, fullFrame);
+            this.blendingInfo = new BlendingInfo(reader, this.ecBlendingInfo.length > 0, fullFrame);
+            for (int i = 0; i < this.ecBlendingInfo.length; i++) {
+                this.ecBlendingInfo[i] = new BlendingInfo(reader, true, fullFrame);
+            }
         } else {
-            blendingInfo = new BlendingInfo();
-            Arrays.fill(ecBlendingInfo, blendingInfo);
+            this.blendingInfo = new BlendingInfo();
+            Arrays.fill(this.ecBlendingInfo, this.blendingInfo);
         }
-        duration = normalFrame && parent.getAnimationHeader() != null ? reader.readU32(0, 0, 1, 0, 0, 8, 0, 32) : 0;
-        timecode = normalFrame && parent.getAnimationHeader() != null && parent.getAnimationHeader().have_timecodes
+        this.duration =
+            normalFrame && parent.getAnimationHeader() != null ? reader.readU32(0, 0, 1, 0, 0, 8, 0, 32) : 0;
+        this.timecode = normalFrame && parent.getAnimationHeader() != null && parent.getAnimationHeader().have_timecodes
             ? reader.readBits(32) : 0;
-        isLast = normalFrame ? reader.readBool() : type == FrameFlags.REGULAR_FRAME;
-        saveAsReference = !allDefault && type != FrameFlags.LF_FRAME && !isLast ? reader.readBits(2) : 0;
-        saveBeforeCT = !allDefault && (type == FrameFlags.REFERENCE_ONLY || fullFrame
-            && (type == FrameFlags.REGULAR_FRAME || type == FrameFlags.SKIP_PROGRESSIVE)
-            && (duration == 0 || saveAsReference != 0)
-            && !isLast && blendingInfo.mode == FrameFlags.BLEND_REPLACE)
+        this.isLast = normalFrame ? reader.readBool() : this.type == FrameFlags.REGULAR_FRAME;
+        this.saveAsReference = !allDefault && this.type != FrameFlags.LF_FRAME && !this.isLast ? reader.readBits(2) : 0;
+        this.saveBeforeCT = !allDefault && (this.type == FrameFlags.REFERENCE_ONLY || fullFrame
+            && (this.type == FrameFlags.REGULAR_FRAME || this.type == FrameFlags.SKIP_PROGRESSIVE)
+            && (this.duration == 0 || this.saveAsReference != 0)
+            && !this.isLast && this.blendingInfo.mode == FrameFlags.BLEND_REPLACE)
                 ? reader.readBool() : false;
         if (allDefault) {
-            name = "";
+            this.name = "";
         } else {
             int nameLen = reader.readU32(0, 0, 0, 4, 16, 5, 48, 10);
             byte[] buffer = new byte[nameLen];
-            for (int i = 0; i < nameLen; i++)
+            for (int i = 0; i < nameLen; i++) {
                 buffer[i] = (byte)reader.readBits(8);
-            name = new String(buffer, StandardCharsets.UTF_8);
+            }
+            this.name = new String(buffer, StandardCharsets.UTF_8);
         }
-        restorationFilter = allDefault ? new RestorationFilter() : new RestorationFilter(reader, encoding);
-        extensions = allDefault ? new Extensions() : Extensions.readExtensions(reader);
-        int maxJPY = IntStream.of(jpegUpsamplingY).reduce(Math::max).getAsInt();
-        int maxJPX = IntStream.of(jpegUpsamplingX).reduce(Math::max).getAsInt();
-        isSubsampled = maxJPX > 0 || maxJPY > 0;
-        bounds.size.height = MathHelper.ceilDiv(bounds.size.height, 1 << maxJPY) << maxJPY;
-        bounds.size.width = MathHelper.ceilDiv(bounds.size.width, 1 << maxJPX) << maxJPX;
+        this.restorationFilter = allDefault ? new RestorationFilter() : new RestorationFilter(reader, this.encoding);
+        this.extensions = allDefault ? new Extensions() : Extensions.readExtensions(reader);
+        int maxJPY = IntStream.of(this.jpegUpsamplingY).reduce(Math::max).getAsInt();
+        int maxJPX = IntStream.of(this.jpegUpsamplingX).reduce(Math::max).getAsInt();
+        this.isSubsampled = maxJPX > 0 || maxJPY > 0;
+        this.bounds.size.height = MathHelper.ceilDiv(this.bounds.size.height, 1 << maxJPY) << maxJPY;
+        this.bounds.size.width = MathHelper.ceilDiv(this.bounds.size.width, 1 << maxJPX) << maxJPX;
         for (int i = 0; i < 3; i++) {
-            jpegUpsamplingY[i] = maxJPY - jpegUpsamplingY[i];
-            jpegUpsamplingX[i] = maxJPX - jpegUpsamplingX[i];
+            this.jpegUpsamplingY[i] = maxJPY - this.jpegUpsamplingY[i];
+            this.jpegUpsamplingX[i] = maxJPX - this.jpegUpsamplingX[i];
         }
     }
 
@@ -217,10 +223,14 @@ public class FrameHeader
     {
         return String.format(
             "FrameHeader [type=%s, encoding=%s, flags=%s, doYCbCr=%s, jpegUpsamplingY=%s, jpegUpsamplingX=%s, upsampling=%s, ecUpsampling=%s, groupSizeShift=%s, groupDim=%s, lfGroupDim=%s, logGroupDim=%s, logLFGroupDim=%s, xqmScale=%s, bqmScale=%s, passes=%s, lfLevel=%s, haveCrop=%s, bounds=%s, blendingInfo=%s, ecBlendingInfo=%s, duration=%s, timecode=%s, isLast=%s, saveAsReference=%s, saveBeforeCT=%s, name=%s, restorationFilter=%s, extensions=%s]",
-            type, encoding, flags, doYCbCr, Arrays.toString(jpegUpsamplingY), Arrays.toString(jpegUpsamplingX),
-            upsampling, Arrays.toString(ecUpsampling), groupSizeShift, groupDim, lfGroupDim, logGroupDim,
-            logLFGroupDim, xqmScale, bqmScale, passes, lfLevel, haveCrop, bounds, blendingInfo,
-            Arrays.toString(ecBlendingInfo), duration, timecode, isLast, saveAsReference, saveBeforeCT, name,
-            restorationFilter, extensions);
+            this.type, this.encoding, this.flags, this.doYCbCr, Arrays.toString(this.jpegUpsamplingY),
+            Arrays.toString(this.jpegUpsamplingX),
+            this.upsampling, Arrays.toString(this.ecUpsampling), this.groupSizeShift, this.groupDim, this.lfGroupDim,
+            this.logGroupDim,
+            this.logLFGroupDim, this.xqmScale, this.bqmScale, this.passes, this.lfLevel, this.haveCrop, this.bounds,
+            this.blendingInfo,
+            Arrays.toString(this.ecBlendingInfo), this.duration, this.timecode, this.isLast, this.saveAsReference,
+            this.saveBeforeCT, this.name,
+            this.restorationFilter, this.extensions);
     }
 }

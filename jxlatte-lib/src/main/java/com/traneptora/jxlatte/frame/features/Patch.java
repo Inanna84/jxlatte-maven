@@ -29,8 +29,9 @@ public class Patch
         int height = 1 + stream.readSymbol(reader, 2);
         Rectangle bounds = new Rectangle(y, x, height, width);
         int count = 1 + stream.readSymbol(reader, 7);
-        if (count <= 0)
+        if (count <= 0) {
             throw new InvalidBitstreamException("That's a lot of patches!");
+        }
         Point[] positions = new Point[count];
         BlendingInfo[][] blendingInfos = new BlendingInfo[count][];
         for (int j = 0; j < count; j++) {
@@ -49,15 +50,18 @@ public class Patch
                 int mode = stream.readSymbol(reader, 5);
                 int alpha = 0;
                 boolean clamp = false;
-                if (mode >= 8)
+                if (mode >= 8) {
                     throw new InvalidBitstreamException("Illegal blending mode in patch");
+                }
                 if (mode > 3 && alphaChannelCount > 1) {
                     alpha = stream.readSymbol(reader, 8);
-                    if (alpha >= extraChannelCount)
+                    if (alpha >= extraChannelCount) {
                         throw new InvalidBitstreamException("Alpha out of bounds");
+                    }
                 }
-                if (mode > 2)
+                if (mode > 2) {
                     clamp = stream.readSymbol(reader, 9) != 0;
+                }
                 blendingInfos[j][k] = new BlendingInfo(mode, alpha, clamp, 0);
             }
         }
@@ -76,7 +80,7 @@ public class Patch
     @Override
     public String toString()
     {
-        return String.format("Patch [ref=%s, bounds=%s, positions=%s, blendingInfos=%s]", ref, bounds,
-            Arrays.toString(positions), Arrays.toString(blendingInfos));
+        return String.format("Patch [ref=%s, bounds=%s, positions=%s, blendingInfos=%s]", this.ref, this.bounds,
+            Arrays.toString(this.positions), Arrays.toString(this.blendingInfos));
     }
 }

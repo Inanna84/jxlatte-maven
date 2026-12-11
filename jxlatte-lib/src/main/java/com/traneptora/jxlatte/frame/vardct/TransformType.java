@@ -60,12 +60,15 @@ public enum TransformType
     public static boolean validateIndex(int index, int mode)
         throws InvalidBitstreamException
     {
-        if (mode < 0 || mode > 7)
+        if (mode < 0 || mode > 7) {
             throw new IllegalArgumentException();
-        if (mode == MODE_LIBRARY || mode == MODE_DCT || mode == MODE_RAW)
+        }
+        if (mode == MODE_LIBRARY || mode == MODE_DCT || mode == MODE_RAW) {
             return true;
-        if (index >= 0 && index <= 3 || index == 9 || index == 10)
+        }
+        if (index >= 0 && index <= 3 || index == 9 || index == 10) {
             return true;
+        }
         throw new InvalidBitstreamException("Invalid index for mode: " + index + ", " + mode);
     }
 
@@ -129,9 +132,10 @@ public enum TransformType
 
     public boolean isVertical()
     {
-        return pixelHeight > pixelWidth;
+        return this.pixelHeight > this.pixelWidth;
     }
 
+    @Override
     public String toString()
     {
         return this.name;
@@ -139,22 +143,23 @@ public enum TransformType
 
     public boolean flip()
     {
-        return pixelHeight > pixelWidth || transformMethod == METHOD_DCT && pixelHeight == pixelWidth;
+        return this.pixelHeight > this.pixelWidth
+            || this.transformMethod == METHOD_DCT && this.pixelHeight == this.pixelWidth;
     }
 
     public Dimension getPixelSize()
     {
-        return new Dimension(pixelHeight, pixelWidth);
+        return new Dimension(this.pixelHeight, this.pixelWidth);
     }
 
     public Dimension getMatrixSize()
     {
-        return new Dimension(matrixHeight, matrixWidth);
+        return new Dimension(this.matrixHeight, this.matrixWidth);
     }
 
     public Dimension getDctSelectSize()
     {
-        return new Dimension(dctSelectHeight, dctSelectWidth);
+        return new Dimension(this.dctSelectHeight, this.dctSelectWidth);
     }
 
     private TransformType(String name, int type, int parameterIndex, int orderID, int transformMethod,
@@ -171,12 +176,12 @@ public enum TransformType
         this.matrixWidth = Math.max(pixelHeight, pixelWidth);
         this.orderID = orderID;
         this.transformMethod = transformMethod;
-        this.llfScale = new float[dctSelectHeight][dctSelectWidth];
-        int yll = MathHelper.ceilLog2(dctSelectHeight);
-        int xll = MathHelper.ceilLog2(dctSelectWidth);
-        for (int y = 0; y < dctSelectHeight; y++) {
-            for (int x = 0; x < dctSelectWidth; x++) {
-                llfScale[y][x] = LLFScale.scaleF(y, yll) * LLFScale.scaleF(x, xll);
+        this.llfScale = new float[this.dctSelectHeight][this.dctSelectWidth];
+        int yll = MathHelper.ceilLog2(this.dctSelectHeight);
+        int xll = MathHelper.ceilLog2(this.dctSelectWidth);
+        for (int y = 0; y < this.dctSelectHeight; y++) {
+            for (int x = 0; x < this.dctSelectWidth; x++) {
+                this.llfScale[y][x] = LLFScale.scaleF(y, yll) * LLFScale.scaleF(x, xll);
             }
         }
     }

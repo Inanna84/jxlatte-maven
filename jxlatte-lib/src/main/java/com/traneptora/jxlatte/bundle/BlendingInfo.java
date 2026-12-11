@@ -29,48 +29,51 @@ public class BlendingInfo
     public BlendingInfo(Bitreader reader, boolean extra, boolean fullFrame)
         throws IOException
     {
-        mode = reader.readU32(0, 0, 1, 0, 2, 0, 3, 2);
-        if (extra && (mode == FrameFlags.BLEND_BLEND || mode == FrameFlags.BLEND_MULADD))
-            alphaChannel = reader.readU32(0, 0, 1, 0, 2, 0, 3, 3);
-        else
-            alphaChannel = 0;
+        this.mode = reader.readU32(0, 0, 1, 0, 2, 0, 3, 2);
+        if (extra && (this.mode == FrameFlags.BLEND_BLEND || this.mode == FrameFlags.BLEND_MULADD)) {
+            this.alphaChannel = reader.readU32(0, 0, 1, 0, 2, 0, 3, 3);
+        } else {
+            this.alphaChannel = 0;
+        }
 
-        if (extra && (mode == FrameFlags.BLEND_BLEND
-            || mode == FrameFlags.BLEND_MULT
-            || mode == FrameFlags.BLEND_MULADD))
-            clamp = reader.readBool();
-        else
-            clamp = false;
-        if (mode != FrameFlags.BLEND_REPLACE || !fullFrame)
-            source = reader.readBits(2);
-        else
-            source = 0;
+        if (extra && (this.mode == FrameFlags.BLEND_BLEND
+            || this.mode == FrameFlags.BLEND_MULT
+            || this.mode == FrameFlags.BLEND_MULADD)) {
+            this.clamp = reader.readBool();
+        } else {
+            this.clamp = false;
+        }
+        if (this.mode != FrameFlags.BLEND_REPLACE || !fullFrame) {
+            this.source = reader.readBits(2);
+        } else {
+            this.source = 0;
+        }
     }
 
     @Override
     public int hashCode()
     {
-        return Objects.hash(mode, alphaChannel, clamp, source);
+        return Objects.hash(this.mode, this.alphaChannel, this.clamp, this.source);
     }
 
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if ((obj == null) || (this.getClass() != obj.getClass())) {
             return false;
-        if (getClass() != obj.getClass())
-            return false;
+        }
         BlendingInfo other = (BlendingInfo)obj;
-        return mode == other.mode && alphaChannel == other.alphaChannel && clamp == other.clamp
-            && source == other.source;
+        return this.mode == other.mode && this.alphaChannel == other.alphaChannel && this.clamp == other.clamp
+            && this.source == other.source;
     }
 
     @Override
     public String toString()
     {
         return String.format("BlendingInfo [mode=%s, alphaChannel=%d, clamp=%b, source=%d]",
-            FrameFlags.getBlendModeName(mode), alphaChannel, clamp, source);
+            FrameFlags.getBlendModeName(this.mode), this.alphaChannel, this.clamp, this.source);
     }
 }

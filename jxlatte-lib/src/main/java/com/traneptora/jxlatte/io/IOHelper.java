@@ -24,8 +24,9 @@ public final class IOHelper
         int remaining = len;
         while (remaining > 0) {
             int count = in.read(buffer, offset + len - remaining, remaining);
-            if (count <= 0)
+            if (count <= 0) {
                 break;
+            }
             remaining -= count;
         }
         return remaining;
@@ -41,8 +42,9 @@ public final class IOHelper
         while (remaining > 0) {
             long skipped = in.skip(remaining);
             remaining -= skipped;
-            if (skipped == 0)
+            if (skipped == 0) {
                 break;
+            }
         }
 
         if (remaining == 0) {
@@ -53,8 +55,9 @@ public final class IOHelper
         while (remaining > buffer.length) {
             int k = readFully(in, buffer);
             remaining = remaining - buffer.length + k;
-            if (k != 0)
+            if (k != 0) {
                 return remaining;
+            }
         }
 
         return readFully(in, buffer, 0, (int)remaining);

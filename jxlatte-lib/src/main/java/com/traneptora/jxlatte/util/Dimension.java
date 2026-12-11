@@ -25,31 +25,31 @@ public class Dimension
 
     public Dimension asTransposed()
     {
-        return new Dimension(width, height);
+        return new Dimension(this.width, this.height);
     }
 
     @Override
     public int hashCode()
     {
-        return Objects.hash(height, width);
+        return Objects.hash(this.height, this.width);
     }
 
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if ((obj == null) || (this.getClass() != obj.getClass())) {
             return false;
-        if (getClass() != obj.getClass())
-            return false;
+        }
         Dimension other = (Dimension)obj;
-        return height == other.height && width == other.width;
+        return this.height == other.height && this.width == other.width;
     }
 
     @Override
     public String toString()
     {
-        return String.format("(h=%d, w=%d)", height, width);
+        return String.format("(h=%d, w=%d)", this.height, this.width);
     }
 }

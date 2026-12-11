@@ -46,12 +46,14 @@ public class HFGlobal
     private static float interpolate(float scaledPos, float[] bands)
     {
         int len = bands.length - 1;
-        if (len == 0)
+        if (len == 0) {
             return bands[0];
+        }
         int scaledIndex = (int)scaledPos;
         float fracIndex = scaledPos - scaledIndex;
-        if (scaledIndex + 1 > len)
+        if (scaledIndex + 1 > len) {
             return bands[len];
+        }
         float a = bands[scaledIndex];
         float b = bands[scaledIndex + 1];
         return a * (float)Math.pow(b / a, fracIndex);
@@ -72,10 +74,10 @@ public class HFGlobal
         float[][] weights = new float[height][width];
         float scale = (bands.length - 1) / (MathHelper.SQRT_2 + 1e-6f);
         for (int y = 0; y < height; y++) {
-            float dy = (float)y * scale / (height - 1);
+            float dy = y * scale / (height - 1);
             float dy2 = dy * dy;
             for (int x = 0; x < width; x++) {
-                float dx = (float)x * scale / (width - 1);
+                float dx = x * scale / (width - 1);
                 float dist = (float)Math.sqrt(dx * dx + dy2);
                 weights[y][x] = interpolate(dist, bands);
             }
@@ -206,20 +208,22 @@ public class HFGlobal
         Loggers loggers = frame.getLoggers();
         if (quantAllDefault) {
             loggers.log(Loggers.LOG_TRACE, "Using default params.");
-            params = defaultParams;
+            this.params = defaultParams;
         } else {
             loggers.log(Loggers.LOG_TRACE, "Using individual params.");
-            params = new DCTParams[17];
-            for (int i = 0; i < 17; i++)
-                setupDCTParam(reader, frame, i);
+            this.params = new DCTParams[17];
+            for (int i = 0; i < 17; i++) {
+                this.setupDCTParam(reader, frame, i);
+            }
         }
 
-        weights = new float[17][3][][];
+        this.weights = new float[17][3][][];
 
-        for (int i = 0; i < 17; i++)
-            generateWeights(i);
+        for (int i = 0; i < 17; i++) {
+            this.generateWeights(i);
+        }
 
-        numHfPresets = 1 + reader.readBits(MathHelper.ceilLog1p(frame.getNumGroups() - 1));
+        this.numHfPresets = 1 + reader.readBits(MathHelper.ceilLog1p(frame.getNumGroups() - 1));
     }
 
     private void setupDCTParam(Bitreader reader, Frame frame, int index)
@@ -232,7 +236,7 @@ public class HFGlobal
         float[][] m;
         switch (encodingMode) {
             case TransformType.MODE_LIBRARY:
-                params[index] = defaultParams[index];
+                this.params[index] = defaultParams[index];
                 break;
 
             case TransformType.MODE_HORNUSS:
@@ -242,7 +246,7 @@ public class HFGlobal
                         m[y][x] = 64f * reader.readF16();
                     }
                 }
-                params[index] = new DCTParams(null, m, encodingMode);
+                this.params[index] = new DCTParams(null, m, encodingMode);
                 break;
 
             case TransformType.MODE_DCT2:
@@ -252,7 +256,7 @@ public class HFGlobal
                         m[y][x] = 64f * reader.readF16();
                     }
                 }
-                params[index] = new DCTParams(null, m, encodingMode);
+                this.params[index] = new DCTParams(null, m, encodingMode);
                 break;
 
             case TransformType.MODE_DCT4:
@@ -262,11 +266,11 @@ public class HFGlobal
                         m[y][x] = 64f * reader.readF16();
                     }
                 }
-                params[index] = new DCTParams(readDCTParams(reader), m, encodingMode);
+                this.params[index] = new DCTParams(readDCTParams(reader), m, encodingMode);
                 break;
 
             case TransformType.MODE_DCT:
-                params[index] = new DCTParams(readDCTParams(reader), null, encodingMode);
+                this.params[index] = new DCTParams(readDCTParams(reader), null, encodingMode);
                 break;
 
             case TransformType.MODE_RAW:
@@ -291,7 +295,7 @@ public class HFGlobal
                     }
                 }
                 loggers.log(Loggers.LOG_TRACE, "weights: %s", (Object)m);
-                params[index] = new DCTParams(null, m, encodingMode, den);
+                this.params[index] = new DCTParams(null, m, encodingMode, den);
                 break;
 
             case TransformType.MODE_DCT4_8:
@@ -299,7 +303,7 @@ public class HFGlobal
                 for (int y = 0; y < 3; y++) {
                     m[y][0] = reader.readF16();
                 }
-                params[index] = new DCTParams(readDCTParams(reader), m, encodingMode);
+                this.params[index] = new DCTParams(readDCTParams(reader), m, encodingMode);
                 break;
 
             case TransformType.MODE_AFV:
@@ -307,13 +311,14 @@ public class HFGlobal
                 for (int y = 0; y < 3; y++) {
                     for (int x = 0; x < 9; x++) {
                         m[y][x] = reader.readF16();
-                        if (x < 6)
+                        if (x < 6) {
                             m[y][x] *= 64f;
+                        }
                     }
                 }
                 float[][] d = readDCTParams(reader);
                 float[][] f = readDCTParams(reader);
-                params[index] = new DCTParams(d, m, f, encodingMode);
+                this.params[index] = new DCTParams(d, m, f, encodingMode);
                 break;
 
             default:
@@ -324,41 +329,46 @@ public class HFGlobal
     private float[][] getAFVTransformWeights(int index, int c)
         throws InvalidBitstreamException
     {
-        float[][] weights4x8 = getDCTQuantWeights(4, 8, params[index].dctParam[c]);
-        float[][] weights4x4 = getDCTQuantWeights(4, 4, params[index].params4x4[c]);
+        float[][] weights4x8 = getDCTQuantWeights(4, 8, this.params[index].dctParam[c]);
+        float[][] weights4x4 = getDCTQuantWeights(4, 4, this.params[index].params4x4[c]);
         float low = 0.8517778890324296f;
         float high = 12.97166202570235f;
         float[] bands = new float[4];
-        bands[0] = params[index].param[c][5];
-        if (bands[0] < 0)
+        bands[0] = this.params[index].param[c][5];
+        if (bands[0] < 0) {
             throw new InvalidBitstreamException("Illegal negative band value");
+        }
         for (int i = 1; i < 4; i++) {
-            bands[i] = bands[i - 1] * quantMult(params[index].param[c][i + 5]);
-            if (bands[i] < 0)
+            bands[i] = bands[i - 1] * quantMult(this.params[index].param[c][i + 5]);
+            if (bands[i] < 0) {
                 throw new InvalidBitstreamException("Illegal negative band value");
+            }
         }
         float[][] weight = new float[8][8];
         weight[0][0] = 1f;
-        weight[1][0] = params[index].param[c][0];
-        weight[0][1] = params[index].param[c][1];
-        weight[2][0] = params[index].param[c][2];
-        weight[0][2] = params[index].param[c][3];
-        weight[2][2] = params[index].param[c][4];
+        weight[1][0] = this.params[index].param[c][0];
+        weight[0][1] = this.params[index].param[c][1];
+        weight[2][0] = this.params[index].param[c][2];
+        weight[0][2] = this.params[index].param[c][3];
+        weight[2][2] = this.params[index].param[c][4];
         for (int y = 0; y < 4; y++) {
             for (int x = 0; x < 4; x++) {
-                if (x < 2 && y < 2)
+                if (x < 2 && y < 2) {
                     continue;
+                }
                 float pos = (afvFreqs[y * 4 + x] - low) / (high - low);
                 weight[2 * x][2 * y] = interpolate(pos, bands);
             }
             for (int x = 0; x < 8; x++) {
-                if (x == 0 && y == 0)
+                if (x == 0 && y == 0) {
                     continue;
+                }
                 weight[2 * y + 1][x] = weights4x8[y][x];
             }
             for (int x = 0; x < 4; x++) {
-                if (x == 0 && y == 0)
+                if (x == 0 && y == 0) {
                     continue;
+                }
                 weight[2 * y][2 * x + 1] = weights4x4[y][x];
             }
         }
@@ -372,75 +382,77 @@ public class HFGlobal
         TransformType tt = TransformType.getByParameterIndex(index);
         for (int c = 0; c < 3; c++) {
             float[][] w;
-            switch (params[index].mode) {
+            switch (this.params[index].mode) {
                 case TransformType.MODE_DCT:
-                    weights[index][c] = getDCTQuantWeights(tt.matrixHeight, tt.matrixWidth, params[index].dctParam[c]);
+                    this.weights[index][c] =
+                        getDCTQuantWeights(tt.matrixHeight, tt.matrixWidth, this.params[index].dctParam[c]);
                     break;
 
                 case TransformType.MODE_DCT4:
-                    weights[index][c] = new float[8][8];
-                    w = getDCTQuantWeights(4, 4, params[index].dctParam[c]);
+                    this.weights[index][c] = new float[8][8];
+                    w = getDCTQuantWeights(4, 4, this.params[index].dctParam[c]);
                     for (int y = 0; y < 8; y++) {
                         for (int x = 0; x < 8; x++) {
-                            weights[index][c][y][x] = w[y / 2][x / 2];
+                            this.weights[index][c][y][x] = w[y / 2][x / 2];
                         }
                     }
-                    weights[index][c][1][0] /= params[index].param[c][0];
-                    weights[index][c][0][1] /= params[index].param[c][0];
-                    weights[index][c][1][1] /= params[index].param[c][1];
+                    this.weights[index][c][1][0] /= this.params[index].param[c][0];
+                    this.weights[index][c][0][1] /= this.params[index].param[c][0];
+                    this.weights[index][c][1][1] /= this.params[index].param[c][1];
                     break;
 
                 case TransformType.MODE_DCT2:
                     w = new float[8][8];
                     w[0][0] = 1f;
-                    w[0][1] = w[1][0] = params[index].param[c][0];
-                    w[1][1] = params[index].param[c][1];
+                    w[0][1] = w[1][0] = this.params[index].param[c][0];
+                    w[1][1] = this.params[index].param[c][1];
                     for (int y = 0; y < 2; y++) {
                         for (int x = 0; x < 2; x++) {
-                            w[y][x + 2] = w[x + 2][y] = params[index].param[c][2];
-                            w[y + 2][x + 2] = params[index].param[c][3];
+                            w[y][x + 2] = w[x + 2][y] = this.params[index].param[c][2];
+                            w[y + 2][x + 2] = this.params[index].param[c][3];
                         }
                     }
                     for (int y = 0; y < 4; y++) {
                         for (int x = 0; x < 4; x++) {
-                            w[y][x + 4] = w[x + 4][y] = params[index].param[c][4];
-                            w[y + 4][x + 4] = params[index].param[c][5];
+                            w[y][x + 4] = w[x + 4][y] = this.params[index].param[c][4];
+                            w[y + 4][x + 4] = this.params[index].param[c][5];
                         }
                     }
-                    weights[index][c] = w;
+                    this.weights[index][c] = w;
                     break;
 
                 case TransformType.MODE_HORNUSS:
                     w = new float[8][8];
-                    for (int y = 0; y < 8; y++)
-                        Arrays.fill(w[y], params[index].param[c][0]);
-                    w[1][1] = params[index].param[c][2];
-                    w[0][1] = w[1][0] = params[index].param[c][1];
+                    for (int y = 0; y < 8; y++) {
+                        Arrays.fill(w[y], this.params[index].param[c][0]);
+                    }
+                    w[1][1] = this.params[index].param[c][2];
+                    w[0][1] = w[1][0] = this.params[index].param[c][1];
                     w[0][0] = 1f;
-                    weights[index][c] = w;
+                    this.weights[index][c] = w;
                     break;
 
                 case TransformType.MODE_DCT4_8:
-                    weights[index][c] = new float[8][8];
-                    w = getDCTQuantWeights(4, 8, params[index].dctParam[c]);
+                    this.weights[index][c] = new float[8][8];
+                    w = getDCTQuantWeights(4, 8, this.params[index].dctParam[c]);
                     for (int y = 0; y < 8; y++) {
                         for (int x = 0; x < 8; x++) {
-                            weights[index][c][y][x] = w[y / 2][x];
+                            this.weights[index][c][y][x] = w[y / 2][x];
                         }
                     }
-                    weights[index][c][1][0] /= params[index].param[c][0];
+                    this.weights[index][c][1][0] /= this.params[index].param[c][0];
                     break;
 
                 case TransformType.MODE_AFV:
-                    weights[index][c] = getAFVTransformWeights(index, c);
+                    this.weights[index][c] = this.getAFVTransformWeights(index, c);
                     break;
 
                 case TransformType.MODE_RAW:
-                    weights[index][c] = new float[tt.matrixHeight][tt.matrixWidth];
+                    this.weights[index][c] = new float[tt.matrixHeight][tt.matrixWidth];
                     for (int y = 0; y < tt.matrixHeight; y++) {
                         for (int x = 0; x < tt.matrixWidth; x++) {
-                            weights[index][c][y][x] = params[index].param[c][y * tt.matrixWidth + x]
-                                * params[index].denominator;
+                            this.weights[index][c][y][x] = this.params[index].param[c][y * tt.matrixWidth + x]
+                                * this.params[index].denominator;
                         }
                     }
                     break;
@@ -449,13 +461,14 @@ public class HFGlobal
                     throw new IllegalStateException("Challenge complete how did we get here");
             }
         }
-        if (params[index].mode != TransformType.MODE_RAW) {
+        if (this.params[index].mode != TransformType.MODE_RAW) {
             for (int c = 0; c < 3; c++) {
                 for (int y = 0; y < tt.matrixHeight; y++) {
                     for (int x = 0; x < tt.matrixWidth; x++) {
-                        if (weights[index][c][y][x] <= 0f || !Float.isFinite(weights[index][c][y][x]))
+                        if (this.weights[index][c][y][x] <= 0f || !Float.isFinite(this.weights[index][c][y][x])) {
                             throw new InvalidBitstreamException("Negative or infinite weight: " + index + ", " + c);
-                        weights[index][c][y][x] = 1.0f / weights[index][c][y][x];
+                        }
+                        this.weights[index][c][y][x] = 1.0f / this.weights[index][c][y][x];
                     }
                 }
             }

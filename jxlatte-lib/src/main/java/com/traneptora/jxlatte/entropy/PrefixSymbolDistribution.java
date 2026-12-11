@@ -29,14 +29,16 @@ public class PrefixSymbolDistribution
         int nsym = 1 + reader.readBits(2);
         boolean treeSelect = false;
         int bits = 0;
-        for (int i = 0; i < nsym; i++)
-            symbols[i] = reader.readBits(logAlphabetSize);
-        if (nsym == 4)
+        for (int i = 0; i < nsym; i++) {
+            symbols[i] = reader.readBits(this.logAlphabetSize);
+        }
+        if (nsym == 4) {
             treeSelect = reader.readBool();
+        }
         switch (nsym) {
             case 1:
-                table = null;
-                defaultSymbol = symbols[0];
+                this.table = null;
+                this.defaultSymbol = symbols[0];
                 return;
 
             case 2:
@@ -101,11 +103,13 @@ public class PrefixSymbolDistribution
             }
         }
 
-        if (totalCode != 32 && numCodes >= 2 || numCodes < 1)
+        if (totalCode != 32 && numCodes >= 2 || numCodes < 1) {
             throw new InvalidBitstreamException("Invalid Level 1 Prefix codes");
+        }
 
-        for (int i = 1; i < 19; i++)
+        for (int i = 1; i < 19; i++) {
             level1Codecounts[i] += level1Codecounts[i - 1];
+        }
 
         int[] level1LengthsScrambled = new int[18];
         int[] level1Symbols = new int[18];
@@ -127,19 +131,21 @@ public class PrefixSymbolDistribution
         int prevRepeatCount = 0;
         int prevZeroCount = 0;
 
-        int[] level2Lengths = new int[alphabetSize];
-        int[] level2Symbols = new int[alphabetSize];
-        int[] level2Counts = new int[alphabetSize + 1];
+        int[] level2Lengths = new int[this.alphabetSize];
+        int[] level2Symbols = new int[this.alphabetSize];
+        int[] level2Counts = new int[this.alphabetSize + 1];
 
         int prev = 8;
-        for (int i = 0; i < alphabetSize; i++) {
+        for (int i = 0; i < this.alphabetSize; i++) {
             int code = leve11Table.getVLC(reader);
             if (code == 16) {
                 int extra = 3 + reader.readBits(2);
-                if (prevRepeatCount > 0)
+                if (prevRepeatCount > 0) {
                     extra = 4 * (prevRepeatCount - 2) - prevRepeatCount + extra;
-                for (int j = 0; j < extra; j++)
+                }
+                for (int j = 0; j < extra; j++) {
                     level2Lengths[i + j] = prev;
+                }
                 totalCode += (32768 >>> prev) * extra;
                 i += extra - 1;
                 prevRepeatCount += extra;
@@ -147,8 +153,9 @@ public class PrefixSymbolDistribution
                 level2Counts[prev] += extra;
             } else if (code == 17) {
                 int extra = 3 + reader.readBits(3);
-                if (prevZeroCount > 0)
+                if (prevZeroCount > 0) {
                     extra = 8 * (prevZeroCount - 2) - prevZeroCount + extra;
+                }
                 i += extra - 1;
                 prevRepeatCount = 0;
                 prevZeroCount += extra;
@@ -164,19 +171,21 @@ public class PrefixSymbolDistribution
                 level2Counts[code]++;
             }
             if (totalCode >= 32768) {
-                level2Counts[0] += alphabetSize - i - 1;
+                level2Counts[0] += this.alphabetSize - i - 1;
                 break;
             }
         }
 
-        if (totalCode != 32768 && level2Counts[0] < alphabetSize - 1)
+        if (totalCode != 32768 && level2Counts[0] < this.alphabetSize - 1) {
             throw new InvalidBitstreamException("Invalid Level 2 Prefix Codes");
+        }
 
-        for (int i = 1; i <= alphabetSize; i++)
+        for (int i = 1; i <= this.alphabetSize; i++) {
             level2Counts[i] += level2Counts[i - 1];
+        }
 
-        int[] level2LengthsScrambled = new int[alphabetSize];
-        for (int i = alphabetSize - 1; i >= 0; i--) {
+        int[] level2LengthsScrambled = new int[this.alphabetSize];
+        for (int i = this.alphabetSize - 1; i >= 0; i--) {
             int index = --level2Counts[level2Lengths[i]];
             level2LengthsScrambled[index] = level2Lengths[i];
             level2Symbols[index] = i;
@@ -192,24 +201,26 @@ public class PrefixSymbolDistribution
         this.logAlphabetSize = MathHelper.ceilLog1p(alphabetSize - 1);
 
         if (alphabetSize == 1) {
-            table = null;
-            defaultSymbol = 0;
+            this.table = null;
+            this.defaultSymbol = 0;
             return;
         }
 
         int hskip = reader.readBits(2);
-        if (hskip == 1)
-            populateSimplePrefix(reader);
-        else
-            populateComplexPrefix(reader, hskip);
+        if (hskip == 1) {
+            this.populateSimplePrefix(reader);
+        } else {
+            this.populateComplexPrefix(reader, hskip);
+        }
     }
 
     @Override
     public int readSymbol(Bitreader reader, EntropyState state)
         throws IOException
     {
-        if (table == null)
-            return defaultSymbol;
-        return table.getVLC(reader);
+        if (this.table == null) {
+            return this.defaultSymbol;
+        }
+        return this.table.getVLC(reader);
     }
 }

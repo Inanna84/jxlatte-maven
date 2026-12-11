@@ -29,25 +29,27 @@ public class LFGroup
     {
         this.lfGroupID = index;
         this.frame = parent;
-        Dimension pixelSize = frame.getLFGroupSize(lfGroupID);
-        blockSize = new Dimension(pixelSize.height >> 3, pixelSize.width >> 3);
-        if (parent.getFrameHeader().encoding == FrameFlags.VARDCT)
-            this.lfCoeff = new LFCoefficients(reader, lfGroupID, blockSize, parent, lfBuffer);
-        else
+        Dimension pixelSize = this.frame.getLFGroupSize(this.lfGroupID);
+        this.blockSize = new Dimension(pixelSize.height >> 3, pixelSize.width >> 3);
+        if (parent.getFrameHeader().encoding == FrameFlags.VARDCT) {
+            this.lfCoeff = new LFCoefficients(reader, this.lfGroupID, this.blockSize, parent, lfBuffer);
+        } else {
             this.lfCoeff = null;
+        }
 
-        modularLFGroup = new ModularStream(reader, frame, 1 + frame.getNumLFGroups() +
-            lfGroupID, replaced);
+        this.modularLFGroup = new ModularStream(reader, this.frame, 1 + this.frame.getNumLFGroups() +
+            this.lfGroupID, replaced);
         try {
-            modularLFGroup.decodeChannels(reader);
+            this.modularLFGroup.decodeChannels(reader);
         } catch (IOException ioe) {
-            frame.getLoggers().log(Loggers.LOG_VERBOSE, "Error in LF Group: %d", lfGroupID);
+            this.frame.getLoggers().log(Loggers.LOG_VERBOSE, "Error in LF Group: %d", this.lfGroupID);
             throw ioe;
         }
 
-        if (parent.getFrameHeader().encoding == FrameFlags.VARDCT)
-            this.hfMetadata = new HFMetadata(reader, lfGroupID, blockSize, parent);
-        else
+        if (parent.getFrameHeader().encoding == FrameFlags.VARDCT) {
+            this.hfMetadata = new HFMetadata(reader, this.lfGroupID, this.blockSize, parent);
+        } else {
             this.hfMetadata = null;
+        }
     }
 }

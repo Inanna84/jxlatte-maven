@@ -51,42 +51,45 @@ public class OpsinInverseMatrix
         this.primaries = primaries;
         this.whitePoint = whitePoint;
         this.cbrtOpsinBias = new float[3];
-        bakeCbrtBias();
+        this.bakeCbrtBias();
     }
 
     public OpsinInverseMatrix(Bitreader reader)
         throws IOException
     {
         if (reader.readBool()) {
-            matrix = DEFAULT_MATRIX;
-            opsinBias = DEFAULT_OPSIN_BIAS;
-            quantBias = DEFAULT_QUANT_BIAS;
-            quantBiasNumerator = DEFAULT_QBIAS_NUMERATOR;
+            this.matrix = DEFAULT_MATRIX;
+            this.opsinBias = DEFAULT_OPSIN_BIAS;
+            this.quantBias = DEFAULT_QUANT_BIAS;
+            this.quantBiasNumerator = DEFAULT_QBIAS_NUMERATOR;
         } else {
-            matrix = new float[3][3];
+            this.matrix = new float[3][3];
             for (int i = 0; i < 3; i++) {
                 for (int j = 0; j < 3; j++) {
-                    matrix[i][j] = reader.readF16();
+                    this.matrix[i][j] = reader.readF16();
                 }
             }
-            opsinBias = new float[3];
-            for (int i = 0; i < 3; i++)
-                opsinBias[i] = reader.readF16();
-            quantBias = new float[3];
-            for (int i = 0; i < 3; i++)
-                quantBias[i] = reader.readF16();
-            quantBiasNumerator = reader.readF16();
+            this.opsinBias = new float[3];
+            for (int i = 0; i < 3; i++) {
+                this.opsinBias[i] = reader.readF16();
+            }
+            this.quantBias = new float[3];
+            for (int i = 0; i < 3; i++) {
+                this.quantBias[i] = reader.readF16();
+            }
+            this.quantBiasNumerator = reader.readF16();
         }
         this.primaries = ColorManagement.PRI_SRGB;
         this.whitePoint = ColorManagement.WP_D65;
         this.cbrtOpsinBias = new float[3];
-        bakeCbrtBias();
+        this.bakeCbrtBias();
     }
 
     private void bakeCbrtBias()
     {
-        for (int c = 0; c < 3; c++)
-            cbrtOpsinBias[c] = (float)Math.cbrt(opsinBias[c]);
+        for (int c = 0; c < 3; c++) {
+            this.cbrtOpsinBias[c] = (float)Math.cbrt(this.opsinBias[c]);
+        }
     }
 
     @Override
@@ -94,8 +97,8 @@ public class OpsinInverseMatrix
     {
         return String.format(
             "OpsinInverseMatrix [matrix=%s, opsinBias=%s, cbrtOpsinBias=%s, quantBias=%s, quantBiasNumerator=%s, primaries=%s, whitePoint=%s]",
-            Arrays.deepToString(matrix), Arrays.toString(opsinBias), Arrays.toString(cbrtOpsinBias),
-            Arrays.toString(quantBias), quantBiasNumerator, primaries, whitePoint);
+            Arrays.deepToString(this.matrix), Arrays.toString(this.opsinBias), Arrays.toString(this.cbrtOpsinBias),
+            Arrays.toString(this.quantBias), this.quantBiasNumerator, this.primaries, this.whitePoint);
     }
 
     public OpsinInverseMatrix getMatrix(CIEPrimaries primaries, CIEXY whitePoint)
@@ -112,20 +115,22 @@ public class OpsinInverseMatrix
      */
     public void invertXYB(float[][][] buffer, float intensityTarget)
     {
-        if (buffer.length < 3)
+        if (buffer.length < 3) {
             throw new IllegalArgumentException("Can only XYB on 3 channels");
+        }
         final float itScale = 255f / intensityTarget;
         final float[] scaledMatrix = new float[9];
         for (int y = 0; y < 3; y++) {
-            for (int x = 0; x < 3; x++)
-                scaledMatrix[y * 3 + x] = matrix[y][x] * itScale;
+            for (int x = 0; x < 3; x++) {
+                scaledMatrix[y * 3 + x] = this.matrix[y][x] * itScale;
+            }
         }
-        final float ob0 = opsinBias[0];
-        final float ob1 = opsinBias[1];
-        final float ob2 = opsinBias[2];
-        final float cob0 = -cbrtOpsinBias[0];
-        final float cob1 = -cbrtOpsinBias[1];
-        final float cob2 = -cbrtOpsinBias[2];
+        final float ob0 = this.opsinBias[0];
+        final float ob1 = this.opsinBias[1];
+        final float ob2 = this.opsinBias[2];
+        final float cob0 = -this.cbrtOpsinBias[0];
+        final float cob1 = -this.cbrtOpsinBias[1];
+        final float cob2 = -this.cbrtOpsinBias[2];
         final float[][] xybXRBuffer = buffer[0];
         final float[][] xybYGBuffer = buffer[1];
         final float[][] xybBBBuffer = buffer[2];

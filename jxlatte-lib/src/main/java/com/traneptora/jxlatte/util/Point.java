@@ -25,7 +25,7 @@ public class Point
 
     public Point abs()
     {
-        return new Point(Math.abs(y), Math.abs(x));
+        return new Point(Math.abs(this.y), Math.abs(this.x));
     }
 
     /**
@@ -42,25 +42,25 @@ public class Point
     @Override
     public int hashCode()
     {
-        return Objects.hash(y, x);
+        return Objects.hash(this.y, this.x);
     }
 
     @Override
     public boolean equals(Object obj)
     {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if ((obj == null) || (this.getClass() != obj.getClass())) {
             return false;
-        if (getClass() != obj.getClass())
-            return false;
+        }
         Point other = (Point)obj;
-        return y == other.y && x == other.x;
+        return this.y == other.y && this.x == other.x;
     }
 
     @Override
     public String toString()
     {
-        return String.format("(y=%d, x=%d)", y, x);
+        return String.format("(y=%d, x=%d)", this.y, this.x);
     }
 }

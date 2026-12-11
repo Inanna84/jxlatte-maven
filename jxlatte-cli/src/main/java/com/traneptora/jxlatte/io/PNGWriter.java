@@ -89,17 +89,19 @@ public class PNGWriter
 
     public PNGWriter(JXLImage image, int bitDepth, int deflateLevel, boolean hdr, int peakDetect)
     {
-        if (bitDepth <= 0)
+        if (bitDepth <= 0) {
             bitDepth = hdr || image.getHeader().getBitDepthHeader().bitsPerSample > 8 ? 16 : 8;
-        if (bitDepth != 8 && bitDepth != 16)
+        }
+        if (bitDepth != 8 && bitDepth != 16) {
             throw new IllegalArgumentException("PNG only supports 8 and 16");
+        }
         this.hdr = hdr;
         boolean gray = image.getColorEncoding() == ColorFlags.CE_GRAY;
         this.primaries = hdr ? ColorManagement.PRI_BT2100 : ColorManagement.PRI_SRGB;
         this.whitePoint = ColorManagement.WP_D65;
         this.tf = hdr ? ColorFlags.TF_PQ : ColorFlags.TF_SRGB;
         this.iccProfile = image.getICCProfile();
-        image = iccProfile != null ? image : image.transform(primaries, whitePoint, tf, peakDetect);
+        image = this.iccProfile != null ? image : image.transform(this.primaries, this.whitePoint, this.tf, peakDetect);
         this.bitDepth = bitDepth;
         this.maxValue = ~(~0 << bitDepth);
         this.width = image.getWidth();
@@ -107,47 +109,52 @@ public class PNGWriter
         this.alphaIndex = image.getAlphaIndex();
         this.deflateLevel = deflateLevel;
         if (gray) {
-            this.colorMode = alphaIndex >= 0 ? 4 : 0;
+            this.colorMode = this.alphaIndex >= 0 ? 4 : 0;
             this.colorChannels = 1;
         } else {
-            this.colorMode = alphaIndex >= 0 ? 6 : 2;
+            this.colorMode = this.alphaIndex >= 0 ? 6 : 2;
             this.colorChannels = 3;
         }
-        this.totalChannels = colorChannels + (alphaIndex >= 0 ? 1 : 0);
+        this.totalChannels = this.colorChannels + (this.alphaIndex >= 0 ? 1 : 0);
         boolean coerce = image.isAlphaPremultiplied();
         ImageBuffer[] bufferPre = image.getBuffer(false);
-        buffer = new ImageBuffer[totalChannels];
-        for (int c = 0; c < colorChannels; c++)
-            buffer[c] = new ImageBuffer(bufferPre[c]);
-        if (alphaIndex >= 0)
-            buffer[colorChannels] = new ImageBuffer(bufferPre[colorChannels + alphaIndex]);
+        this.buffer = new ImageBuffer[this.totalChannels];
+        for (int c = 0; c < this.colorChannels; c++) {
+            this.buffer[c] = new ImageBuffer(bufferPre[c]);
+        }
+        if (this.alphaIndex >= 0) {
+            this.buffer[this.colorChannels] = new ImageBuffer(bufferPre[this.colorChannels + this.alphaIndex]);
+        }
         if (!coerce) {
-            for (int c = 0; c < buffer.length; c++) {
-                if (buffer[c].isInt() && image.getTaggedBitDepth(c < colorChannels ? c : c + alphaIndex) != bitDepth) {
+            for (int c = 0; c < this.buffer.length; c++) {
+                if (this.buffer[c].isInt()
+                    && image.getTaggedBitDepth(c < this.colorChannels ? c : c + this.alphaIndex) != bitDepth) {
                     coerce = true;
                     break;
                 }
             }
         }
         if (coerce) {
-            for (int c = 0; c < buffer.length; c++)
-                buffer[c].castToFloat(image.getTaggedBitDepth(c < colorChannels ? c : c + alphaIndex));
+            for (int c = 0; c < this.buffer.length; c++) {
+                this.buffer[c].castToFloat(image.getTaggedBitDepth(c < this.colorChannels ? c : c + this.alphaIndex));
+            }
         }
         if (image.isAlphaPremultiplied()) {
-            float[][] a = buffer[colorChannels].getFloatBuffer();
-            for (int c = 0; c < colorChannels; c++) {
-                float[][] buff = buffer[c].getFloatBuffer();
-                for (int y = 0; y < buffer[c].height; y++) {
-                    for (int x = 0; x < buffer[c].width; x++) {
+            float[][] a = this.buffer[this.colorChannels].getFloatBuffer();
+            for (int c = 0; c < this.colorChannels; c++) {
+                float[][] buff = this.buffer[c].getFloatBuffer();
+                for (int y = 0; y < this.buffer[c].height; y++) {
+                    for (int x = 0; x < this.buffer[c].width; x++) {
                         buff[y][x] /= a[y][x];
                     }
                 }
             }
         }
-        for (int c = 0; c < buffer.length; c++) {
-            if (!buffer[c].isInt())
-                buffer[c].castToIntWithMax(maxValue);
-            buffer[c].clamp(maxValue);
+        for (ImageBuffer element : this.buffer) {
+            if (!element.isInt()) {
+                element.castToIntWithMax(this.maxValue);
+            }
+            element.clamp(this.maxValue);
         }
     }
 
@@ -162,28 +169,29 @@ public class PNGWriter
         ByteArrayOutputStream bout = new ByteArrayOutputStream();
         DataOutputStream dout = new DataOutputStream(bout);
         dout.writeInt(TAG_IHDR);
-        dout.writeInt(width);
-        dout.writeInt(height);
-        dout.writeByte(bitDepth);
-        dout.writeByte(colorMode);
+        dout.writeInt(this.width);
+        dout.writeInt(this.height);
+        dout.writeByte(this.bitDepth);
+        dout.writeByte(this.colorMode);
         dout.writeByte(0); // compression method 0 (zlib)
         dout.writeByte(0); // filter method 0 (standard)
         dout.writeByte(0); // not interlaced
         dout.close();
         byte[] buf = bout.toByteArray();
-        crc32.reset();
-        out.writeInt(buf.length - 4);
-        out.write(buf);
-        crc32.update(buf);
-        out.writeInt((int)crc32.getValue());
+        this.crc32.reset();
+        this.out.writeInt(buf.length - 4);
+        this.out.write(buf);
+        this.crc32.update(buf);
+        this.out.writeInt((int)this.crc32.getValue());
     }
 
     private void writeSRGB()
         throws IOException
     {
-        if (iccProfile != null || hdr)
+        if (this.iccProfile != null || this.hdr) {
             return;
-        DataOutputStream dout = new DataOutputStream(out);
+        }
+        DataOutputStream dout = new DataOutputStream(this.out);
         dout.writeInt(0x00_00_00_01);
         dout.writeInt(TAG_SRGB); // sRGB
         dout.write(1); // relative colorimetric
@@ -196,16 +204,16 @@ public class PNGWriter
     {
         boolean compressedICC = false;
         int iccLen;
-        if (iccProfile == null) {
+        if (this.iccProfile == null) {
             this.iccProfile = new byte[8192];
-            String streamName = hdr ? "/bt2020-d65-pq.icc.zz" : "/bt709-d65-srgb.icc.zz";
+            String streamName = this.hdr ? "/bt2020-d65-pq.icc.zz" : "/bt709-d65-srgb.icc.zz";
             try (InputStream in = PNGWriter.class.getResourceAsStream(streamName)) {
                 int remaining = IOHelper.readFully(in, this.iccProfile);
-                iccLen = iccProfile.length - remaining;
+                iccLen = this.iccProfile.length - remaining;
             }
             compressedICC = true;
         } else {
-            iccLen = iccProfile.length;
+            iccLen = this.iccProfile.length;
         }
         ByteArrayOutputStream bout = new ByteArrayOutputStream();
         DataOutputStream dout = new DataOutputStream(bout);
@@ -213,26 +221,24 @@ public class PNGWriter
         dout.write(jxlatteBytes); // includes NUL terminator
         dout.write(0); // compression method 0
         if (compressedICC) {
-            dout.write(iccProfile, 0, iccLen);
+            dout.write(this.iccProfile, 0, iccLen);
             dout.flush();
             dout.close();
         } else {
-            Deflater deflater = new Deflater(deflateLevel);
-            DeflaterOutputStream defout = new DeflaterOutputStream(dout, deflater);
-            try {
-                defout.write(iccProfile, 0, iccLen);
+            Deflater deflater = new Deflater(this.deflateLevel);
+            try (DeflaterOutputStream defout = new DeflaterOutputStream(dout, deflater)) {
+                defout.write(this.iccProfile, 0, iccLen);
                 defout.flush();
             } finally {
-                defout.close();
                 deflater.end();
             }
         }
         byte[] buf = bout.toByteArray();
-        out.writeInt(buf.length - 4);
-        out.write(buf);
-        crc32.reset();
-        crc32.update(buf);
-        out.writeInt((int)crc32.getValue());
+        this.out.writeInt(buf.length - 4);
+        this.out.write(buf);
+        this.crc32.reset();
+        this.crc32.update(buf);
+        this.out.writeInt((int)this.crc32.getValue());
     }
 
     private void writeIDAT(Deflater deflater)
@@ -241,51 +247,54 @@ public class PNGWriter
         ByteArrayOutputStream bout = new ByteArrayOutputStream();
         writeBeTag(TAG_IDAT, bout);
         DataOutputStream dout = new DataOutputStream(new DeflaterOutputStream(bout, deflater));
-        int[][][] buffers = Stream.of(buffer).map(ImageBuffer::getIntBuffer).toArray(int[][][]::new);
-        if (bitDepth == 8) {
-            for (int y = 0; y < height; y++) {
+        int[][][] buffers = Stream.of(this.buffer).map(ImageBuffer::getIntBuffer).toArray(int[][][]::new);
+        if (this.bitDepth == 8) {
+            for (int y = 0; y < this.height; y++) {
                 dout.writeByte(0); // filter 0
-                for (int x = 0; x < width; x++) {
-                    for (int c = 0; c < buffers.length; c++)
-                        dout.writeByte(buffers[c][y][x]);
+                for (int x = 0; x < this.width; x++) {
+                    for (int[][] buffer2 : buffers) {
+                        dout.writeByte(buffer2[y][x]);
+                    }
                 }
             }
         } else {
-            for (int y = 0; y < height; y++) {
+            for (int y = 0; y < this.height; y++) {
                 dout.writeByte(0); // filter 0
-                for (int x = 0; x < width; x++) {
-                    for (int c = 0; c < buffers.length; c++)
-                        dout.writeShort(buffers[c][y][x]);
+                for (int x = 0; x < this.width; x++) {
+                    for (int[][] buffer2 : buffers) {
+                        dout.writeShort(buffer2[y][x]);
+                    }
                 }
             }
         }
         dout.close();
         byte[] buff = bout.toByteArray();
-        out.writeInt(buff.length - 4);
-        out.write(buff);
-        crc32.reset();
-        crc32.update(buff);
-        out.writeInt((int)crc32.getValue());
+        this.out.writeInt(buff.length - 4);
+        this.out.write(buff);
+        this.crc32.reset();
+        this.crc32.update(buff);
+        this.out.writeInt((int)this.crc32.getValue());
     }
 
     public void write(OutputStream outputStream)
         throws IOException
     {
         this.out = new DataOutputStream(outputStream);
-        out.writeLong(0x8950_4E47_0D0A_1A0AL); // png signature
-        writeIHDR();
-        if (hdr || this.iccProfile != null || writeSrgbIcc)
-            writeICCP();
-        else
-            writeSRGB();
-        Deflater deflater = new Deflater(deflateLevel);
+        this.out.writeLong(0x8950_4E47_0D0A_1A0AL); // png signature
+        this.writeIHDR();
+        if (this.hdr || this.iccProfile != null || this.writeSrgbIcc) {
+            this.writeICCP();
+        } else {
+            this.writeSRGB();
+        }
+        Deflater deflater = new Deflater(this.deflateLevel);
         try {
-            writeIDAT(deflater);
+            this.writeIDAT(deflater);
         } finally {
             deflater.end();
         }
-        out.writeInt(0);
-        out.writeInt(TAG_IEND); // IEND
-        out.writeInt(0xAE_42_60_82); // crc32 for IEND
+        this.out.writeInt(0);
+        this.out.writeInt(TAG_IEND); // IEND
+        this.out.writeInt(0xAE_42_60_82); // crc32 for IEND
     }
 }
