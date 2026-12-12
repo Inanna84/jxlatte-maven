@@ -584,19 +584,22 @@ public class Frame
             this.buffer[c].castToFloat(this.globalMetadata.getBitDepthHeader().bitsPerSample);
             int height = this.buffer[c].height;
             int width = this.buffer[c].width;
+            /* the filter mirrors at the edge of the frame, not at the edge of the padded buffer */
+            int frameHeight = Math.min(this.bounds.size.height, height);
+            int frameWidth = Math.min(this.bounds.size.width, width);
             float[][] buffC = this.buffer[c].getFloatBuffer();
             ImageBuffer newBuffer = new ImageBuffer(ImageBuffer.TYPE_FLOAT, height, width);
             float[][] newBufferF = newBuffer.getFloatBuffer();
             for (int y = 0; y < height; y++) {
-                int north = (y == 0 ? 0 : y - 1);
-                int south = (y + 1 == height) ? height - 1 : y + 1;
+                int north = MathHelper.mirrorCoordinate(y - 1, frameHeight);
+                int south = MathHelper.mirrorCoordinate(y + 1, frameHeight);
                 float[] buffR = buffC[y];
                 float[] buffN = buffC[north];
                 float[] buffS = buffC[south];
                 float[] newBuffR = newBufferF[y];
                 for (int x = 0; x < width; x++) {
-                    int west = (x == 0 ? 0 : x - 1);
-                    int east = (x + 1 == width ? width - 1 : x + 1);
+                    int west = MathHelper.mirrorCoordinate(x - 1, frameWidth);
+                    int east = MathHelper.mirrorCoordinate(x + 1, frameWidth);
                     float adj = buffR[west] + buffR[east] + buffN[x] + buffS[x];
                     float diag = buffN[west] + buffN[east] + buffS[west] + buffS[east];
                     newBuffR[x] = normGabBase[c] * buffR[x] + normGabAdj[c] * adj + normGabDiag[c] * diag;
@@ -668,6 +671,8 @@ public class Frame
                 sigmaScale = stepMultiplier;
             }
             Point[] crossList = i == 0 ? epfDoubleCross : epfCross;
+            /* the filter mirrors at the edge of the frame, not at the edge of the padded buffer */
+            Dimension frameSize = this.bounds.size;
             float[] sumChannels = new float[colors];
             for (int y = 0; y < paddedSize.height; y++) {
                 for (int x = 0; x < paddedSize.width; x++) {
@@ -686,12 +691,12 @@ public class Frame
                     float sumWeights = 0f;
                     Arrays.fill(sumChannels, 0.0f);
                     for (Point cross : crossList) {
-                        float dist = i == 2 ? this.epfDistance2(inputBuffers, colors, y, x, cross, paddedSize)
-                            : this.epfDistance1(inputBuffers, colors, y, x, cross, paddedSize);
+                        float dist = i == 2 ? this.epfDistance2(inputBuffers, colors, y, x, cross, frameSize)
+                            : this.epfDistance1(inputBuffers, colors, y, x, cross, frameSize);
                         float weight = this.epfWeight(sigmaScale, dist, s, y, x);
                         sumWeights += weight;
-                        int mY = MathHelper.mirrorCoordinate(y + cross.y, paddedSize.height);
-                        int mX = MathHelper.mirrorCoordinate(x + cross.x, paddedSize.width);
+                        int mY = MathHelper.mirrorCoordinate(y + cross.y, frameSize.height);
+                        int mX = MathHelper.mirrorCoordinate(x + cross.x, frameSize.width);
                         for (int c = 0; c < colors; c++) {
                             sumChannels[c] += inputBuffers[c][mY][mX] * weight;
                         }
