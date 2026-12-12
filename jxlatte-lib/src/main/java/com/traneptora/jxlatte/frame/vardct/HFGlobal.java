@@ -356,8 +356,8 @@ public class HFGlobal
                 if (x < 2 && y < 2) {
                     continue;
                 }
-                float pos = (afvFreqs[y * 4 + x] - low) / (high - low);
-                weight[2 * x][2 * y] = interpolate(pos, bands);
+                float pos = (afvFreqs[y * 4 + x] - low) * (bands.length - 1) / (high - low + 1e-6f);
+                weight[2 * y][2 * x] = interpolate(pos, bands);
             }
             for (int x = 0; x < 8; x++) {
                 if (x == 0 && y == 0) {
