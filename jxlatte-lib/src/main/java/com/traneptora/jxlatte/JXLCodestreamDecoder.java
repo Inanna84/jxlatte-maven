@@ -480,6 +480,10 @@ public class JXLCodestreamDecoder
             copyToCanvas(canvas, patchStart, frameOffset, blendSize, frameBuffer);
             return;
         }
+        /* a reference slot that was never saved to behaves like an all-zero frame */
+        if (refBuffers == null) {
+            refBuffers = new ImageBuffer[colors + this.imageHeader.getExtraChannelCount()];
+        }
         if (refBuffers[idx] == null) {
             refBuffers[idx] = new ImageBuffer(canvas.getType(), canvas.height, canvas.width);
         }

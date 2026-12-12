@@ -9,6 +9,7 @@ import java.io.InputStream;
 import java.util.Arrays;
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -33,6 +34,7 @@ class JXLDecoderSamplesIT
             Arguments.of("float32-alpha-vardct.jxl", 64, 48, 3),
             Arguments.of("george-tiled.jxl", 3840, 2160, 3),
             Arguments.of("lenna.jxl", 512, 512, 3),
+            Arguments.of("mul-no-extra-channels.jxl", 8, 8, 3),
             Arguments.of("patches-lossless.jxl", 1600, 1096, 3),
             Arguments.of("patches-lossless-empty-box.jxl", 1600, 1096, 3),
             Arguments.of("patches-lossless-trailing-unbounded-box.jxl", 1600, 1096, 3),
@@ -92,6 +94,31 @@ class JXLDecoderSamplesIT
             assertEquals(expected[c].getType(), actual[c].getType(), "buffer type of channel " + c);
             assertTrue(Arrays.deepEquals(expected[c].getBackingBuffer(), actual[c].getBackingBuffer()),
                 "pixels of channel " + c);
+        }
+    }
+
+    /**
+     * Mul blending in an image without extra channels: the second frame's BlendingInfo signals a clamp bit even
+     * though there is no extra channel. Every sample must match the libjxl reference value from the conformance suite
+     * ({@code testcases/mul_no_extra_channels/reference_image.npy}).
+     */
+    @Test
+    void mulBlendWithoutExtraChannelsMatchesReference()
+        throws IOException
+    {
+        final float expected = 0.25196466f;
+        JXLImage image = decode("mul-no-extra-channels.jxl");
+        ImageBuffer[] buffers = image.getBuffer(true);
+        assertEquals(3, buffers.length, "buffer count");
+        for (int c = 0; c < buffers.length; c++) {
+            buffers[c].castToFloat(image.getTaggedBitDepth(c));
+            float[][] samples = buffers[c].getFloatBuffer();
+            for (int y = 0; y < samples.length; y++) {
+                for (int x = 0; x < samples[y].length; x++) {
+                    assertEquals(expected, samples[y][x], 1e-6f,
+                        "sample (" + x + ", " + y + ") of channel " + c);
+                }
+            }
         }
     }
 
