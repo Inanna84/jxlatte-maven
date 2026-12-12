@@ -261,7 +261,7 @@ public class JXLImage
         int colors = this.getColorChannelCount();
         float[][][] buffers = new float[colors][][];
         for (int c = 0; c < colors; c++) {
-            this.buffer[c].castToFloatWithMax(~(~0 << this.bitDepths[c]));
+            this.buffer[c].castToFloat(this.bitDepths[c]);
             buffers[c] = this.buffer[c].getFloatBuffer();
         }
         JXLImage image = new JXLImage(this, false);
@@ -281,7 +281,7 @@ public class JXLImage
         int colors = this.getColorChannelCount();
         float[][][] buffers = new float[colors][][];
         for (int c = 0; c < colors; c++) {
-            this.buffer[c].castToFloatWithMax(this.bitDepths[c]);
+            this.buffer[c].castToFloat(this.bitDepths[c]);
             buffers[c] = this.buffer[c].getFloatBuffer();
         }
         for (int c = 0; c < colors; c++) {
@@ -320,6 +320,10 @@ public class JXLImage
                     image = image.transfer(f -> f * scale);
                 }
             }
+        }
+        /* linearize() returns this if the image is already linear: never modify this image */
+        if (image == this) {
+            image = new JXLImage(this);
         }
         image.transferInPlace(ColorManagement.getTransferFunction(transfer).fromLinearFloatOp());
         image.transfer = transfer;

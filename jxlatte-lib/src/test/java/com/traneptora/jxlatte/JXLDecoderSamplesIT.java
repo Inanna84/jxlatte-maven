@@ -22,6 +22,7 @@ class JXLDecoderSamplesIT
     static Stream<Arguments> samples()
     {
         return Stream.of(
+            Arguments.of("animation-icos4d.jxl", 128, 128, 3),
             Arguments.of("ants-lossless.jxl", 3264, 2448, 3),
             Arguments.of("ants.jxl", 3264, 2448, 3),
             Arguments.of("art.jxl", 128, 128, 3),
@@ -33,6 +34,7 @@ class JXLDecoderSamplesIT
             Arguments.of("float32-alpha-vardct.jxl", 64, 48, 3),
             Arguments.of("george-tiled.jxl", 3840, 2160, 3),
             Arguments.of("lenna.jxl", 512, 512, 3),
+            Arguments.of("linear16-lossless.jxl", 8, 8, 3),
             Arguments.of("patches-lossless.jxl", 1600, 1096, 3),
             Arguments.of("patches-lossless-empty-box.jxl", 1600, 1096, 3),
             Arguments.of("patches-lossless-trailing-unbounded-box.jxl", 1600, 1096, 3),
