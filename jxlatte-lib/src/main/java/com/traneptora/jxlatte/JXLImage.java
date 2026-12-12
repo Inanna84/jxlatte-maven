@@ -261,7 +261,7 @@ public class JXLImage
         int colors = this.getColorChannelCount();
         float[][][] buffers = new float[colors][][];
         for (int c = 0; c < colors; c++) {
-            this.buffer[c].castToFloatWithMax(~(~0 << this.bitDepths[c]));
+            this.buffer[c].castToFloat(this.bitDepths[c]);
             buffers[c] = this.buffer[c].getFloatBuffer();
         }
         JXLImage image = new JXLImage(this, false);
