@@ -9,6 +9,7 @@ import java.io.InputStream;
 import java.util.Arrays;
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -22,6 +23,7 @@ class JXLDecoderSamplesIT
     static Stream<Arguments> samples()
     {
         return Stream.of(
+            Arguments.of("animation-icos4d.jxl", 128, 128, 3),
             Arguments.of("ants-lossless.jxl", 3264, 2448, 3),
             Arguments.of("ants.jxl", 3264, 2448, 3),
             Arguments.of("art.jxl", 128, 128, 3),
@@ -33,6 +35,7 @@ class JXLDecoderSamplesIT
             Arguments.of("float32-alpha-vardct.jxl", 64, 48, 3),
             Arguments.of("george-tiled.jxl", 3840, 2160, 3),
             Arguments.of("lenna.jxl", 512, 512, 3),
+            Arguments.of("linear16-lossless.jxl", 8, 8, 3),
             Arguments.of("patches-lossless.jxl", 1600, 1096, 3),
             Arguments.of("patches-lossless-empty-box.jxl", 1600, 1096, 3),
             Arguments.of("patches-lossless-trailing-unbounded-box.jxl", 1600, 1096, 3),
@@ -92,6 +95,50 @@ class JXLDecoderSamplesIT
             assertEquals(expected[c].getType(), actual[c].getType(), "buffer type of channel " + c);
             assertTrue(Arrays.deepEquals(expected[c].getBackingBuffer(), actual[c].getBackingBuffer()),
                 "pixels of channel " + c);
+        }
+    }
+
+    /**
+     * Frames 1 to 5 of animation-icos4d.jxl are cropped and blend (mode Replace) onto reference slot 1, which no
+     * frame saves to. Outside the crop the frame is therefore all zeros, as in the libjxl reference of conformance
+     * test case animation_icos4d, not the previous frame. Crops {x, y, width, height} as reported by jxlinfo.
+     */
+    @Test
+    void croppedAnimationFrameBlendsOntoEmptyReference()
+        throws IOException
+    {
+        int[][] crops = {null, {12, 17, 105, 103}, {12, 16, 105, 105}, {12, 15, 106, 106}, {11, 14, 107, 108},
+            {10, 13, 108, 110}};
+        try (InputStream in = JXLDecoderSamplesIT.class.getResourceAsStream("/samples/animation-icos4d.jxl")) {
+            assertNotNull(in);
+            try (JXLDecoder decoder = new JXLDecoder(in)) {
+                for (int f = 0; f < crops.length; f++) {
+                    JXLImage frame = decoder.decode();
+                    assertNotNull(frame, "frame " + f);
+                    if (crops[f] == null)
+                        continue;
+                    int[] crop = crops[f];
+                    ImageBuffer[] buffers = frame.getBuffer(true);
+                    assertEquals(4, buffers.length, "buffer count");
+                    boolean anyInside = false;
+                    for (int c = 0; c < buffers.length; c++) {
+                        buffers[c].castToFloat(frame.getTaggedBitDepth(c));
+                        float[][] samples = buffers[c].getFloatBuffer();
+                        for (int y = 0; y < frame.getHeight(); y++) {
+                            for (int x = 0; x < frame.getWidth(); x++) {
+                                boolean inside = x >= crop[0] && x < crop[0] + crop[2]
+                                    && y >= crop[1] && y < crop[1] + crop[3];
+                                if (inside)
+                                    anyInside |= samples[y][x] != 0f;
+                                else
+                                    assertEquals(0f, samples[y][x],
+                                        "frame " + f + ", sample (" + x + ", " + y + ") of channel " + c);
+                            }
+                        }
+                    }
+                    assertTrue(anyInside, "frame " + f + " has content inside its crop");
+                }
+            }
         }
     }
 
